@@ -35,8 +35,8 @@ talk = do
   slide (do heading 2 "A figure"
             figure "plot.svg" "A checked figure")
   slide (do heading 2 "Reveal step by step"
-            fragment (Content.paragraph "first, a fragment")
-            fragmentWith "fade-up" (Content.paragraph "then one that fades up"))
-  slide (twoColumn "Compare" (Content.paragraph "left") (Content.paragraph "right"))
+            fragment (paragraph "first, a fragment")
+            fragmentWith "fade-up" (paragraph "then one that fades up"))
+  slide (twoColumn "Compare" (paragraph "left") (paragraph "right"))
   slide (do heading 2 "References"
             bibliography)

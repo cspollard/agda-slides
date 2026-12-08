@@ -220,6 +220,17 @@ test:
 4. **`Body` for nested content** (#1): the biggest structural change; needs a decision on `pause` in
    nested bodies, and the `columns`/`box`/`fragment` proofs in `Content`/`Render` adapt.  Do after 1-3
    so the wins are visible first.
+   *Done on `devbranch`, with a different semantics from the one first proposed.*  Containers take `Body`s
+   and `Content.*`/`liftContent`/`Prims` are gone (each command is stated once).  `pause` inside a
+   container is **container-local**: it hides the rest of that body only, one step each, in document order.
+   Implemented purely in the DSL by `flowOf` (`Deck/Syntax.agda`): a later chunk that shows something becomes
+   a nested `fragment`.  Why not the "prefix in document order" rule: a pause would have to hide the rest of
+   every enclosing container and its later siblings, i.e. several wrappers per step, which breaks the
+   invariant "steps = `.fragment` elements" that `render-fragments`/`ticks-fragments` rest on.  The local rule
+   needs no change to `Steps`, `Render` or any proof, and for columns it is the intuitive one (a pause in the
+   left column does not hide the right).  Law: `nestSteps`/`flowOf-steps` (`flowSteps (flowOf b) ≡
+   chunkSteps (chunks b)`).  `Examples/Nested.agda` checks the counts by `refl`.  Goldens unchanged.
+   Not done: a lockstep rule (pauses in sibling columns together).
 5. **Text sugar**: `⊕` on `Inline` first, then `md` with typed `%` holes (#3, after the prelude and literals so it builds on both), then the list notation (#9).
 6. **Keyframes** (#6) and **raw / aliased math** (#7): new surface, so after the cleanups, and only
    where a real deck (`TitleAnim`, `Pairs`) shrinks by using them.

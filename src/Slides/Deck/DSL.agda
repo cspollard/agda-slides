@@ -1,14 +1,14 @@
 {-# OPTIONS --safe --without-K #-}
 
--- The authoring vocabulary: smart constructors over the free monoids `Body`, `Flow`, `Talk`.
+-- The authoring vocabulary: smart constructors over the free monoids `Body` and `Talk`.
 --
 --   demo = slide (do heading 1 "Title"
 --                    pause
 --                    bullets ("and" ∷ "more" ∷ []))
 --
--- All three are lists, so `_>>_` is list append and `do` needs no instances; the monoid laws
--- are `Data.List.Properties`, the pause convention across `_>>_` is `chunks-++`.  Flow commands
--- live in the `Content` submodule.  `Checked R` makes `figure` and `cite` fail to typecheck
+-- Both are lists, so `_>>_` is list append and `do` needs no instances; the monoid laws are
+-- `Data.List.Properties`, the pause convention across `_>>_` is `chunks-++`.  Containers hold
+-- bodies, so `pause` works inside a column or a box.  `Checked R` makes `figure` and `cite` fail to typecheck
 -- (an unsolved meta naming the resource) unless declared in `Resources`.
 
 module Slides.Deck.DSL where
@@ -29,7 +29,7 @@ open import Slides.Deck.Content hiding (cite; plain; heading; paragraph; bullets
                                        references; diagram; script; mount; columns; box; fragment; classed; placed)
 open import Slides.Deck.Content using (Inline; Text; Flow; Block; text; codeSpan; emph; strong; inlineMath; link) public
 import Slides.Deck.Content as C
-open import Slides.Deck.Syntax using (Item; Body; block; mkSlide)
+open import Slides.Deck.Syntax using (Item; Body; block; mkSlide; flowOf)
 open import Slides.Deck.Syntax using (Body) public
 open import Data.Unit using (tt) public
 import Slides.Deck.Syntax as S
@@ -53,68 +53,62 @@ Found : Bool → String → String → Set
 Found true  _    _    = ⊤
 Found false kind name = Missing kind name
 
--- Commands, stated once: as a `Flow` (`Content`, for columns and boxes) and as a `Body`
+-- The commands.  A container (`columns`, `box`, `fragment`, ...) holds `Body`s, so `pause` works
+-- inside it: the pause hides the rest of that body only, one step each, in document order
+-- (`Slides.Deck.Syntax.flowOf`).
 
-module Prims (X : Set) (one : Block → X) where
+private
+  one : Block → Body
+  one b = block b ∷ []
 
-  heading : ℕ → Text → X
-  heading n t = one (C.heading n t)
-  paragraph : Text → X
-  paragraph t = one (C.paragraph t)
-  bullets incremental : List Text → X
-  bullets xs = one (C.bullets false xs)
-  incremental xs = one (C.bullets true xs)
-  nested : Bool → List C.Bullet → X
-  nested b is = one (C.bulletTree b is)
-  code : (language source : String) → X
-  code l s = one (C.code l s)
-  displayMath : Math → X
-  displayMath m = one (C.displayMath m)
-  figureUnchecked : String → Text → X
-  figureUnchecked s c = one (C.figure s nothing c)
-  -- … at a width, in percent of the slide's content width
-  figureWidthUnchecked : String → ℕ → Text → X
-  figureWidthUnchecked s w c = one (C.figure s (just w) c)
-  notes : Text → X
-  notes t = one (C.notes t)
-  table : List Text → List (List Text) → X
-  table h r = one (C.table h r)
-  references : List (String × Text) → X
-  references rs = one (C.references rs)
-  diagram : String → ℕ → Dia ℕ → X
-  diagram n p d = one (C.diagram n p d)
-  animate : String → ℕ → ℕ → List Anim → X
-  animate n p ms as = one (C.animation n p ms as)
-  animateLoop : String → ℕ → ℕ → Anim → X
-  animateLoop n p ms a = one (C.animationLoop n p ms a)
-  -- `animateBoth name percent ms period acts`: the acts of `animate` (one per reveal step) over
-  -- a loop of `period` phases; `acts φ` are the acts at phase φ, of equal lengths in every phase
-  animateBoth : (n : String) (p ms period : ℕ) (acts : ℕ → List Anim) →
-                {ok : Found (uniform? period acts) "equal-length phases" n} → X
-  animateBoth n p ms k as = one (C.animationBoth n p ms k (bothScene k as) (rests (as 0)))
-  script mount : String → X
-  script js = one (C.script js)
-  mount i = one (C.mount i)
-  columns : List Flow → X
-  columns cs = one (C.columns cs)
-  box : Text → Flow → X
-  box t f = one (C.box t f)
-  fragment : Flow → X
-  fragment f = one (C.fragment nothing f)
-  fragmentWith : String → Flow → X
-  fragmentWith s f = one (C.fragment (just s) f)
-  classed : String → Flow → X
-  classed c f = one (C.classed c f)
-  placed : ℕ → ℕ → ℕ → ℕ → Flow → X
-  placed x y w h f = one (C.placed x y w h f)
-
-module Content = Prims Flow (_∷ [])
-
--- the same commands as slide bodies (`references` is a per-deck resource instead)
-liftContent : Flow → Body
-liftContent = map block
-
-open Prims Body (λ b → block b ∷ []) public hiding (references)
+heading : ℕ → Text → Body
+heading n t = one (C.heading n t)
+paragraph : Text → Body
+paragraph t = one (C.paragraph t)
+bullets incremental : List Text → Body
+bullets xs = one (C.bullets false xs)
+incremental xs = one (C.bullets true xs)
+nested : Bool → List C.Bullet → Body
+nested b is = one (C.bulletTree b is)
+code : (language source : String) → Body
+code l s = one (C.code l s)
+displayMath : Math → Body
+displayMath m = one (C.displayMath m)
+figureUnchecked : String → Text → Body
+figureUnchecked s c = one (C.figure s nothing c)
+-- … at a width, in percent of the slide's content width
+figureWidthUnchecked : String → ℕ → Text → Body
+figureWidthUnchecked s w c = one (C.figure s (just w) c)
+notes : Text → Body
+notes t = one (C.notes t)
+table : List Text → List (List Text) → Body
+table h r = one (C.table h r)
+diagram : String → ℕ → Dia ℕ → Body
+diagram n p d = one (C.diagram n p d)
+animate : String → ℕ → ℕ → List Anim → Body
+animate n p ms as = one (C.animation n p ms as)
+animateLoop : String → ℕ → ℕ → Anim → Body
+animateLoop n p ms a = one (C.animationLoop n p ms a)
+-- `animateBoth name percent ms period acts`: the acts of `animate` (one per reveal step) over
+-- a loop of `period` phases; `acts φ` are the acts at phase φ, of equal lengths in every phase
+animateBoth : (n : String) (p ms period : ℕ) (acts : ℕ → List Anim) →
+              {ok : Found (uniform? period acts) "equal-length phases" n} → Body
+animateBoth n p ms k as = one (C.animationBoth n p ms k (bothScene k as) (rests (as 0)))
+script mount : String → Body
+script js = one (C.script js)
+mount i = one (C.mount i)
+columns : List Body → Body
+columns cs = one (C.columns (map flowOf cs))
+box : Text → Body → Body
+box t b = one (C.box t (flowOf b))
+fragment : Body → Body
+fragment b = one (C.fragment nothing (flowOf b))
+fragmentWith : String → Body → Body
+fragmentWith s b = one (C.fragment (just s) (flowOf b))
+classed : String → Body → Body
+classed c b = one (C.classed c (flowOf b))
+placed : ℕ → ℕ → ℕ → ℕ → Body → Body
+placed x y w h b = one (C.placed x y w h (flowOf b))
 
 -- everything from here on in the body appears step by step
 pause : Body
@@ -152,7 +146,7 @@ bulletBody incrementalBody : Text → List Text → Body
 bulletBody t xs = titled t (bullets xs)
 incrementalBody t xs = titled t (incremental xs)
 
-twoColumn : Text → Flow → Flow → Body
+twoColumn : Text → Body → Body → Body
 twoColumn t l r = titled t (columns (l ∷ r ∷ []))
 
 resultsTable : Text → List Text → List (List Text) → Body
@@ -184,7 +178,7 @@ module Checked (R : Resources) where
   figureWidth src w c = figureWidthUnchecked src w c
 
   bibliography : Body
-  bibliography = liftContent (Content.references (references R))
+  bibliography = one (C.references (references R))
 
   cite : (key : String) {ok : Found (declared key (map proj₁ (references R))) "reference" key} → Inline
   cite key = C.cite key

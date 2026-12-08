@@ -25,7 +25,6 @@ open import Slides.Examples.PairsHero using (heroLoop)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 import Slides.Math as M
 
-open Content using () renaming (paragraph to p■; heading to h■)
 
 ------------------------------------------------------------------------
 -- Mathematics
@@ -105,8 +104,8 @@ problemDia ph =
       ∷ [] ⟩ₕ 20
     body = (params ═ ↕ 142 ═ observed) ═ ↕ 30 ═ dim 18 "one set X = {x₁, …, x_N} sharing the same ψ"
 
-problem : Flow
-problem = Content.animateLoop "d-problem" 100 90 (marching problemDia)
+problem : Body
+problem = animateLoop "d-problem" 100 90 (marching problemDia)
 
 ------------------------------------------------------------------------
 -- The building blocks
@@ -137,8 +136,8 @@ pipelineDia ph =
       ∥ ↔ 68 ∥ card "T" "node on" 14 130 66 (txt 22 "T_ω(X)")
       ∥ ↔ 60 ∥ ("N" ⦂ txt 20 "N") ⌃[ 56 ] posterior
 
-pipeline : Flow
-pipeline = Content.animateLoop "d-pipeline" 100 90 (marching pipelineDia)
+pipeline : Body
+pipeline = animateLoop "d-pipeline" 100 90 (marching pipelineDia)
 
 ------------------------------------------------------------------------
 -- PAIRS
@@ -242,8 +241,8 @@ histogram q =
   where
     ticks = ↔ 0 ∥ hcat 0 (map (λ t → boxWidth 111 (dim 16 t)) ("-4" ∷ "-2" ∷ "0" ∷ "2" ∷ "4" ∷ []))
 
-bump : Flow
-bump = Content.animate "bump" 100 130 (grow 12 histogram ∷ [])
+bump : Body
+bump = animate "bump" 100 130 (grow 12 histogram ∷ [])
 
 ------------------------------------------------------------------------
 -- A result
@@ -268,8 +267,8 @@ resultsDia q =
       ∷ column (big 19 "N = 1–10" ═ ↕ 4 ═ dim 14 "3–4× the pretraining")
       ∷ [] ⟩ₕ 0
 
-results : Flow
-results = Content.animate "d-results" 100 130 (grow 10 resultsDia ∷ [])
+results : Body
+results = animate "d-results" 100 130 (grow 10 resultsDia ∷ [])
 
 ------------------------------------------------------------------------
 -- Cost and scale
@@ -294,8 +293,8 @@ tilesDia q =
     ∷ tile "stat plum" (fixed3 (part q 4)) ("novel-view MSE at N = 100" ∷ "(0.011 at N = 1)" ∷ []) "error falls as the set grows"
     ∷ []))
 
-tiles : Flow
-tiles = Content.animate "d-tiles" 100 130 (grow 10 tilesDia ∷ [])
+tiles : Body
+tiles = animate "d-tiles" 100 130 (grow 10 tilesDia ∷ [])
 
 -- Every `connect` refers to a name that is declared; a misspelling stops the
 -- deck from typechecking (see `Slides.Diagram.Names`).
@@ -329,27 +328,27 @@ pairs : Talk
 pairs = do
 
   slide (do
-    classed "hero-bg hero-title" (Content.animateLoop "hero-title" 100 100 (heroLoop 26 7))
-    classed "title-copy tag" (p■ "Neural posterior estimation · Deep Sets")
-    classed "title-copy" (h■ 1 "It Just Takes Two")
-    classed "title-copy subtitle" (p■ "Scaling Amortized Inference to Large Sets")
-    classed "title-copy authors" (p■ "Antoine Wehenkel · Michael Kagan · Lukas Heinrich · Chris Pollard")
-    classed "title-copy small" (p■ ("arXiv:2605.07972 · " ∷ link "https://arxiv.org/abs/2605.07972" "abstract" ∷ []))
+    classed "hero-bg hero-title" (animateLoop "hero-title" 100 100 (heroLoop 26 7))
+    classed "title-copy tag" (paragraph "Neural posterior estimation · Deep Sets")
+    classed "title-copy" (heading 1 "It Just Takes Two")
+    classed "title-copy subtitle" (paragraph "Scaling Amortized Inference to Large Sets")
+    classed "title-copy authors" (paragraph "Antoine Wehenkel · Michael Kagan · Lukas Heinrich · Chris Pollard")
+    classed "title-copy small" (paragraph ("arXiv:2605.07972 · " ∷ link "https://arxiv.org/abs/2605.07972" "abstract" ∷ []))
     notes "The paper in one line: train a mean-pool Deep Set on sets of at most two elements, then finetune the inference head on cached aggregates.")
 
   slide (do
     heading 2 "Inference from a set of observations"
     columns
       ( problem
-      ∷ (do Content.bullets
+      ∷ (do bullets
               ( ("a target " ∷ inlineMath θ ∷ ", say a signal fraction" ∷ [])
               ∷ ("a nuisance " ∷ inlineMath ψ ∷ " shared by every observation" ∷ [])
               ∷ ("marginalising " ∷ inlineMath ψ ∷ " couples the " ∷ emph "xᵢ" ∷ [])
               ∷ [])
-            Content.displayMath joint)
+            displayMath joint)
       ∷ [])
     classed "callout blue"
-      (p■ ("Goal: one amortized " ∷ inlineMath (M.call "q" (M.rel M.mid θ X ∷ []))
+      (paragraph ("Goal: one amortized " ∷ inlineMath (M.call "q" (M.rel M.mid θ X ∷ []))
                           ∷ " for any set size " ∷ inlineMath N ∷ []))
     notes "The posterior does not factorise over observations because they share the nuisance parameter.")
 
@@ -357,8 +356,8 @@ pairs = do
     heading 2 "A bump hunt, event by event"
     columns
       ( (do bump
-            p■ "simulated events: background gray, signal crimson")
-      ∷ (do Content.bullets
+            paragraph "simulated events: background gray, signal crimson")
+      ∷ (do bullets
               ( ("signal fraction " ∷ inlineMath θ ∷ " in [0, 1]" ∷ [])
               ∷ ("signal location " ∷ inlineMath ψ ∷ " unknown" ∷ [])
               ∷ "background fills the whole range"
@@ -366,72 +365,72 @@ pairs = do
               ∷ []))
       ∷ [])
     classed "callout"
-      (p■ "At N = 100 the PAIRS posterior width tracks MCMC on the full set; the naive product of per-event posteriors is underconfident."))
+      (paragraph "At N = 100 the PAIRS posterior width tracks MCMC on the full set; the naive product of per-event posteriors is underconfident."))
 
   slide (do
     heading 2 "Two ways to scale, both costly"
     classed "card plum"
-      (do h■ 3 "Combine per-observation posteriors"
-          p■ "✓ scales to any set size"
-          p■ ("✗ misses what the observations share through " ∷ inlineMath ψ ∷ []))
+      (do heading 3 "Combine per-observation posteriors"
+          paragraph "✓ scales to any set size"
+          paragraph ("✗ misses what the observations share through " ∷ inlineMath ψ ∷ []))
     classed "card crimson"
-      (do h■ 3 "Encode the whole set at deployment size"
-          p■ "✓ principled: the set is seen jointly"
-          p■ ("✗ per step, memory grows as " ∷ inlineMath memory ∷ " and compute with the mean set size" ∷ []))
+      (do heading 3 "Encode the whole set at deployment size"
+          paragraph "✓ principled: the set is seen jointly"
+          paragraph ("✗ per step, memory grows as " ∷ inlineMath memory ∷ " and compute with the mean set size" ∷ []))
     pause
     classed "callout blue"
-      (p■ "Can we train small, and still deploy on sets of thousands?"))
+      (paragraph "Can we train small, and still deploy on sets of thousands?"))
 
   slide (do
     heading 2 "Building blocks: NPE with a Deep Set"
-    liftContent pipeline
+    pipeline
     displayMath meanPool
     displayMath objective
     notes "t_omega is applied to each element; the mean-pooled embedding and N go to the head, a normalising flow or flow-matching model.")
 
   slide (do
     heading 2 "PAIRS: train on pairs, finetune on aggregates"
-    classed "small" (p■ "Pretraining Aggregators for Inference at aRbitrary Set-sizes")
+    classed "small" (paragraph "Pretraining Aggregators for Inference at aRbitrary Set-sizes")
     animateBoth "d-stages" 100 90 8 stageActs
     classed "callout"
-      (p■ "Training memory and compute no longer depend on the largest set size."))
+      (paragraph "Training memory and compute no longer depend on the largest set size."))
 
   slide (do
     heading 2 "Why two is enough"
     classed "card wide"
-      (do h■ 3 "Theorem (informally)"
-          p■ ("If a mean-pooled statistic is sufficient at every " ∷ inlineMath N
+      (do heading 3 "Theorem (informally)"
+          paragraph ("If a mean-pooled statistic is sufficient at every " ∷ inlineMath N
             ∷ ", a network trained to be sufficient at " ∷ inlineMath (M.rel M.elem N (M.raw "\\{1, 2\\}"))
             ∷ " is sufficient at every " ∷ inlineMath N ∷ ", and the two statistics differ by an affine map." ∷ []))
     animateBoth "d-chain" 100 90 8 chainActs
     classed "small"
-      (p■ ("At N = 2 the constraint is the additive equation " ∷ inlineMath cauchy
+      (paragraph ("At N = 2 the constraint is the additive equation " ∷ inlineMath cauchy
         ∷ ". Mean-pool sufficiency holds exactly when the marginals are an exponential family; errors in pair training degrade gracefully." ∷ [])))
 
   slide (do
     heading 2 "Does it work? Five test beds"
     classed "callout blue"
-      (p■ "Bivariate Gaussian: trained at N ≤ 2, PAIRS tracks the analytic posterior up to N = 10⁵.")
+      (paragraph "Bivariate Gaussian: trained at N ≤ 2, PAIRS tracks the analytic posterior up to N = 10⁵.")
     classed "card plum"
-      (do h■ 3 "Circle Radius"
-          p■ "Radius of a circle in 64×64 images with distractors; N up to 1000.")
+      (do heading 3 "Circle Radius"
+          paragraph "Radius of a circle in 64×64 images with distractors; N up to 1000.")
     classed "card"
-      (do h■ 3 "Digit Expectation"
-          p■ "Expected digit from rotated MNIST images sharing one angle; N up to 1000.")
+      (do heading 3 "Digit Expectation"
+          paragraph "Expected digit from rotated MNIST images sharing one angle; N up to 1000.")
     classed "card crimson"
-      (do h■ 3 "3D Object Properties"
-          p■ "Volume and aspect ratio from partial ModelNet40 views.")
+      (do heading 3 "3D Object Properties"
+          paragraph "Volume and aspect ratio from partial ModelNet40 views.")
     classed "card rust"
-      (do h■ 3 "Molecular Lipophilicity"
-          p■ "logP from sets of GEOM 3D conformers.")
+      (do heading 3 "Molecular Lipophilicity"
+          paragraph "logP from sets of GEOM 3D conformers.")
     classed "small"
-      (p■ "Baselines: N = 1, N = 1–10, a Gaussian head, and end-to-end at N = 1000 (synthetic tasks). Three seeds."))
+      (paragraph "Baselines: N = 1, N = 1–10, a Gaussian head, and end-to-end at N = 1000 (synthetic tasks). Three seeds."))
 
   slide (do
     heading 2 "Results"
     columns
       ( results
-      ∷ Content.bullets
+      ∷ bullets
           ( ("PAIRS " ∷ strong "matches or beats" ∷ " every baseline on nearly all tasks" ∷ [])
           ∷ "improves monotonically with N, though pretrained only at N ≤ 2"
           ∷ "pretraining at N = 1–10 wins on Circle Radius, at 3–4× the cost"
@@ -442,22 +441,22 @@ pairs = do
 
   slide (do
     heading 2 "Cost and scale"
-    liftContent tiles
+    tiles
     classed "callout"
-      (p■ "Novel-view synthesis: three coloured spheres, a flow-matching head, one model for N from 1 to 100.")
+      (paragraph "Novel-view synthesis: three coloured spheres, a flow-matching head, one model for N from 1 to 100.")
     )
 
   slide (do
-    classed "hero-bg hero-end" (Content.animateLoop "hero-end" 100 100 (heroLoop 26 13))
+    classed "hero-bg hero-end" (animateLoop "hero-end" 100 100 (heroLoop 26 13))
     classed "title-copy"
-      (do h■ 2 "Take-aways"
-          Content.bullets
+      (do heading 2 "Take-aways"
+          bullets
             ( ("train small, " ∷ emph "deploy large" ∷ [])
             ∷ "pairs recover the pooled representation, up to an affine map"
             ∷ "training cost decouples from the deployment set size"
             ∷ "open: max and attention pooling; the exponential-family idealisation"
             ∷ []))
-    classed "title-copy closing" (p■ "It just takes two.")
+    classed "title-copy closing" (paragraph "It just takes two.")
     classed "title-copy small"
-      (p■ ("Wehenkel, Kagan, Heinrich, Pollard · " ∷ link "https://arxiv.org/abs/2605.07972" "arXiv:2605.07972" ∷ []))
+      (paragraph ("Wehenkel, Kagan, Heinrich, Pollard · " ∷ link "https://arxiv.org/abs/2605.07972" "arXiv:2605.07972" ∷ []))
     )

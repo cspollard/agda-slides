@@ -19,8 +19,8 @@ open import Data.Empty using (⊥)
 open import Data.List.Base using (List; []; _∷_; _++_; length)
 open import Data.List.NonEmpty using (List⁺; _∷_; toList)
 import Data.List.NonEmpty as L⁺
-open import Data.Maybe.Base using (Maybe)
-open import Data.Nat.Base using (ℕ; suc)
+open import Data.Maybe.Base using (Maybe; nothing)
+open import Data.Nat.Base using (ℕ; zero; suc; _+_; _≤_; s≤s)
 open import Data.String.Base using (String)
 open import Data.Container.FreeMonad using (pure; _>>=_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong; cong₂; sym; trans; isEquivalence)
@@ -32,7 +32,9 @@ open import Algebra.Morphism.Structures using (module MagmaMorphisms; module Mon
 
 open import Slides.Scene.Syntax
 open import Slides.Deck.Content
-open import Slides.Deck.Steps using (chunkSteps; gap)
+open import Slides.Deck.Steps using (chunkSteps; gap; flowSteps; flowSteps-++; laterSteps; wraps; wraps-≤1)
+import Data.Nat.Properties as ℕP
+open import Relation.Binary.PropositionalEquality using (subst)
 
 data Item : Set where
   block : Block → Item
@@ -129,6 +131,41 @@ module _ where
         { isRelHomomorphism = record { cong = cong chunks }
         ; homo = chunks-++ }
     ; ε-homo = refl }
+
+-- A body nested in a container (a column, a box, a fragment): its pauses are local to the container.
+-- Each later chunk that shows something becomes a `fragment` holding it and the chunks after it,
+-- the steps of the container being the page's fragments in document order; a chunk of only notes
+-- or scripts (`wraps` 0) shows nothing, so it joins the chunk before it, as at the top of a slide.
+--   `nestSteps`  the steps of the nested flow are those of the chunks: `chunkSteps (c ∷ cs)`
+nestChunks : Flow → List Flow → Flow
+nestChunks c []       = c
+nestChunks c (d ∷ ds) with wraps d
+... | zero  = nestChunks (c ++ d) ds
+... | suc _ = c ++ fragment nothing (nestChunks d ds) ∷ []
+
+flowOf : Body → Flow
+flowOf b with chunks b
+... | c ∷ cs = nestChunks c cs
+
+private
+  wraps≡1 : ∀ d k → wraps d ≡ suc k → k ≡ 0
+  wraps≡1 d k e = ℕP.n≤0⇒n≡0 (ℕP.≤-pred (subst (_≤ 1) e (wraps-≤1 d)))
+
+nestSteps : ∀ c ds → flowSteps (nestChunks c ds) ≡ flowSteps c + laterSteps ds
+nestSteps c []       = sym (ℕP.+-identityʳ _)
+nestSteps c (d ∷ ds) with wraps d in e
+... | zero  = trans (nestSteps (c ++ d) ds)
+                    (trans (cong (_+ laterSteps ds) (flowSteps-++ c d)) (ℕP.+-assoc (flowSteps c) (flowSteps d) (laterSteps ds)))
+... | suc k = subst (λ j → flowSteps (c ++ fragment nothing (nestChunks d ds) ∷ []) ≡ flowSteps c + (suc j + flowSteps d + laterSteps ds))
+                    (sym (wraps≡1 d k e)) base
+  where
+    base : flowSteps (c ++ fragment nothing (nestChunks d ds) ∷ []) ≡ flowSteps c + (suc 0 + flowSteps d + laterSteps ds)
+    base = trans (flowSteps-++ c (fragment nothing (nestChunks d ds) ∷ []))
+                 (cong (flowSteps c +_) (trans (ℕP.+-identityʳ _) (cong suc (nestSteps d ds))))
+
+flowOf-steps : ∀ b → flowSteps (flowOf b) ≡ chunkSteps (chunks b)
+flowOf-steps b with chunks b
+... | c ∷ cs = nestSteps c cs
 
 -- Scenes
 

@@ -55,12 +55,12 @@ showcase = do
             pause
             paragraph "appears on the first step"
             bullets ("and" ∷ "so" ∷ "do" ∷ "these" ∷ [])
-            columns ( Content.paragraph "left column" ∷ Content.paragraph "right column" ∷ [])
+            columns ( paragraph "left column" ∷ paragraph "right column" ∷ [])
             notes "Speaker notes stay out of the fragments.")
 
   slide (do heading 2 "Explicit fragments"
             incremental ("one" ∷ "two" ∷ "three" ∷ [])
-            fragmentWith "fade-up" (Content.paragraph "and a styled one"))
+            fragmentWith "fade-up" (paragraph "and a styled one"))
 
   slide (do heading 2 "Typed math"
             displayMath gauss
@@ -80,7 +80,7 @@ showcase = do
           (("pause" ∷ "done" ∷ []) ∷ ("math" ∷ "done" ∷ []) ∷ []))
 
   background "#1b3a4b" ⊳ slide (do heading 2 "A background"
-                                   box "Box" (Content.paragraph "boxes hold content"))
+                                   box "Box" (paragraph "boxes hold content"))
 
   transition "zoom" ⊳ stack (do heading 2 "Vertical A"; paragraph "press down")
         ( (do heading 2 "Vertical B"; code "agda" "id : {A : Set} → A → A\nid x = x")
@@ -90,9 +90,9 @@ showcase = do
             bibliography)
 
   slide (do heading 2 "Placed boxes"
-            placed 10 50 30 20 (Content.paragraph "a box at 10%, 50%")
+            placed 10 50 30 20 (paragraph "a box at 10%, 50%")
             pause
-            placed 60 50 30 20 (Content.paragraph "appears on the first step"))
+            placed 60 50 30 20 (paragraph "appears on the first step"))
 
   slide (do heading 2 "A diagram"
             diagram "pipeline" 70 pipeline

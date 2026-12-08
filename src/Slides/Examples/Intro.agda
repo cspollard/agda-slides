@@ -26,10 +26,10 @@ compare : Body
 compare = do
   heading 2 "Two columns"
   columns
-    ( (do Content.heading 3 "Left"; Content.paragraph ("see " ∷ link "https://reveal.js" "reveal.js" ∷ []))
-    ∷ (do Content.heading 3 "Right"; Content.paragraph ("inline " ∷ inlineMath ("a" ^ 2 + "b" ^ 2) ∷ " math" ∷ []))
+    ( (do heading 3 "Left"; paragraph ("see " ∷ link "https://reveal.js" "reveal.js" ∷ []))
+    ∷ (do heading 3 "Right"; paragraph ("inline " ∷ inlineMath ("a" ^ 2 + "b" ^ 2) ∷ " math" ∷ []))
     ∷ [] )
-  box "Remark" (do Content.paragraph "Boxes hold content programs, too.")
+  box "Remark" (do paragraph "Boxes hold content programs, too.")
 
 -- a box moving right while a caption counts, together
 mover : Anim
