@@ -15,21 +15,22 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym)
 record Style : Set where
   constructor mkStyle
   field
-    stroke fill cls ident dash anchor : Maybe String
-    strokeWidth rx opacity            : Maybe ℕ   -- opacity in percent; rx a rectangle's corner
+    stroke fill cls ident dash anchor rotate : Maybe String
+    strokeWidth rx opacity                   : Maybe ℕ   -- opacity in percent; rx a rectangle's corner
     -- `cls`: CSS class; `ident`: element id (unique in the deck); `dash`: stroke-dasharray;
-    -- `anchor`: text-anchor of a label (start, middle, end)
+    -- `anchor`: text-anchor of a label (start, middle, end); `rotate`: degrees around the label's point
 
 defaultStyle : Style
-defaultStyle = mkStyle nothing nothing nothing nothing nothing nothing nothing nothing nothing
+defaultStyle = mkStyle nothing nothing nothing nothing nothing nothing nothing nothing nothing nothing
 
-stroked filled withClass withId dashed anchored : String → Style → Style
+stroked filled withClass withId dashed anchored rotated : String → Style → Style
 stroked c s  = record s { stroke = just c }
 filled c s   = record s { fill = just c }
 withClass c s = record s { cls = just c }
 withId i s   = record s { ident = just i }
 dashed d s   = record s { dash = just d }
 anchored a s = record s { anchor = just a }
+rotated r s  = record s { rotate = just r }
 
 thick rounded faded : ℕ → Style → Style
 thick n s   = record s { strokeWidth = just n }
@@ -42,9 +43,8 @@ faded n s   = record s { opacity = just n }
 -- `thick 2 (filled "#69c" defaultStyle)`.
 infixl 6 _⋄_
 _⋄_ : Style → Style → Style
-mkStyle a₁ a₂ a₃ a₄ a₅ a₆ a₇ a₈ a₉ ⋄ mkStyle b₁ b₂ b₃ b₄ b₅ b₆ b₇ b₈ b₉ =
-  mkStyle (b₁ <∣> a₁) (b₂ <∣> a₂) (b₃ <∣> a₃) (b₄ <∣> a₄) (b₅ <∣> a₅)
-          (b₆ <∣> a₆) (b₇ <∣> a₇) (b₈ <∣> a₈) (b₉ <∣> a₉)
+mkStyle a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 ⋄ mkStyle b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 =
+  mkStyle (b1 <∣> a1) (b2 <∣> a2) (b3 <∣> a3) (b4 <∣> a4) (b5 <∣> a5) (b6 <∣> a6) (b7 <∣> a7) (b8 <∣> a8) (b9 <∣> a9) (b10 <∣> a10)
 
 stroke fill cls ident dashes anchor : String → Style
 stroke c = stroked c defaultStyle
@@ -55,21 +55,18 @@ dashes  c = dashed c defaultStyle
 anchor c = anchored c defaultStyle
 
 private
-  mk≡ : ∀ {a₁ a₁′ a₂ a₂′ a₃ a₃′ a₄ a₄′ a₅ a₅′ a₆ a₆′ a₇ a₇′ a₈ a₈′ a₉ a₉′} →
-        a₁ ≡ a₁′ → a₂ ≡ a₂′ → a₃ ≡ a₃′ → a₄ ≡ a₄′ → a₅ ≡ a₅′ → a₆ ≡ a₆′ → a₇ ≡ a₇′ → a₈ ≡ a₈′ → a₉ ≡ a₉′ →
-        mkStyle a₁ a₂ a₃ a₄ a₅ a₆ a₇ a₈ a₉ ≡ mkStyle a₁′ a₂′ a₃′ a₄′ a₅′ a₆′ a₇′ a₈′ a₉′
-  mk≡ refl refl refl refl refl refl refl refl refl = refl
+  mk≡ : ∀ {a1 a1′ a2 a2′ a3 a3′ a4 a4′ a5 a5′ a6 a6′ a7 a7′ a8 a8′ a9 a9′ a10 a10′} →
+        a1 ≡ a1′ → a2 ≡ a2′ → a3 ≡ a3′ → a4 ≡ a4′ → a5 ≡ a5′ → a6 ≡ a6′ → a7 ≡ a7′ → a8 ≡ a8′ → a9 ≡ a9′ → a10 ≡ a10′ →
+        mkStyle a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 ≡ mkStyle a1′ a2′ a3′ a4′ a5′ a6′ a7′ a8′ a9′ a10′
+  mk≡ refl refl refl refl refl refl refl refl refl refl = refl
 
 ⋄-idˡ : ∀ s → defaultStyle ⋄ s ≡ s
-⋄-idˡ (mkStyle a₁ a₂ a₃ a₄ a₅ a₆ a₇ a₈ a₉) =
-  mk≡ (<∣>-identityʳ a₁) (<∣>-identityʳ a₂) (<∣>-identityʳ a₃) (<∣>-identityʳ a₄) (<∣>-identityʳ a₅)
-      (<∣>-identityʳ a₆) (<∣>-identityʳ a₇) (<∣>-identityʳ a₈) (<∣>-identityʳ a₉)
+⋄-idˡ (mkStyle a1 a2 a3 a4 a5 a6 a7 a8 a9 a10) =
+  mk≡ (<∣>-identityʳ a1) (<∣>-identityʳ a2) (<∣>-identityʳ a3) (<∣>-identityʳ a4) (<∣>-identityʳ a5) (<∣>-identityʳ a6) (<∣>-identityʳ a7) (<∣>-identityʳ a8) (<∣>-identityʳ a9) (<∣>-identityʳ a10)
 
 ⋄-idʳ : ∀ s → s ⋄ defaultStyle ≡ s
 ⋄-idʳ s = refl
 
 ⋄-assoc : ∀ s t u → (s ⋄ t) ⋄ u ≡ s ⋄ (t ⋄ u)
-⋄-assoc (mkStyle a₁ a₂ a₃ a₄ a₅ a₆ a₇ a₈ a₉) (mkStyle b₁ b₂ b₃ b₄ b₅ b₆ b₇ b₈ b₉) (mkStyle c₁ c₂ c₃ c₄ c₅ c₆ c₇ c₈ c₉) =
-  mk≡ (sym (<∣>-assoc c₁ b₁ a₁)) (sym (<∣>-assoc c₂ b₂ a₂)) (sym (<∣>-assoc c₃ b₃ a₃))
-      (sym (<∣>-assoc c₄ b₄ a₄)) (sym (<∣>-assoc c₅ b₅ a₅)) (sym (<∣>-assoc c₆ b₆ a₆))
-      (sym (<∣>-assoc c₇ b₇ a₇)) (sym (<∣>-assoc c₈ b₈ a₈)) (sym (<∣>-assoc c₉ b₉ a₉))
+⋄-assoc (mkStyle a1 a2 a3 a4 a5 a6 a7 a8 a9 a10) (mkStyle b1 b2 b3 b4 b5 b6 b7 b8 b9 b10) (mkStyle c1 c2 c3 c4 c5 c6 c7 c8 c9 c10) =
+  mk≡ (sym (<∣>-assoc c1 b1 a1)) (sym (<∣>-assoc c2 b2 a2)) (sym (<∣>-assoc c3 b3 a3)) (sym (<∣>-assoc c4 b4 a4)) (sym (<∣>-assoc c5 b5 a5)) (sym (<∣>-assoc c6 b6 a6)) (sym (<∣>-assoc c7 b7 a7)) (sym (<∣>-assoc c8 b8 a8)) (sym (<∣>-assoc c9 b9 a9)) (sym (<∣>-assoc c10 b10 a10))

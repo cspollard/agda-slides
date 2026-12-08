@@ -20,7 +20,7 @@ open import Data.List using (List; []; _∷_; foldl; foldr; map)
 open import Data.Nat using (ℕ)
 open import Data.String using (String) renaming (_++_ to _++ˢ_)
 
-open import Slides.Diagram.Style using (Style; defaultStyle; withClass; withId; rounded; _⋄_; fill; stroke; cls; ident; dashes; anchor) public
+open import Slides.Diagram.Style using (Style; defaultStyle; withClass; withId; rounded; rotated; _⋄_; fill; stroke; cls; ident; dashes; anchor) public
 open import Slides.Diagram.Syntax hiding (text) public
 
 infixr 8 _⊙_

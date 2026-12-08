@@ -35,6 +35,7 @@ demo = do
 | a slide, a titled slide, a vertical stack | `slide body`, `page "Title" body` (opens with a level-2 heading), `stack body (more ∷ [])` |
 | options for a slide, a section | `background "#222" & transition "zoom" ⊳ slide body`; `⊳` applies to a whole talk, a slide's own options win |
 | reveal step by step | `pause` (also inside `columns`, `box`, `fragment`; there it hides the rest of that body) |
+| lists | `bullets`, `incremental` (one item per step), `numbered`, `numberedIncremental`; nested trees with `nested`/`nestedWith` |
 | columns | `columns (do …left…; column; …right…)`; `columnList [a, b]` for columns computed from data |
 | prose with markup | `md "a *b*, **c**, `d`, x_i^2"`, typed holes `%m` (math) `%i` (inline) `%t` (text): `md "see %m" formula` |
 | inline pieces by hand | `"a " ⊕ emph "b" ⊕ cite "Key"` |
