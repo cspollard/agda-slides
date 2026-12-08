@@ -252,18 +252,18 @@ resultsDia q =
     (dim 15 "test NLL, Circle Radius, N = 1000 (lower is better)" ═ ↕ 14
      ═ (bars ═ segment 510 0 (cls "axis")) ═ ↕ 12 ═ captions)
   where
-    column : Dia ℕ → Dia ℕ
-    column = boxWidth 160
+    colBox : Dia ℕ → Dia ℕ
+    colBox = boxWidth 160
     bars =
       hcatA bottom 0
-        ( column (text 24 (fixed2 (part q 117)) (cls "stat plum") ═ ↕ 2 ═ rectangle 120 (part q 234) (cls "b1"))
-        ∷ column (text 24 (fixed2 (part q 35)) (cls "stat") ═ ↕ 2 ═ rectangle 120 (part q 70) (cls "b2"))
-        ∷ column (text 24 (fixed2 (part q 5)) (cls "stat rust") ═ ↕ 2 ═ rectangle 120 (part q 10) (cls "b3"))
+        ( colBox (text 24 (fixed2 (part q 117)) (cls "stat plum") ═ ↕ 2 ═ rectangle 120 (part q 234) (cls "b1"))
+        ∷ colBox (text 24 (fixed2 (part q 35)) (cls "stat") ═ ↕ 2 ═ rectangle 120 (part q 70) (cls "b2"))
+        ∷ colBox (text 24 (fixed2 (part q 5)) (cls "stat rust") ═ ↕ 2 ═ rectangle 120 (part q 10) (cls "b3"))
         ∷ [])
     captions =
-      ⟨ column (big 19 "N = 1" ═ ↕ 4 ═ dim 14 "per observation")
-      ∷ column (big 19 "PAIRS" ═ ↕ 4 ═ dim 14 "pretrained at N ≤ 2")
-      ∷ column (big 19 "N = 1–10" ═ ↕ 4 ═ dim 14 "3–4× the pretraining")
+      ⟨ colBox (big 19 "N = 1" ═ ↕ 4 ═ dim 14 "per observation")
+      ∷ colBox (big 19 "PAIRS" ═ ↕ 4 ═ dim 14 "pretrained at N ≤ 2")
+      ∷ colBox (big 19 "N = 1–10" ═ ↕ 4 ═ dim 14 "3–4× the pretraining")
       ∷ [] ⟩ₕ 0
 
 results : Body
@@ -337,31 +337,31 @@ pairs = do
 
   slide (do
     heading 2 "Inference from a set of observations"
-    columns
-      ( problem
-      ∷ (do bullets
-              ( md "a target %m, say a signal fraction" θ
-              ∷ md "a nuisance %m shared by every observation" ψ
-              ∷ md "marginalising %m couples the *xᵢ*" ψ
-              ∷ [])
-            displayMath joint)
-      ∷ [])
+    columns (do
+      problem
+      column
+      bullets
+        ( md "a target %m, say a signal fraction" θ
+        ∷ md "a nuisance %m shared by every observation" ψ
+        ∷ md "marginalising %m couples the *xᵢ*" ψ
+        ∷ [])
+      displayMath joint)
     classed "callout blue"
       (paragraph (md "Goal: one amortized %m for any set size %m" (M.call "q" (M.rel M.mid θ X ∷ [])) N))
     notes "The posterior does not factorise over observations because they share the nuisance parameter.")
 
   slide (do
     heading 2 "A bump hunt, event by event"
-    columns
-      ( (do bump
-            paragraph "simulated events: background gray, signal crimson")
-      ∷ (do bullets
-              ( md "signal fraction %m in [0, 1]" θ
-              ∷ md "signal location %m unknown" ψ
-              ∷ "background fills the whole range"
-              ∷ md "only the *whole set* pins down %m" θ
-              ∷ []))
-      ∷ [])
+    columns (do
+      bump
+      paragraph "simulated events: background gray, signal crimson"
+      column
+      bullets
+        ( md "signal fraction %m in [0, 1]" θ
+        ∷ md "signal location %m unknown" ψ
+        ∷ "background fills the whole range"
+        ∷ md "only the *whole set* pins down %m" θ
+        ∷ []))
     classed "callout"
       (paragraph "At N = 100 the PAIRS posterior width tracks MCMC on the full set; the naive product of per-event posteriors is underconfident."))
 
@@ -424,15 +424,15 @@ pairs = do
 
   slide (do
     heading 2 "Results"
-    columns
-      ( results
-      ∷ bullets
-          ( md "PAIRS **matches or beats** every baseline on nearly all tasks"
-          ∷ "improves monotonically with N, though pretrained only at N ≤ 2"
-          ∷ "pretraining at N = 1–10 wins on Circle Radius, at 3–4× the cost"
-          ∷ "N = 1 falls behind where nuisance coupling matters"
-          ∷ [])
-      ∷ [])
+    columns (do
+      results
+      column
+      bullets
+        ( md "PAIRS **matches or beats** every baseline on nearly all tasks"
+        ∷ "improves monotonically with N, though pretrained only at N ≤ 2"
+        ∷ "pretraining at N = 1–10 wins on Circle Radius, at 3–4× the cost"
+        ∷ "N = 1 falls behind where nuisance coupling matters"
+        ∷ []))
     )
 
   slide (do

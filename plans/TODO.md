@@ -33,7 +33,7 @@ open legacy theorems in `docs/Dropped.md`).  Order: simplify first, then 3D, the
 - [x] `⊕` and `md` (markup in the string, typed `%m %i %t` holes); `animate` one act, `animateActs`.
 - [x] `keyframes`; `Slides.Math.Names`; `AnimRef` `keys` reference test.
 - [x] Figures read off the talk (`Deck.Resources`), checked by `Slides.Driver`; `make test-missing-figure`.
-- [ ] A `column` separator inside one `Body` (`columns (do …; column; …)`): needs a new `Item` constructor, so `chunks` and its laws change.
+- [x] A `column` separator inside one `Body` (`columns (do …; column; …)`): `Item` has a third constructor, `chunks` skips it; `columnList` keeps the list form.
 - [ ] Pauses in sibling columns in lockstep; or the "prefix in document order" rule (needs several wrappers per step; see `docs/Objects.md`).
 - [ ] List notation for `bullets`, `incremental`, `columns`, `animateActs` (no `∷ []`).
 - [ ] Style-free shapes (`rect w h`); `figureWidth` as an option; `lit` for ℕ variables.
@@ -42,7 +42,7 @@ open legacy theorems in `docs/Dropped.md`).  Order: simplify first, then 3D, the
 - [ ] The small component wrappers, `plain`, `AnimSpec` record, `script`/`mount` in a `Raw` module (`SlidesAudit.md` #10).
 - [ ] `make test-negative` and `make test-missing-figure` in `make test`, or in CI with it.
 - [x] Easy gains (`SlidesAudit.md` Roadmap A, done): `revealLayers`/`diagramSteps`, `node`/`nodeAs`, `rect`, tests in `make test`.  Also done: thin wrappers removed, `script`/`mount` in `Deck.Raw`, `Percent`/`Millis`.  Decided against: `figureWidth` option, `AnimSpec`, `infoCard` defaults, a custom `md` error, `lit` coercion (reasons in `SlidesAudit.md`).
-- [ ] `Chunked X` (Roadmap B): one generic cut-at-markers monoid for `pause`, a `column` separator and `click`-delimited animation acts.
+- Investigated, not adopted (Roadmap B): a generic `Chunked X` (columns need a second marker kind, acts gain nothing, one user).
 - Deferred on purpose: Program/FRP authoring, `Layout → Image` and `mapDia` reuse in decks (Roadmap C).
 
 ## Phase 9: how the objects relate (`plans/Review.md` §9.1, `docs/Objects.md` "How the objects relate")

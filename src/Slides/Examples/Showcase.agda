@@ -56,7 +56,10 @@ showcase = do
             pause
             paragraph "appears on the first step"
             bullets ("and" ∷ "so" ∷ "do" ∷ "these" ∷ [])
-            columns ( paragraph "left column" ∷ paragraph "right column" ∷ [])
+            columns (do
+              paragraph "left column"
+              column
+              paragraph "right column")
             notes "Speaker notes stay out of the fragments.")
 
   slide (do heading 2 "Explicit fragments"

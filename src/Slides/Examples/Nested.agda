@@ -30,7 +30,10 @@ rightCol = do
 demo : Body
 demo = do
   heading 2 "Pause inside a container"
-  columns (leftCol ∷ rightCol ∷ [])
+  columns (do
+    leftCol
+    column
+    rightCol)
   box "Box" (do paragraph "a box"; pause; paragraph "its own pause")
   pause
   paragraph "after everything"

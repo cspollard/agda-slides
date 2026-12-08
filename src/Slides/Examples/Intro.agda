@@ -27,10 +27,10 @@ why = do
 compare : Body
 compare = do
   heading 2 "Two columns"
-  columns
-    ( (do heading 3 "Left"; paragraph ("see " ⊕ link "https://reveal.js" "reveal.js"))
-    ∷ (do heading 3 "Right"; paragraph (md "inline %m math" ("a" ^ 2 + "b" ^ 2)))
-    ∷ [] )
+  columns (do
+    heading 3 "Left"; paragraph ("see " ⊕ link "https://reveal.js" "reveal.js")
+    column
+    heading 3 "Right"; paragraph (md "inline %m math" ("a" ^ 2 + "b" ^ 2)))
   box "Remark" (do paragraph "Boxes hold content programs, too.")
 
 -- a box moving right while a caption counts, together

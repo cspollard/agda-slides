@@ -36,9 +36,12 @@ open import Slides.Deck.Steps using (chunkSteps; gap; flowSteps; flowSteps-++; l
 import Data.Nat.Properties as ℕP
 open import Relation.Binary.PropositionalEquality using (subst)
 
+-- `pause` cuts a body into chunks (fragments); `column` cuts the body of `columns` into columns (it is
+-- inert anywhere else: a stray one changes nothing, and no content is lost)
 data Item : Set where
-  block : Block → Item
-  pause : Item
+  block  : Block → Item
+  pause  : Item
+  column : Item
 
 Body : Set
 Body = List Item
@@ -50,17 +53,20 @@ chunks : Body → List⁺ Flow
 chunks []              = [] ∷ []
 chunks (block b ∷ xs)  = addBlock b (chunks xs)
 chunks (pause ∷ xs)    = [] ∷ toList (chunks xs)
+chunks (column ∷ xs)   = chunks xs
 
 pauses : Body → ℕ
 pauses []              = 0
 pauses (block _ ∷ xs)  = pauses xs
 pauses (pause ∷ xs)    = suc (pauses xs)
+pauses (column ∷ xs)   = pauses xs
 
 length-chunks : ∀ b → L⁺.length (chunks b) ≡ suc (pauses b)
 length-chunks []             = refl
 length-chunks (block _ ∷ xs) with chunks xs | length-chunks xs
 ... | c ∷ cs | e = e
 length-chunks (pause ∷ xs)   = cong suc (length-chunks xs)
+length-chunks (column ∷ xs)  = length-chunks xs
 
 -- the chunks of a concatenation: the last chunk of the first body joins the first of the second
 glueL : Flow → List Flow → List⁺ Flow → List⁺ Flow
@@ -83,6 +89,7 @@ chunks-++ []             ys = sym (glue-nil (chunks ys))
 chunks-++ (block b ∷ xs) ys = trans (cong (addBlock b) (chunks-++ xs ys)) (addBlock-glue b (chunks xs) (chunks ys))
 chunks-++ (pause ∷ xs)   ys with chunks xs | chunks (xs ++ ys) | chunks-++ xs ys
 ... | c ∷ cs | _ | refl = refl
+chunks-++ (column ∷ xs)  ys = chunks-++ xs ys
 
 -- `glue` is a monoid on `List⁺ Flow`, unit a single empty chunk
 private
@@ -131,6 +138,32 @@ module _ where
         { isRelHomomorphism = record { cong = cong chunks }
         ; homo = chunks-++ }
     ; ε-homo = refl }
+
+-- the columns of the body of `columns`: the bodies between `column`s (one more than there are of them)
+columnsOf : Body → List⁺ Body
+columnsOf []              = [] ∷ []
+columnsOf (column ∷ xs)   = [] ∷ toList (columnsOf xs)
+columnsOf (block b ∷ xs)  = addItem (block b) (columnsOf xs)
+  where addItem : Item → List⁺ Body → List⁺ Body
+        addItem i (c ∷ cs) = (i ∷ c) ∷ cs
+columnsOf (pause ∷ xs)    = addItem′ (columnsOf xs)
+  where addItem′ : List⁺ Body → List⁺ Body
+        addItem′ (c ∷ cs) = (pause ∷ c) ∷ cs
+
+-- how many `column`s a body has
+columnMarks : Body → ℕ
+columnMarks []              = 0
+columnMarks (column ∷ xs)   = suc (columnMarks xs)
+columnMarks (block _ ∷ xs)  = columnMarks xs
+columnMarks (pause ∷ xs)    = columnMarks xs
+
+length-columnsOf : ∀ b → L⁺.length (columnsOf b) ≡ suc (columnMarks b)
+length-columnsOf []              = refl
+length-columnsOf (column ∷ xs)   = cong suc (length-columnsOf xs)
+length-columnsOf (block b ∷ xs)  with columnsOf xs | length-columnsOf xs
+... | c ∷ cs | e = e
+length-columnsOf (pause ∷ xs)    with columnsOf xs | length-columnsOf xs
+... | c ∷ cs | e = e
 
 -- A body nested in a container (a column, a box, a fragment): its pauses are local to the container.
 -- Each later chunk that shows something becomes a `fragment` holding it and the chunks after it,

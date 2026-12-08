@@ -39,6 +39,9 @@ talk = do
             fragment (paragraph "first, a fragment")
             fragmentWith "fade-up" (paragraph "then one that fades up"))
   slide (do heading 2 "Compare"
-            columns (paragraph "left" ∷ paragraph "right" ∷ []))
+            columns (do
+              paragraph "left"
+              column
+              paragraph "right"))
   slide (do heading 2 "References"
             bibliography)

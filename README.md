@@ -34,6 +34,7 @@ demo = do
 | a slide, a vertical stack | `slide body`, `stack body (more ∷ [])` |
 | options for a slide, a section | `background "#222" & transition "zoom" ⊳ slide body`; `⊳` applies to a whole talk, a slide's own options win |
 | reveal step by step | `pause` (also inside `columns`, `box`, `fragment`; there it hides the rest of that body) |
+| columns | `columns (do …left…; column; …right…)`; `columnList [a, b]` for columns computed from data |
 | prose with markup | `md "a *b*, **c**, `d`, x_i^2"`, typed holes `%m` (math) `%i` (inline) `%t` (text): `md "see %m" formula` |
 | inline pieces by hand | `"a " ⊕ emph "b" ⊕ cite "Key"` |
 | math | `Slides.Math` terms; Greek letters from `Slides.Math.Names`; `raw "\\hbar"` is LaTeX verbatim |

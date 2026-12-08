@@ -16,7 +16,7 @@ module Slides.Deck.DSL where
 open import Data.Bool.Base using (true; false; Bool; T)
 open import Data.Bool.ListAction using (any)
 open import Data.List.Base using (List; []; _∷_; _++_; map)
-open import Data.List.NonEmpty using (List⁺; _∷_)
+open import Data.List.NonEmpty using (List⁺; _∷_; toList)
 open import Data.Maybe.Base using (Maybe; just; nothing)
 open import Data.Nat.Base using (ℕ)
 open import Data.Product.Base using (_×_; proj₁)
@@ -30,7 +30,7 @@ open import Slides.Deck.Content hiding (cite; plain; heading; paragraph; bullets
                                        references; diagram; script; mount; columns; box; fragment; classed; placed)
 open import Slides.Deck.Content using (Inline; Text; Flow; Block; text; codeSpan; emph; strong; inlineMath; link) public
 import Slides.Deck.Content as C
-open import Slides.Deck.Syntax using (Item; Body; block; mkSlide; flowOf)
+open import Slides.Deck.Syntax using (Item; Body; block; mkSlide; flowOf; columnsOf)
 open import Slides.Deck.Syntax using (Body) public
 open import Data.Unit using (tt) public
 import Slides.Deck.Syntax as S
@@ -111,8 +111,16 @@ animateBoth n p ms k as = one (C.animationBoth n p ms k (bothScene k as) (rests 
 -- a diagram built up layer by layer, one reveal step each (`revealLayers`), in a `w × h` frame
 diagramSteps : String → Percent → (w h : ℕ) → List (Dia ℕ) → Body
 diagramSteps n p w h ls = animateActs n p 100 (revealLayers w h ls)
-columns : List Body → Body
-columns cs = one (C.columns (map flowOf cs))
+-- columns: the bodies between `column`s, `columns (do …left…; column; …right…)`; `columnList` takes
+-- them as a list (for columns computed from data).  A `column` outside `columns` does nothing.
+columnList : List Body → Body
+columnList cs = one (C.columns (map flowOf cs))
+
+columns : Body → Body
+columns b = columnList (toList (columnsOf b))
+
+column : Body
+column = S.column ∷ []
 box : Text → Body → Body
 box t b = one (C.box t (flowOf b))
 fragment : Body → Body

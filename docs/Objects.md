@@ -239,7 +239,10 @@ type that already exists; none is a new core object (`SlidesAudit.md` has the re
   "a slide shows a prefix of the body in document order" (a pause also hides later siblings), needs
   several wrappers per step and so breaks the invariant that steps are `.fragment` elements, on which
   `render-fragments` and `ticks-fragments` rest.  `nestSteps` / `flowOf-steps`:
-  `flowSteps (flowOf b) ≡ chunkSteps (chunks b)`.  Not done: pauses in sibling columns in lockstep.
+  `flowSteps (flowOf b) ≡ chunkSteps (chunks b)`.  Columns are cut the same way: `column` is an `Item` like `pause`,
+  `columnsOf b` the bodies between them (`length-columnsOf`: one more than there are markers), `columns b` the
+  block of their `flowOf`s; a `column` outside `columns` is inert (`chunks` skips it: no content is lost).  Not
+  done: pauses in sibling columns in lockstep.
 - *Options are monoids.*  `Look` (background, transition, label) and `Style` (stroke, fill, class, ...)
   each have a `_&_` / `_⋄_` where the later one wins, with the unit proved.  `Look` *acts* on talks:
   `l ⊳ t` applies `l` to every part, a part's own options win (`⊳-id`, `⊳-&`, `⊳-++`: a monoid action

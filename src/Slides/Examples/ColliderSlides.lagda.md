@@ -39,10 +39,10 @@ collider = do
 
   slide $ do
     heading 2 "curiosity-driven particle physics"
-    columns
-      ( fragment (diagram "d-higgs" 50 higgsDia)
-      ∷ fragment (diagram "d-top" 50 topDia)
-      ∷ [] )
+    columns (do
+      fragment (diagram "d-higgs" 50 higgsDia)
+      column
+      fragment (diagram "d-top" 50 topDia))
     fragment (classed "center" (paragraph "huge (cosmological-scale) implications"))
     fragment (classed "center" (paragraph "only the LHC can produce these particles"))
 
@@ -56,11 +56,10 @@ collider = do
   slide $ do
     heading 2 "the ATLAS detector"
     diagram "d-atlas" 60 atlasTurned
-    columns
-      ( fragment (classed "callout" $ paragraph "~100 million readout channels")
-      ∷ fragment (classed "callout" $ paragraph "1.5-2 MB per bunch crossing")
-      ∷ []
-      )
+    columns (do
+      fragment (classed "callout" $ paragraph "~100 million readout channels")
+      column
+      fragment (classed "callout" $ paragraph "1.5-2 MB per bunch crossing"))
 
   slide $
     classed "cover" $ placed 0 0 100 100 $
@@ -81,35 +80,31 @@ collider = do
     heading 2 "a data firehose"
     animateLoop "d-lhc" 50 60 lhcAnim
     pause
-    columns
-      ( classed "callout" (paragraph "LHC bunches cross 40 million times per second")
-      ∷ classed "callout" (paragraph "about 65 $pp$ collisions per bunch crossing (→ 200 after upgrade)")
-      ∷ []
-      )
+    columns (do
+      classed "callout" (paragraph "LHC bunches cross 40 million times per second")
+      column
+      classed "callout" (paragraph "about 65 $pp$ collisions per bunch crossing (→ 200 after upgrade)"))
     pause
-    columns
-      ( classed "callout" (paragraph "~1 billion collisions per second (!)")
-      ∷ classed "callout" (paragraph "→ 100TB/s of data per experiment (!)")
-      ∷ []
-      )
+    columns (do
+      classed "callout" (paragraph "~1 billion collisions per second (!)")
+      column
+      classed "callout" (paragraph "→ 100TB/s of data per experiment (!)"))
 
   slide $ do
     heading 2 "a data firehose"
-    columns
-      ( classed "callout" (paragraph "ATLAS can store about 5000 bunch crossings per second")
-      ∷ classed "callout" (paragraph "computers are not fast enough → custom hardware solutions")
-      ∷ []
-      )
+    columns (do
+      classed "callout" (paragraph "ATLAS can store about 5000 bunch crossings per second")
+      column
+      classed "callout" (paragraph "computers are not fast enough → custom hardware solutions"))
     pause
-    columns
-      ( classed "callout" (paragraph ("now running sophisticated ML algorithms on FPGAs: very fast ("
-          ∷ link "https://fastmachinelearning.org/hls4ml/" ("hls4ml" ∷ [])
-          ∷ ", "
-          ∷ link "https://fastmachinelearning.org" ("FastML" ∷ [])
-          ∷ ")" ∷ []))
-      ∷ classed "callout" (paragraph "industry adoption is following")
-      ∷ []
-      )
+    columns (do
+      classed "callout" (paragraph ("now running sophisticated ML algorithms on FPGAs: very fast ("
+        ∷ link "https://fastmachinelearning.org/hls4ml/" ("hls4ml" ∷ [])
+        ∷ ", "
+        ∷ link "https://fastmachinelearning.org" ("FastML" ∷ [])
+        ∷ ")" ∷ []))
+      column
+      classed "callout" (paragraph "industry adoption is following"))
     pause
     animateLoop "d-trigger" 100 60 triggerAnim
 
@@ -150,26 +145,25 @@ collider = do
 
   slide $ do
     heading 2 "waaaay beyond socks"
-    columns
-      ( diagram "d-atlas-bare" 100 atlasBare
-      ∷ (do fragment (classed "callout" (paragraph "here we are far from counting 🧦"))
-            fragment (classed "callout" (paragraph "our detector \"images\" are ~100 million numbers"))
-            fragment (classed "callout" (paragraph "how do we find a good event summary that works for billions of events?"))
-            fragment (classed "callout" (paragraph "want summaries to simply \"add up\"")))
-      ∷ []
-      )
+    columns (do
+      diagram "d-atlas-bare" 100 atlasBare
+      column
+      fragment (classed "callout" (paragraph "here we are far from counting 🧦"))
+      fragment (classed "callout" (paragraph "our detector \"images\" are ~100 million numbers"))
+      fragment (classed "callout" (paragraph "how do we find a good event summary that works for billions of events?"))
+      fragment (classed "callout" (paragraph "want summaries to simply \"add up\"")))
 
   slide $ do
     heading 2 "billions of enormous events"
     diagram "d-pairs" 60 pairsDia
     pause
     paragraph ("this is a widespread problem: inference over many observations of complex data...")
-    columns
-      ( (fragment $ classed "callout" (paragraph "large-scale medical research"))
-      ∷ (fragment $ classed "callout" (paragraph "electoral polling data"))
-      ∷ (fragment $ classed "callout" (paragraph "accumulating smart-watch information"))
-      ∷ []
-      )
+    columns (do
+      fragment $ classed "callout" (paragraph "large-scale medical research")
+      column
+      fragment $ classed "callout" (paragraph "electoral polling data")
+      column
+      fragment $ classed "callout" (paragraph "accumulating smart-watch information"))
     pause
     paragraph ("together with Apple, we derived neural summaries of complex image data that accumulates cleanly up to billions of datapoints " ⊕ cite "WKHP26")
 

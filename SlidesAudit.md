@@ -446,7 +446,22 @@ options monoid for one field, longer than the second command); `infoCard` defaul
 friendlier `md` error (the message is Agda's, on a computed type, and cannot be customised without a type
 that fails on purpose); `lit` for ℕ variables (needs a coercion by instance resolution).
 
-**B. One bounded generalisation, `Chunked X`.**  `pause` (slide), the open `column` separator and the
+**B (investigated; narrowed).**  *Outcome:* the generic `Chunked X` was **not adopted**; the column separator was
+done directly.  Why the premise failed on contact: (i) `columns` needs a *second* marker kind in the same body
+(a column's content may itself contain `pause`s), so one marker per body does not model it: typing the two kinds
+apart means every command (`heading`, `paragraph`, ...) becomes polymorphic in the marker set, and the
+alternatives (an implicit proof of "no stray marker" on every container command) break any helper that takes a
+`Body` argument, since the proof does not reduce on a variable; (ii) a stray `column` is harmless (the content
+still shows, only unsplit), so one flat `Item` with three constructors is enough; (iii) for animation acts the
+items are `Anim` values that would need wrapping (`act a; click; act b`), no shorter than
+`animateActs (a ∷ b ∷ [])`; (iv) `chunks` has one user, so stating it generically would be abstraction without a
+second instance.  *Done:* `Item` has `column`; `chunks`, `pauses`, `length-chunks`, `chunks-++` skip it;
+`columnsOf` and `length-columnsOf` (`Deck/Syntax`); `columns (do …; column; …)` and `columnList` (the old list
+form) in the DSL; all `columns` uses in `Intro`, `Pairs`, `Showcase`, `Talk`, `Nested`, `ColliderSlides` ported
+(goldens identical; the Collider deck has no golden and was only built).  *Left:* click-delimited acts and
+`pause` inside diagrams (use `diagramSteps`/`animateActs`).
+
+**B (original proposal, kept for the record).  One bounded generalisation, `Chunked X`.**  `pause` (slide), the open `column` separator and the
 `click` that delimits animation acts all cut a free monoid at a marker into a non-empty list of chunks.
 Generalise `Item` to `Item X` with a marker and state `chunks`, `glueMonoid` and
 `chunks-isMonoidHomomorphism` once; then the column separator is an instance
