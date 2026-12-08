@@ -6,9 +6,11 @@
 
 module Slides.Examples.Intro where
 
+open import Data.Product.Base using (_,_)
+
 open import Slides.Prelude
 open import Slides.Math using (_≡_; _*_; _^_; _+_)
-open import Slides.Deck.Anim using (Anim; Leaf; lit; now; frame′; tween; Linear; _⨾_; _∥ₛ_; ι; txtL)
+open import Slides.Deck.Anim using (Anim; Leaf; lit; now; frame′; tween; Linear; _⨾_; _∥ₛ_; txtL; keyframes)
 
 titleSlide′ : Body
 titleSlide′ = do
@@ -52,7 +54,7 @@ animated = do
 eased : Body
 eased = do
   heading 2 "Easing"
-  animate "slider" 60 150 (tween Linear (ι 0) (ι 120) (ι 6)
+  animate "slider" 60 150 (keyframes Linear 0 ((6 , 120) ∷ [])
     (beside (spacer now 0) (named "slider" (rectangle 40 30 (fill "#c96")))))
 
 -- two acts: each press plays one of them

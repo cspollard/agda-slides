@@ -9,6 +9,7 @@ open import Data.Product using (_,_)
 
 open import Slides.Prelude
 import Slides.Math as M
+open import Slides.Math.Names using (π)
 open import Slides.Diagram.Style using (filled; stroked)
 import Slides.Diagram.Syntax as D
 open import Slides.Deck.Anim using (Anim; frame′; txtL; _⨾_)
@@ -31,7 +32,7 @@ gauss = M.sum (M.var "i" M.≡ 0) "n" "i" M.≡ M.frac ("n" M.* M.paren ("n" M.+
 
 -- e^{iπ} + 1 = 0
 euler : M.Math
-euler = (M.var "e" M.^ ("i" M.* M.greek M.pi)) M.+ 1 M.≡ 0
+euler = (M.var "e" M.^ ("i" M.* π)) M.+ 1 M.≡ 0
 
 box′ : String → Dia ℕ
 box′ s = framed 110 50 defaultStyle (D.text (λ n → n) 100 16 s defaultStyle)

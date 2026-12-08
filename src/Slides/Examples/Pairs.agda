@@ -24,14 +24,13 @@ open import Slides.Diagram.Names using (dangling)
 open import Slides.Examples.PairsHero using (heroLoop)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 import Slides.Math as M
+open import Slides.Math.Names using (θ; ψ; Ψ; ω; φ)
 
 
 ------------------------------------------------------------------------
 -- Mathematics
 
-θ ψ X N x₁ : M.Math
-θ  = M.greek M.theta
-ψ  = M.greek M.psi
+X N x₁ : M.Math
 X  = M.var "X"
 N  = M.var "N"
 x₁ = M.idx "x" "i"
@@ -45,7 +44,7 @@ joint : M.Math
 joint =
   M.rel M.eq (p (θ ∷ X ∷ []))
     (M.juxt (p (θ ∷ []))
-       (M.integral (M.greek M.Psi) (M.var "")
+       (M.integral (Ψ) (M.var "")
           (M.juxt (p (ψ ∷ []))
              (M.juxt (M.prod (M.rel M.eq "i" 1) N (p (M.rel M.mid x₁ (M.tuple (θ ∷ ψ ∷ [])) ∷ [])))
                      (M.dd ψ)))))
@@ -53,9 +52,9 @@ joint =
 -- T_ω(X) = (1/N) ∑ᵢ t_ω(xᵢ)
 meanPool : M.Math
 meanPool =
-  M.rel M.eq (M.call (M.idx (M.var "T") (M.greek M.omega)) (X ∷ []))
+  M.rel M.eq (M.call (M.idx (M.var "T") ω) (X ∷ []))
     (M.juxt (M.frac 1 N)
-       (M.sum (M.rel M.eq "i" 1) N (M.call (M.idx (M.var "t") (M.greek M.omega)) (x₁ ∷ []))))
+       (M.sum (M.rel M.eq "i" 1) N (M.call (M.idx (M.var "t") ω) (x₁ ∷ []))))
 
 -- g(y₁) + g(y₂) = h(y₁ + y₂)
 cauchy : M.Math
@@ -313,7 +312,7 @@ _ = refl
 -- q_φ(θ | T_ω(X))
 posterior : M.Math
 posterior =
-  M.call (M.idx "q" (M.greek M.phi))
+  M.call (M.idx "q" φ)
     (M.rel M.mid θ (M.call (M.idx (M.var "T") (M.greek M.omega)) (X ∷ [])) ∷ [])
 
 -- E_{θ, X} log q_φ(θ | T_ω(X))

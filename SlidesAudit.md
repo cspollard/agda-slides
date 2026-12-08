@@ -249,6 +249,15 @@ test:
    string must be a literal; a wrong hole count is an error on a computed type (not mitigated yet).
 6. **Keyframes** (#6) and **raw / aliased math** (#7): new surface, so after the cleanups, and only
    where a real deck (`TitleAnim`, `Pairs`) shrinks by using them.
+   *Done on `devbranch`:* `keyframes e x₀ ((d , x) ∷ …) leaf` (`Deck/Anim.agda`): the parameter `now` through
+   values, each stretch under one easing; it is `tween`s in `sequence`, so one key is the tween itself (Intro's
+   golden is unchanged) and no keys is `idle`.  The browser reference test checks the page evaluator against
+   Agda for a three-key animation (`AnimRef`, `keys`: 53 times agree).  No law of its own: the sampling laws are
+   `tween`'s (`move-end` needs `a ≤ b`, so "each key is reached" is not stated for falling keys).  Math: `raw`
+   (LaTeX verbatim) already existed, so no new passthrough; `Slides.Math.Names` gives the Greek letters
+   (`θ`, `ψ`, `Ψ`, `ω`; no `λ`, a keyword) and `Pairs`/`Showcase` use it.  Not done: a precedence-aware layer
+   over `juxt` (#7 option 3).  `TitleAnim`'s hand tick arithmetic was not rewritten with `keyframes`: its
+   positions are percentages of a driver across layers, not one parameter's path.
 7. **Resource discovery** (#4) last: it touches the Makefile and driver.
 
 Acceptance test for every step, in the project's own style: port `Intro`, `Showcase` and one of
@@ -268,10 +277,10 @@ green, since none of this changes output.
 
 ## Not done (as of `devbranch`, after step 5 and the `animate` change)
 
-Done: steps 1-5, and the `animate` half of #9.  Open, by area:
+Done: steps 1-6, and the `animate` half of #9.  Open, by area:
 
 **Verification**
-- The browser tests (`make test-browser-all`, Playwright) were not run after any step; only `make check` and `make test` (goldens, negative cases, closure) were.
+- After step 6 the whole suite was run: `make check`, `make test` and `make test-browser-all` (Playwright) all pass.  Steps 1-5 were checked individually only by `make check` and `make test`.
 - The Collider deck was ported (`ColliderSlides`) and typechecks; its output has no golden.
 
 **Step 2 leftovers**
@@ -291,7 +300,7 @@ Done: steps 1-5, and the `animate` half of #9.  Open, by area:
 - `bullets`, `incremental`, `columns` and `animateActs` lists still end in `∷ []`.
 
 **Not started**
-- Step 6: keyframes (#6), raw and aliased math (#7).
+- #7 option 3, a precedence-aware layer over `juxt`.
 - Step 7: resource discovery (#4).
 - #10 small things: the nine component wrappers, `plain`, `AnimSpec` record in place of positional naturals, `script`/`mount` in a `Raw` module.
 - `src/Slides.agda` layer map does not list `Slides.Prelude` or `Slides.Text.Md`.

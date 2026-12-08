@@ -16,7 +16,7 @@ open import Data.Nat.Base using (ℕ; _∸_)
 open import Data.Bool.Base using (if_then_else_)
 open import Data.Rational using (ℚ)
 open import Data.Sum.Base using (inj₁)
-open import Data.Product.Base using (_,_)
+open import Data.Product.Base using (_,_; _×_)
 open import Data.String.Base using (String)
 open import Data.List.Base using (List; []; _∷_; map; upTo)
 open import Data.Bool.ListAction using (all)
@@ -130,3 +130,13 @@ totalDuration as = duration (sequence as)
 
 zeroQ : ℚ
 zeroQ = ι 0
+
+-- Keyframes: one parameter (`now`) going through values, each stretch under the same easing.
+-- `keyframes e x₀ ((d₁ , x₁) ∷ (d₂ , x₂) ∷ …) leaf` goes from `x₀` to `x₁` over `d₁` ticks, then to
+-- `x₂` over `d₂`, ...; the leaf reads the parameter as `now`.  It is `tween`s in `sequence`, so one
+-- key is the tween itself and no keys is `idle`; the laws of `tween` and `sequence` apply.
+keyframes : Easing → ℕ → List (ℕ × ℕ) → Leaf → Anim
+keyframes e x₀ ks l = sequence (go x₀ ks)
+  where go : ℕ → List (ℕ × ℕ) → List Anim
+        go x []              = []
+        go x ((d , y) ∷ ks′) = tween e (ι x) (ι y) (ι d) l ∷ go y ks′
