@@ -24,4 +24,8 @@ open import Data.Product.Base using (_×_; _,_) public
 
 open import Slides.Deck.DSL public
 open import Slides.Deck.Talk using (Talk) public
-open import Slides.Diagram.Convenience hiding (text; Text) public
+-- the operators, shapes, edges and nodes; the helper vocabulary (`card`, `cat`, `layers`, `lines`, `dim`,
+-- `big`, `bold`, `tagged`, `boxWidth`, `topAligned`, `hcatA`, `vcatA`, `circle`) is left to an explicit
+-- `open import Slides.Diagram.Convenience using (…)`, so that a deck can use those names for itself
+open import Slides.Diagram.Convenience
+  hiding (text; Text; card; cat; catE; layers; lines; dim; big; bold; tagged; boxWidth; topAligned; hcatA; vcatA; circle) public

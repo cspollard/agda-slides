@@ -26,10 +26,10 @@ binding _ = decode
 
 keysDeck : Talk
 keysDeck = do
-  slide (do heading 2 "Keys"
-            paragraph "first"
-            pause
-            paragraph "second")
+  page "Keys" (do
+    paragraph "first"
+    pause
+    paragraph "second")
   slide (heading 2 "Two")
 
 main : Main

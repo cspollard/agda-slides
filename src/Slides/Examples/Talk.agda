@@ -28,20 +28,19 @@ talk = do
   sectionSlide "Motivation"
   slide (withNotes "Say why." (do heading 2 "Why Agda?"
                                   incremental ("types for structure" ∷ "proofs for export" ∷ [])))
-  slide (do heading 2 "Monads"
-            paragraph ("Effects as monads " ⊕ cite "Moggi91" ⊕ ", typeset with " ⊕ cite "Knuth84"))
-  slide (do heading 2 "Results"
-            table ("backend" ∷ "slides" ∷ [])
-              (("reveal.js" ∷ "10" ∷ []) ∷ ("plain html" ∷ "0" ∷ []) ∷ []))
-  slide (do heading 2 "A figure"
-            figure "plot.svg" "A checked figure")
-  slide (do heading 2 "Reveal step by step"
-            fragment (paragraph "first, a fragment")
-            fragmentWith "fade-up" (paragraph "then one that fades up"))
-  slide (do heading 2 "Compare"
-            columns (do
-              paragraph "left"
-              column
-              paragraph "right"))
-  slide (do heading 2 "References"
-            bibliography)
+  page "Monads" (do
+    paragraph ("Effects as monads " ⊕ cite "Moggi91" ⊕ ", typeset with " ⊕ cite "Knuth84"))
+  page "Results" (do
+    pipeTable ("backend | slides" ∷ "reveal.js | 10" ∷ "plain html | 0" ∷ []))
+  page "A figure" (do
+    figure "plot.svg" "A checked figure")
+  page "Reveal step by step" (do
+    fragment (paragraph "first, a fragment")
+    fragmentWith "fade-up" (paragraph "then one that fades up"))
+  page "Compare" (do
+    columns (do
+      paragraph "left"
+      column
+      paragraph "right"))
+  page "References" (do
+    bibliography)

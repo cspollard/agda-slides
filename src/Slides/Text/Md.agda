@@ -23,7 +23,7 @@ module Slides.Text.Md where
 open import Data.Bool.Base using (Bool; true; false; if_then_else_)
 open import Data.Char.Base using (Char)
 open import Data.Char using (_≟_)
-open import Data.List.Base using (List; []; _∷_; _++_; reverse; length; [_])
+open import Data.List.Base using (List; []; _∷_; _++_; reverse; length; [_]; map)
 open import Data.Maybe.Base using (Maybe; just; nothing) renaming (map to mapM)
 open import Data.Nat.Base using (ℕ; zero; suc)
 open import Data.Product.Base using (_×_; _,_)
@@ -140,6 +140,34 @@ build (span mk ks ∷ ns)   k = build ks (λ x → build ns (λ t → k (mk x �
 md : (s : String) → Fn (kinds (template s) [])
 md s = build (template s) (λ t → t)
 
+-- Without holes, for text that is not a literal (the cells of a table): a hole is dropped, so that
+-- `mdText` is total on any string.  On a hole-free string it is `md`.
+textOf : List Node → Text
+textOf []              = []
+textOf (run s ∷ ns)    = text s ∷ textOf ns
+textOf (brk ∷ ns)      = br ∷ textOf ns
+textOf (code s ∷ ns)   = codeSpan s ∷ textOf ns
+textOf (hole _ ∷ ns)   = textOf ns
+textOf (span mk ks ∷ ns) = mk (textOf ks) ∷ textOf ns
+
+mdText : String → Text
+mdText s = textOf (template s)
+
+-- the cells of a `|`-separated line, trimmed (`\|` is a bar in a cell): "a | b" is "a" ∷ "b" ∷ []
+private
+  split : List Char → List Char → List (List Char)
+  split acc []                  = reverse acc ∷ []
+  split acc ('\\' ∷ '|' ∷ cs)   = split ('|' ∷ acc) cs
+  split acc ('|' ∷ cs)          = reverse acc ∷ split [] cs
+  split acc (c ∷ cs)            = split (c ∷ acc) cs
+
+  trimL : List Char → List Char
+  trimL (' ' ∷ cs) = trimL cs
+  trimL cs         = cs
+
+cells : String → List String
+cells s = map (λ cs → fromList (reverse (trimL (reverse (trimL cs))))) (split [] (toList s))
+
 -- Checks
 private
   _ : md "a *b* c" ≡ text "a " ∷ emph [ text "b" ] ∷ text " c" ∷ []
@@ -165,3 +193,9 @@ private
   -- a hole inside a span
   _ : ∀ m → md "*see %m*" m ≡ emph (text "see " ∷ inlineMath m ∷ []) ∷ []
   _ = λ m → refl
+
+  _ : cells "ab | c d|\\| e" ≡ "ab" ∷ "c d" ∷ "| e" ∷ []
+  _ = refl
+
+  _ : mdText "x *y* %m" ≡ text "x " ∷ emph [ text "y" ] ∷ text " " ∷ []
+  _ = refl

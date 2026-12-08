@@ -48,10 +48,10 @@ keys = keyframes (Bezier 20 90 20 100) 0 ((4 , 60) ∷ (3 , 20) ∷ (5 , 100) �
 
 -- a diagram built up layer by layer: a box, then a disc placed in the frame, then a line of text
 layered : Anim
-layered = sequence (revealLayers 120 60
-  ( D.rectangle 100 40 (fill "#69c")
-  ∷ D.place 120 60 70 10 (D.disc 12 (fill "#c96"))
-  ∷ D.place 120 60 10 45 (D.text (λ n → n) 100 12 "built up" defaultStyle)
+layered = sequence (revealAt 120 60
+  ( (0 , 0 , D.rectangle 100 40 (fill "#69c"))
+  ∷ (70 , 10 , D.disc 12 (fill "#c96"))
+  ∷ (10 , 45 , D.text (λ n → n) 100 12 "built up" defaultStyle)
   ∷ [] ))
 
 linked : Anim
@@ -72,14 +72,14 @@ named-anims =
 
 animations : Talk
 animations = do
-  slide (do heading 2 "shapes"; animate "shapes" 60 100 shapes)
-  slide (do heading 2 "mover";   animate "mover" 60 100 (mover ∥ₛ counter))
-  slide (do heading 2 "slider";  animate "slider" 60 100 slider)
-  slide (do heading 2 "eased";   animate "eased" 60 100 eased)
-  slide (do heading 2 "keys";    animate "keys" 60 100 keys)
-  slide (do heading 2 "layered"; animate "layered" 60 100 layered)
-  slide (do heading 2 "stepper"; animate "stepper" 60 100 stepper)
-  slide (do heading 2 "linked";  animate "linked" 60 100 linked)
+  page "shapes" (animate "shapes" 60 100 shapes)
+  page "mover" (  animate "mover" 60 100 (mover ∥ₛ counter))
+  page "slider" ( animate "slider" 60 100 slider)
+  page "eased" (  animate "eased" 60 100 eased)
+  page "keys" (   animate "keys" 60 100 keys)
+  page "layered" (animate "layered" 60 100 layered)
+  page "stepper" (animate "stepper" 60 100 stepper)
+  page "linked" ( animate "linked" 60 100 linked)
 
 ------------------------------------------------------------------------
 -- The reference frames

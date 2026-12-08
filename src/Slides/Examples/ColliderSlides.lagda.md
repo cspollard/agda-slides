@@ -37,8 +37,7 @@ collider = do
     classed "authors" (paragraph "Chris Pollard · Warwick")
     animateLoop "d-title" 85 200 titleAnim
 
-  slide $ do
-    heading 2 "curiosity-driven particle physics"
+  page "curiosity-driven particle physics" $ do
     columns (do
       fragment (diagram "d-higgs" 50 higgsDia)
       column
@@ -53,8 +52,7 @@ collider = do
       classed "cover-text" $ placed 0 0 100 100 $
         fragment $ paragraph "the largest machine(s) ever constructed"
 
-  slide $ do
-    heading 2 "the ATLAS detector"
+  page "the ATLAS detector" $ do
     diagram "d-atlas" 60 atlasTurned
     columns (do
       fragment (classed "callout" $ paragraph "~100 million readout channels")
@@ -69,15 +67,13 @@ collider = do
     classed "cover" $ placed 0 0 100 100 $
       figure "ATLASMS.jpg" ""
 
-  slide $ do
-    heading 2 "collaboration → the world wide web"
+  page "collaboration → the world wide web" $ do
     diagram "d-web" 100 webDia
     fragment (classed "callout" (paragraph "thousands of physicists, one detector and dataset"))
     fragment (classed "callout" (paragraph ("needed a way to share: the web " ⊕ cite "TBL89")))
     fragment (classed "callout" (paragraph "it outgrew its purpose!"))
 
-  slide $ do
-    heading 2 "a data firehose"
+  page "a data firehose" $ do
     animateLoop "d-lhc" 50 60 lhcAnim
     pause
     columns (do
@@ -90,8 +86,7 @@ collider = do
       column
       classed "callout" (paragraph "→ 100TB/s of data per experiment (!)"))
 
-  slide $ do
-    heading 2 "a data firehose"
+  page "a data firehose" $ do
     columns (do
       classed "callout" (paragraph "ATLAS can store about 5000 bunch crossings per second")
       column
@@ -108,15 +103,13 @@ collider = do
     pause
     animateLoop "d-trigger" 100 60 triggerAnim
 
-  slide $ do
-    heading 2 "the computing grid"
+  page "the computing grid" $ do
     diagram "d-grid" 75 gridDia
     fragment (classed "callout" (paragraph "the data are too big to move! send the code to the data..."))
     fragment (classed "callout" (paragraph "170+ computing sites in 40+ countries"))
     fragment (classed "callout" (paragraph "with this much data, one must think carefully about how to summarize events"))
 
-  slide $ do
-    heading 2 "statistics with socks"
+  page "statistics with socks" $ do
     diagram "d-socks" 40 socksDia
     incremental
       $ "what fraction of the 🧦 in your drawer are black $f_\\blacksquare$?"
@@ -127,14 +120,12 @@ collider = do
       ∷ "what would you \"store\" in your head if you had a $\\textcolor{#d62839}{\\text{billion}}$ socks?"
       ∷ []
 
-  slide $ do
-    heading 2 "estimating a parameter: slide the template"
+  page "estimating a parameter: slide the template" $ do
     animate "d-scan" 90 120 (scan scanSteps 0)
     fragment $ classed "callout" (paragraph "the best choice of $\\mu$ is the one that describes the data best")
     fragment $ classed "callout" (paragraph "how well each $\\mu$ describes the data compared to best determines the uncertainty on $\\mu$")
 
-  slide $ do
-    heading 2 "more data, a tighter likelihood"
+  page "more data, a tighter likelihood" $ do
     animate "d-grow" 75 150 (grow 0 stages)
     pause
     classed "callout"
@@ -143,8 +134,7 @@ collider = do
     classed "callout"
       (paragraph "the width of the curve is the uncertainty: more observations → more certainty")
 
-  slide $ do
-    heading 2 "waaaay beyond socks"
+  page "waaaay beyond socks" $ do
     columns (do
       diagram "d-atlas-bare" 100 atlasBare
       column
@@ -153,8 +143,7 @@ collider = do
       fragment (classed "callout" (paragraph "how do we find a good event summary that works for billions of events?"))
       fragment (classed "callout" (paragraph "want summaries to simply \"add up\"")))
 
-  slide $ do
-    heading 2 "billions of enormous events"
+  page "billions of enormous events" $ do
     diagram "d-pairs" 60 pairsDia
     pause
     paragraph ("this is a widespread problem: inference over many observations of complex data...")
@@ -180,7 +169,6 @@ collider = do
     -- TODO
     -- include nice animation from the title slide.
 
-  slide $ do
-    heading 2 "references"
+  page "references" $ do
     bibliography
 ```

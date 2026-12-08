@@ -27,5 +27,5 @@ spectrum csv = plot 640 400 (axisSpec (ι 0) (ι 10) "m [GeV]") (axisSpec (ι 0)
 
 talk : String → Talk
 talk csv = do
-  slide (do heading 2 "Data from a file"
-            diagram "from-file" 80 (render (spectrum csv)))
+  page "Data from a file" (do
+    diagram "from-file" 80 (render (spectrum csv)))

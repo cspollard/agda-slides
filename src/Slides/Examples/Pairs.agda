@@ -335,8 +335,7 @@ pairs = do
     classed "title-copy small" (paragraph ("arXiv:2605.07972 · " ⊕ link "https://arxiv.org/abs/2605.07972" "abstract"))
     notes "The paper in one line: train a mean-pool Deep Set on sets of at most two elements, then finetune the inference head on cached aggregates.")
 
-  slide (do
-    heading 2 "Inference from a set of observations"
+  page "Inference from a set of observations" (do
     columns (do
       problem
       column
@@ -350,8 +349,7 @@ pairs = do
       (paragraph (md "Goal: one amortized %m for any set size %m" (M.call "q" (M.rel M.mid θ X ∷ [])) N))
     notes "The posterior does not factorise over observations because they share the nuisance parameter.")
 
-  slide (do
-    heading 2 "A bump hunt, event by event"
+  page "A bump hunt, event by event" (do
     columns (do
       bump
       paragraph "simulated events: background gray, signal crimson"
@@ -365,8 +363,7 @@ pairs = do
     classed "callout"
       (paragraph "At N = 100 the PAIRS posterior width tracks MCMC on the full set; the naive product of per-event posteriors is underconfident."))
 
-  slide (do
-    heading 2 "Two ways to scale, both costly"
+  page "Two ways to scale, both costly" (do
     classed "card plum"
       (do heading 3 "Combine per-observation posteriors"
           paragraph "✓ scales to any set size"
@@ -379,22 +376,19 @@ pairs = do
     classed "callout blue"
       (paragraph "Can we train small, and still deploy on sets of thousands?"))
 
-  slide (do
-    heading 2 "Building blocks: NPE with a Deep Set"
+  page "Building blocks: NPE with a Deep Set" (do
     pipeline
     displayMath meanPool
     displayMath objective
     notes "t_omega is applied to each element; the mean-pooled embedding and N go to the head, a normalising flow or flow-matching model.")
 
-  slide (do
-    heading 2 "PAIRS: train on pairs, finetune on aggregates"
+  page "PAIRS: train on pairs, finetune on aggregates" (do
     classed "small" (paragraph "Pretraining Aggregators for Inference at aRbitrary Set-sizes")
     animateBoth "d-stages" 100 90 8 stageActs
     classed "callout"
       (paragraph "Training memory and compute no longer depend on the largest set size."))
 
-  slide (do
-    heading 2 "Why two is enough"
+  page "Why two is enough" (do
     classed "card wide"
       (do heading 3 "Theorem (informally)"
           paragraph (md "If a mean-pooled statistic is sufficient at every %m, a network trained to be sufficient at %m is sufficient at every %m, and the two statistics differ by an affine map."
@@ -403,8 +397,7 @@ pairs = do
     classed "small"
       (paragraph (md "At N = 2 the constraint is the additive equation %m. Mean-pool sufficiency holds exactly when the marginals are an exponential family; errors in pair training degrade gracefully." cauchy)))
 
-  slide (do
-    heading 2 "Does it work? Five test beds"
+  page "Does it work? Five test beds" (do
     classed "callout blue"
       (paragraph "Bivariate Gaussian: trained at N ≤ 2, PAIRS tracks the analytic posterior up to N = 10⁵.")
     classed "card plum"
@@ -422,8 +415,7 @@ pairs = do
     classed "small"
       (paragraph "Baselines: N = 1, N = 1–10, a Gaussian head, and end-to-end at N = 1000 (synthetic tasks). Three seeds."))
 
-  slide (do
-    heading 2 "Results"
+  page "Results" (do
     columns (do
       results
       column
@@ -435,8 +427,7 @@ pairs = do
         ∷ []))
     )
 
-  slide (do
-    heading 2 "Cost and scale"
+  page "Cost and scale" (do
     tiles
     classed "callout"
       (paragraph "Novel-view synthesis: three coloured spheres, a flow-matching head, one model for N from 1 to 100.")

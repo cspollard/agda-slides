@@ -196,7 +196,7 @@ test-numeric:
 # Golden-file diffs (needs `make example text talk plain showcase pairs`), the programs that must be
 # rejected, and the driver refusing a missing figure; test-browser: headless-Chrome checks.
 .PHONY: test test-browser
-test: test-negative test-missing-figure
+test: test-negative test-missing-figure test-duplicate-name
 	python3 tests/check_closure.py
 	python3 tests/check_plain_keys.py
 	diff -u tests/golden/intro.index.html out/intro/index.html
@@ -251,6 +251,15 @@ test-missing-figure:
 	@$(COMPILE) -i tests/missing-figure tests/missing-figure/MissingFigureMain.agda >/dev/null
 	@if out=$$($(BUILD_DIR)/MissingFigureMain 2>&1); then echo "FAIL a missing figure was accepted"; exit 1; \
 	 elif echo "$$out" | grep -q "missing figure: out/missing-figure/plto.svg" && [ ! -e out/missing-figure/index.html ]; then echo "ok   missing figure stops the driver"; \
+	 else echo "FAIL unexpected: $$out"; exit 1; fi
+
+# Likewise for a name used twice (a diagram, animation or mount name is an element id).
+.PHONY: test-duplicate-name
+test-duplicate-name:
+	@mkdir -p out/duplicate-name _build/ghc
+	@$(COMPILE) -i tests/missing-figure tests/missing-figure/DuplicateNameMain.agda >/dev/null
+	@if out=$$($(BUILD_DIR)/DuplicateNameMain 2>&1); then echo "FAIL a duplicate name was accepted"; exit 1; \
+	 elif echo "$$out" | grep -q "duplicate name: same" && [ ! -e out/duplicate-name/index.html ]; then echo "ok   duplicate name stops the driver"; \
 	 else echo "FAIL unexpected: $$out"; exit 1; fi
 
 # Playwright tests on rendered decks: test-playwright (showcase: keys, fragments, config), test-anim

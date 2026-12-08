@@ -79,17 +79,17 @@ smooth = plot 640 400 (axisSpec (ι 0 - ι 4) (ι 4) "x") (axisSpec (ι 0) (ι 1
 
 talk : Talk
 talk = do
-  slide (do heading 2 "A line with a band"
-            diagram "peak" 80 (render peak))
-  slide (do heading 2 "A histogram with data"
-            diagram "hist" 80 (render hist))
-  slide (do heading 2 "A ratio panel"
-            diagram "ratio" 80 (withRatio (record hist { height = 280 }) ratio))
-  slide (do heading 2 "A smooth curve from a function"
-            diagram "smooth" 80 (render smooth))
-  slide (do heading 2 "A log axis"
-            diagram "power" 80 (render power))
-  slide (do heading 2 "Series, one at a time"
-            animateActs "reveal" 80 400 (reveal peak))
-  slide (do heading 2 "Morphing the data"
-            animate "morph" 80 60 (morph 16 Linear peak (peakW (ι 4))))
+  page "A line with a band" (do
+    diagram "peak" 80 (render peak))
+  page "A histogram with data" (do
+    diagram "hist" 80 (render hist))
+  page "A ratio panel" (do
+    diagram "ratio" 80 (withRatio (record hist { height = 280 }) ratio))
+  page "A smooth curve from a function" (do
+    diagram "smooth" 80 (render smooth))
+  page "A log axis" (do
+    diagram "power" 80 (render power))
+  page "Series, one at a time" (do
+    animateActs "reveal" 80 400 (reveal peak))
+  page "Morphing the data" (do
+    animate "morph" 80 60 (morph 16 Linear peak (peakW (ι 4))))

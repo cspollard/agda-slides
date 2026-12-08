@@ -24,7 +24,7 @@ open import Data.String using (String; _==_)
 open import Data.Unit.Base using (⊤)
 
 open import Slides.Deck.Literals public
-open import Slides.Text.Md using (md) public
+open import Slides.Text.Md using (md; mdText; cells) public
 open import Slides.Math using (Math)
 open import Slides.Deck.Content hiding (cite; plain; heading; paragraph; bullets; code; displayMath; figure; notes; table;
                                        references; diagram; script; mount; columns; box; fragment; classed; placed)
@@ -37,7 +37,7 @@ import Slides.Deck.Syntax as S
 open import Slides.Deck.Talk
 open import Slides.Deck.Talk using (Talk; Look; _&_; _⊳_) public
 open import Slides.Diagram.Syntax using (Dia)
-open import Slides.Deck.Anim using (Anim; bothScene; uniform?; rests; revealLayers)
+open import Slides.Deck.Anim using (Anim; bothScene; uniform?; rests; revealLayers; revealAt)
 
 -- `do`-notation
 
@@ -94,6 +94,12 @@ notes : Text → Body
 notes t = one (C.notes t)
 table : List Text → List (List Text) → Body
 table h r = one (C.table h r)
+-- a table from lines of `|`-separated cells, the first the header: `pipeTable ("a | b" ∷ "1 | *2*" ∷ [])`;
+-- a cell is read like `md` (without holes)
+pipeTable : List String → Body
+pipeTable []       = table [] []
+pipeTable (h ∷ rs) = table (row h) (map row rs)
+  where row = λ l → map mdText (cells l)
 diagram : String → Percent → Dia ℕ → Body
 diagram n p d = one (C.diagram n p d)
 -- an animation of one act; `animateActs` has several, each reveal step playing the next
@@ -108,9 +114,10 @@ animateLoop n p ms a = one (C.animationLoop n p ms a)
 animateBoth : (n : String) (p : Percent) (ms : Millis) (period : ℕ) (acts : ℕ → List Anim) →
               {ok : Found (uniform? period acts) "equal-length phases" n} → Body
 animateBoth n p ms k as = one (C.animationBoth n p ms k (bothScene k as) (rests (as 0)))
--- a diagram built up layer by layer, one reveal step each (`revealLayers`), in a `w × h` frame
-diagramSteps : String → Percent → (w h : ℕ) → List (Dia ℕ) → Body
-diagramSteps n p w h ls = animateActs n p 100 (revealLayers w h ls)
+-- a diagram built up layer by layer, one reveal step each (`revealAt`): `(x , y , layer)` is placed at
+-- `(x , y)` of a `w × h` frame, later layers over earlier ones
+diagramSteps : String → Percent → (w h : ℕ) → List (ℕ × ℕ × Dia ℕ) → Body
+diagramSteps n p w h ls = animateActs n p 100 (revealAt w h ls)
 -- columns: the bodies between `column`s, `columns (do …left…; column; …right…)`; `columnList` takes
 -- them as a list (for columns computed from data).  A `column` outside `columns` does nothing.
 columnList : List Body → Body
@@ -148,6 +155,11 @@ label l      = look nothing nothing (just l)
 
 slide : Body → Talk
 slide b = solo plainLook (mkSlide nothing b) ∷ []
+
+-- a slide that opens with a level-2 heading: `page "Title" (do …)`, a `Talk` like `slide` (so
+-- `background "#222" ⊳ page "Title" body` works)
+page : Text → Body → Talk
+page t b = slide (heading 2 t >> b)
 
 -- a vertical stack: the first slide, then those below it
 stack : Body → List Body → Talk

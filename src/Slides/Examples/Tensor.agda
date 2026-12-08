@@ -51,7 +51,6 @@ tensor = layers W H
   ∷ render W H (W / 2) (H / 2) V (cube ∷ []) )
 
 demo : Talk
-demo = slide (do
-  heading 2 "A tensor is a cube"
+demo = page "A tensor is a cube" (do
   paragraph "Fixing one index of a three-index tensor leaves a matrix: one face of the cube."
   diagram "tensor" 70 tensor)

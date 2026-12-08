@@ -256,9 +256,10 @@ type that already exists; none is a new core object (`SlidesAudit.md` has the re
   (`Slides.Deck.Literals`, the one place instances live).  `keyframes e x₀ keys leaf` is `tween`s in
   `sequence`, so one key is the tween and the sampling laws are `tween`'s.  `animate` takes one act,
   `animateActs` several (a reveal step plays the next act).
-- *Resources are read off the talk.*  `figuresOf` collects the figure sources (`figuresOf-++`, a monoid
-  homomorphism from talks); the driver (`Slides.Driver`) refuses to write a deck when one is not a
-  file in the output directory.  `Resources` is only the bibliography, whose keys `cite` checks when
+- *Resources are read off the talk.*  `figuresOf` collects the figure sources and `namesOf` the diagram,
+  animation and mount names (`figuresOf-++`, `namesOf-++`: monoid homomorphisms from talks); the driver
+  (`Slides.Driver`) refuses to write a deck when a figure is not a file in the output directory or a name
+  (an element id) is used twice.  `Resources` is only the bibliography, whose keys `cite` checks when
   the deck typechecks.
 
 **Plot marks**: `Mark X Y` is a bifunctor in its coordinate types (`bimap`, `zipWith⁺`, with

@@ -16,12 +16,13 @@ demo = do
     paragraph (md "a *free-monad* DSL, checked by `agda`")
     pause
     bullets ("typed decks" ∷ "verified laws" ∷ []))
-  background "#1b3a4b" ⊳ slide (do
-    heading 2 "Pauses work inside columns"
-    columns
-      ( (do paragraph "left, at once"; pause; paragraph "left, a step later")
-      ∷ paragraph (md "math: %m" ("E" ≡ "m" * "c" ^ 2))
-      ∷ [] ))
+  background "#1b3a4b" ⊳ page "Pauses work inside columns" (do
+    columns (do
+      paragraph "left, at once"
+      pause
+      paragraph "left, a step later"
+      column
+      paragraph (md "math: %m" ("E" ≡ "m" * "c" ^ 2))))
 ```
 
 ## Writing a deck
@@ -31,7 +32,7 @@ demo = do
 
 | to write | form |
 |---|---|
-| a slide, a vertical stack | `slide body`, `stack body (more ∷ [])` |
+| a slide, a titled slide, a vertical stack | `slide body`, `page "Title" body` (opens with a level-2 heading), `stack body (more ∷ [])` |
 | options for a slide, a section | `background "#222" & transition "zoom" ⊳ slide body`; `⊳` applies to a whole talk, a slide's own options win |
 | reveal step by step | `pause` (also inside `columns`, `box`, `fragment`; there it hides the rest of that body) |
 | columns | `columns (do …left…; column; …right…)`; `columnList [a, b]` for columns computed from data |
@@ -39,13 +40,14 @@ demo = do
 | inline pieces by hand | `"a " ⊕ emph "b" ⊕ cite "Key"` |
 | math | `Slides.Math` terms; Greek letters from `Slides.Math.Names`; `raw "\\hbar"` is LaTeX verbatim |
 | a style | `fill "#69c" ⋄ stroke "#000"`, `cls "node"`: later wins |
-| a diagram built up | `diagramSteps "name" 60 w h (layer1 ∷ layer2 ∷ [])`: one reveal step per layer |
+| a diagram built up | `diagramSteps "name" 60 w h ((0 , 0 , layer1) ∷ (x , y , layer2) ∷ [])`: one reveal step per layer, each placed at `(x , y)` |
+| a table | `pipeTable ("method | error" ∷ "ours | 0.1" ∷ [])`, cells read like `md`; `table` takes `Text` lists |
 | a diagram node | `node "id" w h content`, `nodeAs "blue" "id" w h content` (class `node blue`), `rect w h` |
 | an animation | `animate "name" 60 400 act`; several acts `animateActs`; a value through keys: `keyframes Linear 0 ((6 , 120) ∷ []) leaf` |
-| a figure | `figure "plot.svg" "caption"`: the driver stops, naming it, if the file is not next to the deck |
+| a figure | `figure "plot.svg" "caption"`: the driver stops, naming it, if the file is not next to the deck; likewise a diagram, animation or mount name used twice |
 | citations | `cite "Key"` is checked against `Resources` when the deck typechecks |
 
-`Slides.Prelude` leaves out `Slides.Deck.Anim` (it re-exports the whole moving-scene vocabulary: import
+`Slides.Prelude` exports the diagram operators, shapes, edges and `node`, but not the helper vocabulary (`card`, `cat`, `layers`, `lines`, `dim`, `big`, ...: `open import Slides.Diagram.Convenience using (…)` for those, so a deck may name its own things the same).  It leaves out `Slides.Deck.Anim` (it re-exports the whole moving-scene vocabulary: import
 what you use), `Slides.Math` (qualify it) and `Slides.Plot.*`.  `docs/Objects.md`, "Authoring forms",
 says what each form is a map into; `SlidesAudit.md` has the reasoning and what is still open.
 

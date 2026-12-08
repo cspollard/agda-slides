@@ -140,6 +140,11 @@ revealLayers w h = go (D.spacer w h)
         go acc []       = []
         go acc (d ∷ ds) = let acc′ = D.overlay w h acc d in frame′ 1 (liftDia acc′) ∷ go acc′ ds
 
+-- … with each layer given where it goes: `(x , y , layer)` is placed at `(x , y)` in the frame, so the frame
+-- size is stated once
+revealAt : ℕ → ℕ → List (ℕ × ℕ × D.Dia ℕ) → List Anim
+revealAt w h ls = revealLayers w h (map (λ { (x , y , d) → D.place w h x y d }) ls)
+
 -- Keyframes: one parameter (`now`) going through values, each stretch under the same easing.
 -- `keyframes e x₀ ((d₁ , x₁) ∷ (d₂ , x₂) ∷ …) leaf` goes from `x₀` to `x₁` over `d₁` ticks, then to
 -- `x₂` over `d₂`, ...; the leaf reads the parameter as `now`.  It is `tween`s in `sequence`, so one
