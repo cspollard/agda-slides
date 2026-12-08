@@ -41,6 +41,9 @@ open legacy theorems in `docs/Dropped.md`).  Order: simplify first, then 3D, the
 - [ ] Math: a precedence-aware layer over `juxt`.
 - [ ] The small component wrappers, `plain`, `AnimSpec` record, `script`/`mount` in a `Raw` module (`SlidesAudit.md` #10).
 - [ ] `make test-negative` and `make test-missing-figure` in `make test`, or in CI with it.
+- [ ] Easy gains (`SlidesAudit.md` Roadmap A): `steps` for diagrams, `Node` defaults for `card`/`infoCard`, `rect`/`dot`, `AnimSpec`.
+- [ ] `Chunked X` (Roadmap B): one generic cut-at-markers monoid for `pause`, a `column` separator and `click`-delimited animation acts.
+- Deferred on purpose: Program/FRP authoring, `Layout → Image` and `mapDia` reuse in decks (Roadmap C).
 
 ## Phase 9: how the objects relate (`plans/Review.md` §9.1, `docs/Objects.md` "How the objects relate")
 - [x] (a) Docs: how the objects relate (forms, sections and retractions, statuses) and where things live, in `docs/Objects.md`; layers in `src/Slides.agda`.

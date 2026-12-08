@@ -404,3 +404,40 @@ authoring form should come from a talk someone is writing, as `md` came from `Pa
 remaining friction is.  Then the generic `Chunked X` as one change (marker generalisation, column
 separator, click-delimited acts).  Do not start a wholesale reorganization; revisit the unexposed
 semantics when a deck asks for them.
+
+## Roadmap (what to do next, in order)
+
+Decided with the user: **Program/FRP and the `Layout → Image` denotation are not to be attacked yet** (no
+authoring forms for behaviours, `await`, or `mapDia`-reuse until a deck needs one).  Everything below is
+about the diagram/animation layers and the leftovers of steps 1-7.
+
+**A. Easy gains** (each small, none touches the core; port an example in the same change, goldens
+unchanged unless the change is about output):
+1. `steps`: reveal a diagram layer by layer (`Plot.Anim.reveal` for diagrams): act *k* is the overlay of
+   the first *k* layers.  Also a `diagramSteps name pct layers` command.
+2. Defaults for the positional diagram helpers: a `Node` record (`card`, `infoCard`: class, radius,
+   size) with `defaultNode`, so `card "o1" 100 54 "x₁"` replaces six positional arguments.
+3. Style-free shapes (`rect w h`, `dot r`) and `lit` for ℕ variables (one coercion), then the remaining
+   `defaultStyle` in decks.
+4. `make test-negative` and `make test-missing-figure` into `make test` (the negative tests broke silently
+   once, at step 1, and were found at step 7).
+5. `figureWidth` as an option of `figure`; a clearer `md` hole-count error; `AnimSpec` record in place of
+   positional naturals in `animate*`; the component wrappers and `script`/`mount` (`#10`).
+
+**B. One bounded generalisation, `Chunked X`.**  `pause` (slide), the open `column` separator and the
+`click` that delimits animation acts all cut a free monoid at a marker into a non-empty list of chunks.
+Generalise `Item` to `Item X` with a marker and state `chunks`, `glueMonoid` and
+`chunks-isMonoidHomomorphism` once; then the column separator is an instance
+(`columns (do …; column; …)`), the acts of `animate` are the chunks of a timeline split at `click`
+(`animate "x" 60 400 (do a; click; b)`, replacing `animateActs`/`animateBoth` and their integer
+signatures), and a diagram can be built up with the same `pause`.  Cost: one proof module generalised, the
+`Item` patterns in `Deck/Syntax`, `Read`, `Program` updated; no change to the renderer.  Do it as one
+change, after A, with the generic statement first.
+
+**C. Deferred on purpose.**  Program/FRP authoring (input-driven slides), the `Layout → Image` denotation
+and `mapDia` reuse at another scale or scalar; a precedence-aware layer over `juxt` for math; the
+"prefix in document order" pause semantics or lockstep sibling pauses (they need several wrappers per
+step); a wholesale reorganization (judged not needed).
+
+**D. Standing rule for new forms:** an authoring form comes from a talk someone is writing (as `md` came
+from `Pairs`), is a lowering into a type that exists, and ports an example in the same change.
