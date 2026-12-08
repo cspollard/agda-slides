@@ -1,0 +1,230 @@
+# Slides DSL audit: making authoring simpler
+
+Scope: the authoring surface, meaning `Slides.Deck.DSL`, `Content`, `Talk`, `Anim`, `Diagram.Convenience`,
+`Slides.Math`, and how the example decks (`Intro`, `Showcase`, `Pairs`, `TitleAnim`, `Plots`) use them.
+The internals (containers, scenes, proofs) are out of scope except where they leak into what an author
+writes.  This was a read-through, not a measured build: nothing was typechecked or changed, and the
+examples were read rather than rebuilt.
+
+## Verdict
+
+The core idea is sound and should not change: bodies, flows and talks are free monoids, `do` is list
+append, and the meanings are folds.  The clunkiness is almost all at the **seams**: places where an
+internal distinction is exposed to the author, or where the same concept has two spellings.  Fixing
+these needs few new abstractions, and mostly *removes* surface.
+
+## What is clunky
+
+### 1. Two vocabularies for one thing (`Body` vs `Flow`)
+`heading`, `paragraph`, `code` exist twice: top-level for `Body`, and `Content.heading` etc. for `Flow`
+(columns, boxes, fragments).  Authors write `Content.paragraph` inside every column, and `Intro` and
+`Pairs` both need `open Content using () renaming (paragraph to p■ …)` to cope.  Showcase's
+`columns ( Content.paragraph "left" ∷ Content.paragraph "right" ∷ [])` is typical.
+
+The reason is real: a `Body` has `pause`, a `Flow` does not.  But the author shouldn't pay for it.
+
+**Fix:** make `Body` the one authoring type, nested everywhere (`columns : List Body → Body`,
+`box : Text → Body → Body`, `fragment : Body → Body`).  `pause` inside a nested body is then either
+defined (reveals within the column) or rejected by a checked variant.  If nested pauses are deferred,
+keep `Flow` internal and have the nesting commands take `Body` and fail on a `pause` via a small
+decidable check (the same `Found`/`Missing` trick already used for `figure`).  Either way `Content.`
+disappears from author code.
+
+### 2. `slide`, `slideWith`, `slideAs`, `stack`, `stackWith` plus `Look`
+Five entry points for options that are one record (`background`, `transition`, `label`), and the
+options are combined with a hand-written `Look` constructor.  `slideWith (background "#2a2a40") compare`
+is fine, but you cannot combine a background and a transition without `look …` or `labelled`.
+
+**Fix:** treat options as a monoid (`Look` already merges `Maybe`s; `_<>_` is a one-liner, like
+`TextStyle._<>_`) and have one combinator: `slide (background "#222" <> transition "zoom" <> label "intro") body`,
+or with a trailing-option form `body ⟪ background "#222" ⟫`.  Vertical stacks become `slide` of a
+non-empty list (`slides b₁ ∷ b₂ …`) or `down`.  This is 5 names to 2.
+
+### 3. Text is a list of `Inline`, and mixed text is a cons chain
+`paragraph ("a " ∷ emph "free-monad" ∷ " DSL, checked by " ∷ codeSpan "agda" ∷ [])` is the single
+most common ugly pattern, in every deck.  The `∷ … ∷ []` noise is bigger than the content.
+
+**Fix, in two layers.**
+1. *Baseline:* an `Inline` concatenation operator with `Text` a monoid under string literals:
+   `paragraph ("a " ⊕ emph "free-monad" ⊕ " DSL, checked by " ⊕ codeSpan "agda")`.  No parser, local
+   error messages; also the fallback when a hole needs nesting.
+2. *One format mechanism, `md`:* markup lives **in the string** (`*bold*`, `` `code` ``, `_x`, `^x`,
+   the backslash quoting `Slides.Text.parse` already uses), and `%` **holes** take only what must stay
+   typed: `%m` a `Math`, `%i` any `Inline` (so `cite "Moggi91"` is still checked at its call site,
+   and bold-inside-math is `%i` of `strong …`).  Example:
+   `md "a *free-monad* DSL, checked by `agda`, proving %m" (inlineMath e)`.
+   - Implementation: parse the string once into a template (literal runs and holes); the function's type
+     is computed from the hole kinds (nested arrows), as in `Text.Printf`.  The stdlib `printf` has a
+     fixed directive set and is not extensible, so write our own (about 40 lines).
+   - Law, in the project's style: a hole-free `md s` agrees with `parse s` on the shared markup, and
+     `md` of a concatenation is `⊕` of the `md`s (a monoid homomorphism on templates).
+   - Costs: the format must be a literal; a wrong hole count is a type error on a computed type
+     (mitigate with a `Hole` datatype whose names appear in the error); positional holes are hard to
+     read past about three, so use them sparingly.
+   - No separate "bold hole": bold, code and emphasis are markup in the string.
+
+### 4. Resources are parameters you must thread
+`open Checked resources` then `figure "plot.svg" …` is nice for checking, but each deck must declare a
+`Resources` record listing every figure and reference, and `figure`/`cite` get implicit-argument proofs
+(`{ok : Found …}`).  A typo is caught, but the author maintains a list in parallel with the body.
+
+**Fix:** keep the check (it is a real feature), drop the list-keeping: derive `figures` from a
+directory listing at build time (a generated `Resources` module via the Makefile) or collect them from
+the deck and verify against the filesystem in the driver.  The `Checked` parameterised module can stay
+as an opt-in strict mode.
+
+### 5. Animations and diagrams: the largest ergonomics gap
+Compare `Intro`'s `mover`:
+```agda
+frame′ 1 (beside (spacer (lit x) (lit 0)) (named "box" (rectangle (lit 40) (lit 30) (filled "#69c" defaultStyle))))
+```
+Problems, in order of cost:
+
+- **`lit` everywhere.**  Animation leaves are diagrams over scalar *terms* (`Sc`), so every constant
+  number is wrapped in `lit`.  Authors write `lit 40`, `lit 30`, `lit x`.  `Slides.Deck.Literals`
+  already overloads numerals at `Math` and `ℕ`; add `Number Sc` and a static diagram becomes just
+  `rectangle 40 30 …`, with `now` the only symbol that is not a literal.  The core stays free of
+  instances (the stated rule): the instance lives in `Literals`, which is already "the one place
+  instances appear".
+- **`frame′`, `frame`, `frames`, `liftDia`, `txt`, `sequence`, `⨾`, `∥`.**  `_∥_` means *beside* in
+  `Diagram.Convenience` and *parallel* in `Anim` (`Pairs` and `TitleAnim` rename one: `∥ₛ`).  Rename
+  the animation one (`⫽`, `∥ₜ`, `together`) so both can be open at once; this is the most pointless
+  collision in the library.
+- **Two diagram import paths.**  Authors need `Diagram.Syntax` for `rectangle`/`beside`, `Diagram.Style`
+  for `filled`/`defaultStyle`, `Diagram.Convenience` for operators, `Deck.Anim` for `Anim`, `Plot.*` for
+  plots.  `Intro`'s imports are 5 lines for a title animation.  See 8 below.
+- **Style is positional and verbose.**  `filled "#69c" defaultStyle` / `stroked c defaultStyle`: every
+  shape takes a style argument.  Make `Style` a monoid with `fill`, `stroke`, `cls`, `dashed` as
+  generators (`fill "#69c" <> thick`) and a default so `rectangle 40 30` alone works (`rectangle w h`,
+  with `styled s` as a postfix).  Pairs already moved to "CSS classes for every look", which suggests
+  the right default: `cls "node blue"` as the main way and colours as a fallback.
+- **Edges are two-level (`"a" ⟶ "b"`, `⊢ side east`, `⇒`, `▹[ style ]`).**  Right idea, keep it, but the
+  operator zoo (`⟶ ⟱ ⇒ ⊢ ▹ ▹[ ]`) is a lot to learn.  Doc one canonical form and keep the rest as
+  aliases listed once.
+- **Pairs shows the real idiom:** `margin`, `⟨ … ⟩ₕ`, `⌃[ ]`, `⦂` (named), `⊙`.  These are good
+  because they are positional operators with a clear reading.  The principle to hold: *operators for
+  composition, names for leaves*, with no unicode that is not on a standard Agda input.
+
+### 6. Hand-written animation timelines
+`TitleAnim` is 250 lines of tick arithmetic: cycles of 50 ticks, ticks 46 and 296 by hand, `pctOf p now`
+positions as a percentage of a driver.  `tween`, `Linear` and `pctOf` are a good low-level language, but
+authors want **keyframes**:
+
+```agda
+animate "mover" (keyframes 0 ⟨ x ↦ 0 ⟩ ⨾ 60 ⟨ x ↦ 120 ⟩) …
+```
+i.e. "box at x for the first second, then at y over two seconds, easing e".  A `Timeline` of
+`(time, value)` pairs with an easing, compiled to the existing `tween`/`drive` scene, adds no new meaning:
+it is a lowering, so it fits the "every language is a free algebra and relations are lowerings" principle
+in `docs/Objects.md`.  A law for it is natural and small: sampling at a keyframe returns that key.
+
+### 7. Math is a typed term language with heavy qualification
+`M.rel M.eq (M.call …)`, `M.juxt`, `M.frac`, `M.idx`, `M.greek M.theta`: correct, and the `Slides.Math`
+names are what Pairs uses most heavily (a ten-line `joint` for a single formula).  Everything is
+`M.`-qualified because `_≡_`, `_*_`, `_+_` clash with stdlib.
+
+**Fix options, in order of cost:**
+1. Add a `math "p(θ, X) = p(θ) ∫ p(ψ) …"` that passes LaTeX through, with the typed `Math` kept for
+   when you want composition and substitution (a macro-by-function is exactly what typed terms buy).
+   Both go to `Math`: `rawTeX : String → Math` is one more leaf.
+2. Short aliases for Greek (`θ ψ ω` as `Math`), shipped in `Slides.Math.Names`, so every deck stops
+   redefining `θ = M.greek M.theta` (Pairs does it for 5 symbols).
+3. A precedence-aware layer (`_·_` for juxtaposition) so `p(θ) · ∫ …` doesn't need `juxt`.
+
+### 8. Imports are the biggest day-one tax
+Authoring a deck needs `Slides.Deck.DSL`, `Talk`, and a pile of others; each example opens 10+ stdlib
+modules just for `List`, `Nat`, `String`, `_∷_`, `[]`, `show`, `_++ˢ_`.  `README` shows a 5-line deck
+but a first real deck needs 15 import lines, and the examples show it.
+
+**Fix:** one `Slides.Prelude` (or have `Slides.DSL` re-export) that publicly opens: `DSL`, `Talk`,
+the diagram operators, the anim vocabulary (with the renamed parallel), `Math` aliases, `List`'s
+`_∷_ []` and a list-literal helper (stdlib's `[ a ; b ]`-style notation from `Data.List.Base`).  Core
+modules keep their narrow imports (no instance search in core); only the *authoring* prelude is broad.
+It is one file, no semantics.
+
+### 9. Lists as the container for "several things"
+`bullets ("a" ∷ "b" ∷ [])`, `animate … ((a ⨾ b) ∷ c ∷ [])`, `columns (x ∷ y ∷ [])`.  The closing `∷ []`
+is dumb typing.  Pick **one** answer for the whole DSL:
+- the stdlib bracket syntax `[ "a" ; "b" ]` (already in `Data.List.Base`, no new code), used
+  consistently, or
+- variadic `do`-blocks for every container-like command (`bullets do "a"; "b"`), since `Body` is a monoid
+  and `do` works on any list: `bullets (do "a"; "b")` with `bullets : Body-of-Text → Block`.
+
+The second is closer to what the DSL already does for slides, and unifies `columns`, `bullets` and
+`animate` acts under one pattern.
+
+### 10. Small things
+- `bulletBody`, `incrementalBody`, `twoColumn`, `resultsTable`, `sectionSlide`, `titleSlide`, `titled`,
+  `titleBody`, `withNotes`: nine "components" that are each a one-line wrapper.  Keep `titleSlide` and
+  `titled`, drop the rest or move them to an optional `Slides.Deck.Templates`, so the core vocabulary is
+  small and obvious.
+- `plain` (`Text` from `String`) is redundant once `Text` has an `IsString` instance (it does).
+- `animateBoth` carries a decidable side condition for "equal-length phases"; fine, but its signature
+  `(n p ms period acts)` has five positional naturals.  Use a record (`AnimSpec`) with defaults:
+  `animate (spec "name" ⟨ width = 60; ms = 400 ⟩) …`.  Positional `animate "mover" 60 400` means nothing
+  at a call site.
+- `figureWidth src w c` vs `figure`: a `width` option instead of two commands (an instance of #2's
+  options-as-a-monoid: `figure "x.svg" "cap" ⟨ 40 % ⟩`).
+- `script` and `mount` leak JS into the authoring language; they are the escape hatch, keep them but in
+  an `Unsafe`/`Raw` module so that the happy path has none.
+
+## Powerful abstractions worth keeping or growing
+
+The user asked for abstraction "where necessary".  These earn their keep, because they remove author
+work rather than add it:
+
+1. **Monoid-valued `do`** (`Body`, `Talk`).  Already there; extend to every collection (see 9).
+2. **Options as monoids** (`Look`, `Style`, `Figure` options).  One combinator, `_<>_`, for all.
+   Already the model for `TextStyle`.  The unifying idea is "an option set is a monoid with the later
+   value winning"; it deletes the `slideWith/slideAs/stackWith` family.
+3. **Lowerings as the extension mechanism.**  Keyframes, markdown text and raw math are each a small
+   lowering into types that exist (`Anim`, `Text`, `Math`).  No new core object.
+4. **Overloaded literals in one module.**  `Literals` is the right place; extend it to `Sc` and to
+   `Style` (a string is a CSS class).
+
+## What not to do
+
+- Do not add a second layout engine or an infix-expression DSL for diagrams: the three-operator algebra
+  (`∥ ═ ⊙`, with spacers as gaps) is the right size; Pairs uses it fluently.
+- Do not make `pause` implicit or magical; the free monoid with `chunks-++` is why it composes.
+- Do not move instances into the core.  The memory rule (instance search made typechecking
+  exponential) stands; keep every new instance in `Literals`/`Prelude`.
+- Do not wrap `Dia` in a builder monad.  Operators on a plain term are already readable in Pairs.
+
+## Recommended order
+
+Ordered by author-visible gain per unit of work, each independently landable and with its own golden
+test:
+
+1. **`Slides.Prelude`** and the `∥` rename in `Anim` (#8, #5): ~1 hour, kills import noise and a naming
+   collision.  Update `Intro`, `Showcase` and README's example as the proof.
+   *Done on `devbranch`:* `src/Slides/Prelude.agda` (re-exports only); `Anim`'s parallel is `∥ₛ` and its
+   leaf text `txtL`, so no deck needs `renaming`; `Intro` and `Showcase` ported (their imports shrink to
+   `open import Slides.Prelude` plus the few `Anim`/`Math` names).  `make check` and `make test` pass.
+   Finding: the prelude exposes Geometry constructors (`at`, `side`, `top`), so a local named `at` clashes
+   (`Intro` renamed one).  The README snippet is unchanged (it already uses only the DSL).
+2. **`Number Sc` literal instance** and a default `Style` for shapes (#5): removes `lit` and
+   `defaultStyle` from nearly every animation example.
+3. **Options as a monoid** (`Look`, `Style`, width) and the slide-constructor collapse (#2, #10).
+4. **`Body` for nested content** (#1): the biggest structural change; needs a decision on `pause` in
+   nested bodies, and the `columns`/`box`/`fragment` proofs in `Content`/`Render` adapt.  Do after 1-3
+   so the wins are visible first.
+5. **Text sugar**: `⊕` on `Inline` first, then `md` with typed `%` holes (#3, after the prelude and literals so it builds on both), then the list notation (#9).
+6. **Keyframes** (#6) and **raw / aliased math** (#7): new surface, so after the cleanups, and only
+   where a real deck (`TitleAnim`, `Pairs`) shrinks by using them.
+7. **Resource discovery** (#4) last: it touches the Makefile and driver.
+
+Acceptance test for every step, in the project's own style: port `Intro`, `Showcase` and one of
+`Pairs`/`TitleAnim` and report the line change.  `docs/Contributing.md` already says a layer must
+delete more than it adds, and each item above is chosen to do so.  The goldens (`make test`) must stay
+green, since none of this changes output.
+
+## Open questions for you
+
+- Is `pause` inside a column/box something you want (reveal within a column), or only at slide level?
+  It decides #1.
+- Markdown-ish prose (`md "…"`) vs staying fully typed for text: the Agda-native answer is typed, but
+  prose is what authors write most, so I recommend the parser and keeping the typed route for citations
+  and math.
+- Are slides meant for authors who know Agda well, or for people who only learn the DSL?  If the latter,
+  the prelude, string literals and keyframes matter more than any operator tidy-up.

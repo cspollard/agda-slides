@@ -25,7 +25,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 
 open import Slides.Deck.Literals
 open import Slides.Deck.DSL using (Resources; figures; references)
-open import Slides.Deck.Anim using (Anim; frame′; hold; ι; _⨾_; liftDia) renaming (_∥_ to _∥ₛ_)
+open import Slides.Deck.Anim using (Anim; frame′; hold; ι; _⨾_; _∥ₛ_; liftDia)
 import Slides.Math as M
 open import Slides.Diagram.Convenience
 open import Slides.Diagram.Style using (filled; stroked; thick)
@@ -60,7 +60,7 @@ The deck writes its figures with `Slides.Diagram.Convenience`, all at ℕ, the s
 figure: `a ∥ b` puts `b` beside `a`, `a ═ b` below, a gap is a spacer (`↔ n`, `↕ n`), `hcat` and
 `vcat` join a list with a gap, `margin` pads, `lines` stacks lines of text and `d ▹[ style ] edges`
 draws arrows between named boxes.  Every look comes from a CSS class, so the diagrams restyle with
-the deck.  (The scene's overlay `∥` is `∥ₛ` here.)
+the deck.  (The scene's overlay is `∥ₛ`.)
 
 ```agda
 -- the rounded box of this deck, named for the arrows

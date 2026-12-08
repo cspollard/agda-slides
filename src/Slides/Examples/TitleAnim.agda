@@ -36,7 +36,7 @@ open import Data.String using (String) renaming (_++_ to _++ˢ_)
 
 open import Slides.Deck.Anim
   using ( Anim; Leaf; Sc; lit; now; _⊞_; _⊟_; pctOf; frame′; tween; Linear; ι; liftDia; sequence
-        ; defaultStyle; filled; stroked ) renaming (_∥_ to _∥ₛ_)
+        ; defaultStyle; filled; stroked; _∥ₛ_ )
 open import Slides.Diagram.Style using (thick; dashed)
 open import Slides.Diagram.Convenience using (Dia; layers; polyline; disc; cls; dim; place)
 import Slides.Diagram.Syntax as D

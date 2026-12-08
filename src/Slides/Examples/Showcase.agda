@@ -5,18 +5,13 @@
 
 module Slides.Examples.Showcase where
 
-open import Data.List using (_∷_; [])
 open import Data.Product using (_,_)
-open import Data.Nat using (ℕ)
-open import Data.String using (String)
 
-open import Slides.Deck.Talk using (Talk)
-open import Slides.Deck.DSL
+open import Slides.Prelude
 import Slides.Math as M
-open import Slides.Diagram.Style using (defaultStyle; filled; stroked)
-open import Slides.Diagram.Syntax using (Dia; beside; framed; named; connect; disc; spacer)
+open import Slides.Diagram.Style using (filled; stroked)
 import Slides.Diagram.Syntax as D
-open import Slides.Deck.Anim using (Anim; frame′; txt; _⨾_)
+open import Slides.Deck.Anim using (Anim; frame′; txtL; _⨾_)
 open import Slides.Diagram.Geometry using (east; west)
 
 resources : Resources
@@ -49,7 +44,7 @@ twoCircles : Dia ℕ
 twoCircles = beside (disc 20 (stroked "#e55" defaultStyle)) (disc 20 (stroked "#5e5" defaultStyle))
 
 word : String → Anim
-word w = frame′ 1 (txt 40 w defaultStyle)
+word w = frame′ 1 (txtL 40 w defaultStyle)
 
 showcase : Talk
 showcase = do

@@ -3,7 +3,7 @@
 -- Authoring animations: an `Anim` is a scene (`Slides.Scene.Moving` at ℚ) whose leaves are
 -- diagrams over scalar terms in one variable `now`, the value of the enclosing driver at the
 -- leaf's local time (0 outside any).  `lit n` is a constant, `_⊞_`/`_⊟_` build terms, a driver
--- is a Coupling term (`move`, `tween`), `a ⨾ b` is b after a, `a ∥ b` together.  Leaves use
+-- is a Coupling term (`move`, `tween`), `a ⨾ b` is b after a, `a ∥ₛ b` together.  Leaves use
 -- `Slides.Diagram.Syntax` unchanged: `rectangle (lit 40) (lit 30) style`.
 -- Also: acts in `sequence`, their `rests`, and the still frames `Slides.Deck.Lower` ships
 -- (`layoutAt`, `lastTick`).
@@ -34,7 +34,9 @@ open import Slides.Scalar.Model.Rat using (ratSpace; ratTime; ratCoupling; ι; r
 open import Slides.Scalar.Space using (Plus; Minus; Max; Lt; Pct)
 open import Slides.Scalar.Coupling using (Easing; Linear; Step; StepStart; Bezier) public
 open import Slides.Scene.Moving ratSpace ratTime ratCoupling public
-open import Slides.Scene.Syntax using (hold; delay; _⨾_; _∥_; drive; repeat) public
+-- the scene's parallel composition is `_∥ₛ_`, so that `_∥_` stays `beside` of `Diagram.Convenience`
+open import Slides.Scene.Syntax using (hold; delay; _⨾_; drive; repeat) public
+open import Slides.Scene.Syntax using () renaming (_∥_ to _∥ₛ_) public
 open import Slides.Diagram.Style using (Style; defaultStyle; stroked; filled; withId; withClass; rounded) public
 import Slides.Diagram.Syntax as D
 
@@ -64,8 +66,8 @@ frame′ : ℕ → Leaf → Anim
 frame′ d l = hold (ι d) (pure l)
 
 -- a line of text as a leaf
-txt : ℕ → String → Style → Leaf
-txt size t = D.text lit 100 size t
+txtL : ℕ → String → Style → Leaf
+txtL size t = D.text lit 100 size t
 
 -- Acts and frame lists as scenes
 

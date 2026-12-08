@@ -11,7 +11,7 @@
 --   flash    the first 16 ticks only: a burst that grows for 8 ticks and shrinks for 8, and eight
 --            sparks flying out.
 --
--- The three are laid over each other with the scene's `∥` (`Slides.Scene.Syntax`, `∥ₛ` here), so the pipe is shipped
+-- The three are laid over each other with the scene's `∥` (`Slides.Scene.Syntax`, `∥ₛ`), so the pipe is shipped
 -- once, not once per frame.  The legacy version evaluated tables of positions as formulas in the
 -- tick, because its scalars had a sine-less multiplication; here the scalars of a leaf are the
 -- Space and Time terms, which have no product of two variables, so each frame is a diagram over
@@ -34,7 +34,7 @@ open import Data.Integer using (+_)
 open import Data.Rational.Unnormalised using (ℚᵘ; mkℚᵘ)
 open import Slides.Trig using (cis; shift)
 open import Data.Container.FreeMonad using (pure)
-open import Slides.Deck.Anim using (Anim; frame′; hold; ι; _⨾_; liftDia) renaming (_∥_ to _∥ₛ_)
+open import Slides.Deck.Anim using (Anim; frame′; hold; ι; _⨾_; _∥ₛ_; liftDia)
 
 ------------------------------------------------------------------------
 -- Dimensions and period

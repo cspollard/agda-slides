@@ -39,7 +39,7 @@ eased = tween (Bezier 20 90 20 100) (ι 0) (ι 120) (ι 6)
 
 stepper : Anim
 stepper = tween Step (ι 0) (ι 50) (ι 4)
-  (D.beside (D.spacer now (lit 0)) (D.framed (lit 40) (lit 30) defaultStyle (txt 16 "x_i^2" defaultStyle)))
+  (D.beside (D.spacer now (lit 0)) (D.framed (lit 40) (lit 30) defaultStyle (txtL 16 "x_i^2" defaultStyle)))
 
 linked : Anim
 linked = frame′ 2 (D.connect "a" east "b" west defaultStyle
@@ -55,12 +55,12 @@ shapes = tween Linear (ι 0) (ι 20) (ι 4)
 
 named-anims : List (String × Anim)
 named-anims =
-    ("shapes" , shapes) ∷ ("mover" , mover ∥ counter) ∷ ("slider" , slider) ∷ ("eased" , eased) ∷ ("stepper" , stepper) ∷ ("linked" , linked) ∷ []
+    ("shapes" , shapes) ∷ ("mover" , mover ∥ₛ counter) ∷ ("slider" , slider) ∷ ("eased" , eased) ∷ ("stepper" , stepper) ∷ ("linked" , linked) ∷ []
 
 animations : Talk
 animations = do
   slide (do heading 2 "shapes"; animate "shapes" 60 100 (shapes ∷ []))
-  slide (do heading 2 "mover";   animate "mover" 60 100 ((mover ∥ counter) ∷ []))
+  slide (do heading 2 "mover";   animate "mover" 60 100 ((mover ∥ₛ counter) ∷ []))
   slide (do heading 2 "slider";  animate "slider" 60 100 (slider ∷ []))
   slide (do heading 2 "eased";   animate "eased" 60 100 (eased ∷ []))
   slide (do heading 2 "stepper"; animate "stepper" 60 100 (stepper ∷ []))
