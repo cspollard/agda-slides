@@ -51,9 +51,6 @@ infixl 5 _⊕_
 _⊕_ : Text → Inline → Text
 t ⊕ i = t ++ i ∷ []
 
-plain : String → Text
-plain s = text s ∷ []
-
 data Missing (kind name : String) : Set where
 
 Found : Bool → String → String → Set
@@ -63,6 +60,12 @@ Found false kind name = Missing kind name
 -- The commands.  A container (`columns`, `box`, `fragment`, ...) holds `Body`s, so `pause` works
 -- inside it: the pause hides the rest of that body only, one step each, in document order
 -- (`Slides.Deck.Syntax.flowOf`).
+
+-- numbers that mean something (they are plain `ℕ`s, named for the signatures): a size in percent of the
+-- slide's content width, and a tick of an animation in milliseconds
+Percent Millis : Set
+Percent = ℕ
+Millis  = ℕ
 
 private
   one : Block → Body
@@ -85,32 +88,29 @@ figure : String → Text → Body
 figure s c = one (C.figure s nothing c)
 -- … at a width, in percent of the slide's content width; a figure is a file next to the deck, which
 -- the driver checks when it writes it (`Slides.Deck.Resources`, `Slides.Driver`)
-figureWidth : String → ℕ → Text → Body
+figureWidth : String → Percent → Text → Body
 figureWidth s w c = one (C.figure s (just w) c)
 notes : Text → Body
 notes t = one (C.notes t)
 table : List Text → List (List Text) → Body
 table h r = one (C.table h r)
-diagram : String → ℕ → Dia ℕ → Body
+diagram : String → Percent → Dia ℕ → Body
 diagram n p d = one (C.diagram n p d)
 -- an animation of one act; `animateActs` has several, each reveal step playing the next
-animate : String → ℕ → ℕ → Anim → Body
+animate : String → Percent → Millis → Anim → Body
 animate n p ms a = one (C.animation n p ms (a ∷ []))
-animateActs : String → ℕ → ℕ → List Anim → Body
+animateActs : String → Percent → Millis → List Anim → Body
 animateActs n p ms as = one (C.animation n p ms as)
-animateLoop : String → ℕ → ℕ → Anim → Body
+animateLoop : String → Percent → Millis → Anim → Body
 animateLoop n p ms a = one (C.animationLoop n p ms a)
 -- `animateBoth name percent ms period acts`: the acts of `animate` (one per reveal step) over
 -- a loop of `period` phases; `acts φ` are the acts at phase φ, of equal lengths in every phase
-animateBoth : (n : String) (p ms period : ℕ) (acts : ℕ → List Anim) →
+animateBoth : (n : String) (p : Percent) (ms : Millis) (period : ℕ) (acts : ℕ → List Anim) →
               {ok : Found (uniform? period acts) "equal-length phases" n} → Body
 animateBoth n p ms k as = one (C.animationBoth n p ms k (bothScene k as) (rests (as 0)))
 -- a diagram built up layer by layer, one reveal step each (`revealLayers`), in a `w × h` frame
-diagramSteps : String → ℕ → (w h : ℕ) → List (Dia ℕ) → Body
+diagramSteps : String → Percent → (w h : ℕ) → List (Dia ℕ) → Body
 diagramSteps n p w h ls = animateActs n p 100 (revealLayers w h ls)
-script mount : String → Body
-script js = one (C.script js)
-mount i = one (C.mount i)
 columns : List Body → Body
 columns cs = one (C.columns (map flowOf cs))
 box : Text → Body → Body
@@ -121,7 +121,7 @@ fragmentWith : String → Body → Body
 fragmentWith s b = one (C.fragment (just s) (flowOf b))
 classed : String → Body → Body
 classed c b = one (C.classed c (flowOf b))
-placed : ℕ → ℕ → ℕ → ℕ → Body → Body
+placed : (x y w h : Percent) → Body → Body
 placed x y w h b = one (C.placed x y w h (flowOf b))
 
 -- everything from here on in the body appears step by step
@@ -147,30 +147,14 @@ stack b bs = vstack plainLook (mkSlide nothing b ∷ map (mkSlide nothing) bs) �
 
 -- Components
 
-titled : Text → Body → Body
-titled t b = heading 2 t >> b
-
 withNotes : Text → Body → Body
 withNotes n b = b >> notes n
-
-titleBody : (title subtitle author : Text) → Body
-titleBody t s a = heading 1 t >> paragraph s >> paragraph a
-
-bulletBody incrementalBody : Text → List Text → Body
-bulletBody t xs = titled t (bullets xs)
-incrementalBody t xs = titled t (incremental xs)
-
-twoColumn : Text → Body → Body → Body
-twoColumn t l r = titled t (columns (l ∷ r ∷ []))
-
-resultsTable : Text → List Text → List (List Text) → Body
-resultsTable t h rows = titled t (table h rows)
 
 sectionSlide : Text → Talk
 sectionSlide t = background "#1b1b2f" ⊳ slide (heading 1 t)
 
 titleSlide : (title subtitle author : Text) → Talk
-titleSlide t s a = slide (titleBody t s a)
+titleSlide t s a = slide (do heading 1 t; paragraph s; paragraph a)
 
 -- Resources a talk refers to: the bibliography, whose keys `cite` checks when the talk typechecks
 

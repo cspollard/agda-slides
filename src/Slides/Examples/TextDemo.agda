@@ -22,7 +22,7 @@ red = style (just "#c33") (just "bold") nothing
 demo : Talk
 demo = slide (do
   heading 2 "One text tree"
-  paragraph ("H" ∷ sub ("2" ∷ []) ∷ "O, E = mc" ∷ sup ("2" ∷ []) ∷ ", " ∷ styled red ("styled" ∷ []) ∷ br ∷ "and a second line" ∷ [])
+  paragraph (md "H_2O, E = mc^2, " ⊕ styled red ("styled" ∷ []) ⊕ br ⊕ "and a second line")
   nested false
     ( bullet ("first" ∷ []) (leaf ("nested" ∷ []) ∷ bullet ("deeper" ∷ []) (leaf ("down here" ∷ []) ∷ []) ∷ [])
     ∷ leaf ("second" ∷ [])

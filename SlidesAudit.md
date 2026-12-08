@@ -435,6 +435,17 @@ in scope in every deck: each new short name risks this).  `lit` for ℕ variable
 coercion by instance resolution and the gain is small.  (4) `make test` now depends on `test-negative` and
 `test-missing-figure`.  Still open in A: item 5.
 
+*More small wins (done):* the thin wrappers `titled`, `titleBody`, `bulletBody`, `incrementalBody`, `twoColumn`,
+`resultsTable` and the redundant `plain` are gone (`titleSlide`, `sectionSlide`, `withNotes` stay; `Talk` and
+`Showcase` ported, goldens identical); `script` and `mount` moved to `Slides.Deck.Raw` (not in the DSL or the
+Prelude); the positional naturals are named in the signatures by `Percent` and `Millis` synonyms
+(`animate : String → Percent → Millis → Anim → Body`), which is documentation, not a record: a record needs
+every field in Agda (no defaults), so `AnimSpec` would be longer to write than three positionals; `TextDemo`'s
+markup text now uses `md`.  *Decided not to do:* `figureWidth` as an option of `figure` (it would be an
+options monoid for one field, longer than the second command); `infoCard` defaults (every call differs); a
+friendlier `md` error (the message is Agda's, on a computed type, and cannot be customised without a type
+that fails on purpose); `lit` for ℕ variables (needs a coercion by instance resolution).
+
 **B. One bounded generalisation, `Chunked X`.**  `pause` (slide), the open `column` separator and the
 `click` that delimits animation acts all cut a free monoid at a marker into a non-empty list of chunks.
 Generalise `Item` to `Item X` with a marker and state `chunks`, `glueMonoid` and

@@ -26,17 +26,19 @@ talk : Talk
 talk = do
   titleSlide "Verified slides" "free monads over containers" "A. Speaker"
   sectionSlide "Motivation"
-  slide (withNotes "Say why." (incrementalBody "Why Agda?"
-          ("types for structure" ∷ "proofs for export" ∷ [])))
+  slide (withNotes "Say why." (do heading 2 "Why Agda?"
+                                  incremental ("types for structure" ∷ "proofs for export" ∷ [])))
   slide (do heading 2 "Monads"
             paragraph ("Effects as monads " ⊕ cite "Moggi91" ⊕ ", typeset with " ⊕ cite "Knuth84"))
-  slide (resultsTable "Results" ("backend" ∷ "slides" ∷ [])
-          (("reveal.js" ∷ "10" ∷ []) ∷ ("plain html" ∷ "0" ∷ []) ∷ []))
+  slide (do heading 2 "Results"
+            table ("backend" ∷ "slides" ∷ [])
+              (("reveal.js" ∷ "10" ∷ []) ∷ ("plain html" ∷ "0" ∷ []) ∷ []))
   slide (do heading 2 "A figure"
             figure "plot.svg" "A checked figure")
   slide (do heading 2 "Reveal step by step"
             fragment (paragraph "first, a fragment")
             fragmentWith "fade-up" (paragraph "then one that fades up"))
-  slide (twoColumn "Compare" (paragraph "left") (paragraph "right"))
+  slide (do heading 2 "Compare"
+            columns (paragraph "left" ∷ paragraph "right" ∷ []))
   slide (do heading 2 "References"
             bibliography)

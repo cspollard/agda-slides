@@ -9,6 +9,7 @@ open import Data.Product using (_,_)
 
 open import Slides.Prelude
 import Slides.Math as M
+open import Slides.Deck.Raw using (script; mount)
 open import Slides.Math.Names using (π)
 open import Slides.Diagram.Style using (filled; stroked)
 import Slides.Diagram.Syntax as D
@@ -76,8 +77,9 @@ showcase = do
             figureWidth "plot.svg" 40 "The same figure at 40% of the width"
             paragraph ("Citations: " ⊕ cite "Moggi91" ⊕ " and " ⊕ cite "Knuth84"))
 
-  slide (resultsTable "A table" ("feature" ∷ "status" ∷ [])
-          (("pause" ∷ "done" ∷ []) ∷ ("math" ∷ "done" ∷ []) ∷ []))
+  slide (do heading 2 "A table"
+            table ("feature" ∷ "status" ∷ [])
+              (("pause" ∷ "done" ∷ []) ∷ ("math" ∷ "done" ∷ []) ∷ []))
 
   background "#1b3a4b" ⊳ slide (do heading 2 "A background"
                                    box "Box" (paragraph "boxes hold content"))
