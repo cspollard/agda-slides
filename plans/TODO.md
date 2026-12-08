@@ -7,7 +7,7 @@ open legacy theorems in `docs/Dropped.md`).  Order: simplify first, then 3D, the
 - [x] Rebuild (steps 0–10): scalar theories, `Diagram`, `Scene`, `Program`, `Deck`, backends, all decks, goldens and browser tests.
 - [x] Polyline and ellipse primitives; `.Convenience` geometric operators.
 - [x] Reveal slide number: `RevealConfig.slideNumber`.
-- [x] `figure` against declared resources: `Checked R` in `Deck/DSL.agda`.
+- [x] `figure` against declared resources: `Checked R` in `Deck/DSL.agda`.  Replaced in Phase 13: figures are read off the talk and checked by the driver; `Resources` is the bibliography only.
 - [x] Repository clutter: step branches and worktrees removed (archive tags remain).
 
 ## Review plan (`plans/Review.md` §9)
@@ -24,6 +24,23 @@ open legacy theorems in `docs/Dropped.md`).  Order: simplify first, then 3D, the
 - [x] Phase 8 (§4.3, Phase 4/6 leftovers): size into envelope semigroups, layout `Action`/`Placement`, `IsSemigroup`/`Monoid` packaging, `cut`; scene signature on `Container.Tagged`; `FlowLowering` rename; the former `Program/Embed` module folded into `Scene.Animation` (no longer a module); `toLaTeX-bind`; `glueMonoid` and `chunks` as `IsMonoidHomomorphism` (+238; 23 `rewrite` removed).
 - [ ] Left: `_≈ᵖ_` as a permutation `Setoid` with `atop` commutative; `Overlay` on stdlib structures and out of `Diagram`; `Natural` offsets per connective.
 - [x] No `rewrite` (`docs/Contributing.md`): the read-only audit listed 99 uses in 22 files, in five batches (Phase 9 below).  Line budgets are a tripwire; clarity and robustness justify overshoot.
+
+## Phase 13: authoring ergonomics (`SlidesAudit.md`, "Authoring forms" in `docs/Objects.md`)
+- [x] `Slides.Prelude`; `Anim`'s parallel is `∥ₛ` and its leaf text `txtL`, so no deck renames on import.
+- [x] `Number Sc` literals; `Style` a monoid (`_⋄_`) with generators `fill stroke cls ident dashes anchor`.
+- [x] `Look` a monoid acting on talks (`_&_`, `_⊳_`); `slideWith`/`slideAs`/`stackWith` removed.
+- [x] Containers hold `Body`; `pause` local to a container (`flowOf`, `flowOf-steps`); `Content`/`Prims` removed.
+- [x] `⊕` and `md` (markup in the string, typed `%m %i %t` holes); `animate` one act, `animateActs`.
+- [x] `keyframes`; `Slides.Math.Names`; `AnimRef` `keys` reference test.
+- [x] Figures read off the talk (`Deck.Resources`), checked by `Slides.Driver`; `make test-missing-figure`.
+- [ ] A `column` separator inside one `Body` (`columns (do …; column; …)`): needs a new `Item` constructor, so `chunks` and its laws change.
+- [ ] Pauses in sibling columns in lockstep; or the "prefix in document order" rule (needs several wrappers per step; see `docs/Objects.md`).
+- [ ] List notation for `bullets`, `incremental`, `columns`, `animateActs` (no `∷ []`).
+- [ ] Style-free shapes (`rect w h`); `figureWidth` as an option; `lit` for ℕ variables.
+- [ ] `md`: a clearer error for a wrong hole count.
+- [ ] Math: a precedence-aware layer over `juxt`.
+- [ ] The small component wrappers, `plain`, `AnimSpec` record, `script`/`mount` in a `Raw` module (`SlidesAudit.md` #10).
+- [ ] `make test-negative` and `make test-missing-figure` in `make test`, or in CI with it.
 
 ## Phase 9: how the objects relate (`plans/Review.md` §9.1, `docs/Objects.md` "How the objects relate")
 - [x] (a) Docs: how the objects relate (forms, sections and retractions, statuses) and where things live, in `docs/Objects.md`; layers in `src/Slides.agda`.
@@ -51,7 +68,7 @@ open legacy theorems in `docs/Dropped.md`).  Order: simplify first, then 3D, the
 - [x] Clarity: `InlineC`/`MathC` as `Tagged Fin`; `map-fuse`; `mapXY` with `Diagram.DrawLaws`; `Diagram.Framed`; dead `deckOf`, `kids`, `noSupports` removed; `Deck/Lower` header fixed.
 
 ## Phase 1: simplification and consolidation
-- [x] Deck DSL: each content command stated once (`Prims` in `Deck/DSL.agda`, commit 82a3f05).
+- [x] Deck DSL: each content command stated once (`Prims` in `Deck/DSL.agda`, commit 82a3f05).  Phase 13 removed `Prims` and `Content.*`: containers hold `Body`, so each command is stated once for `Body` only.
 - [x] LHC tables: checked, no duplication (`Collider` imports `lhcAnim` and `triggerAnim` from `LHC.agda`; the built deck repeats nothing).  The old "21 KB shipped twice" was the combined source size.
 - [x] Stylesheets: checked, 8 KB in all; the numbered classes (`ph*`, `plot-s*`, `tilt-*`) are generated, nothing dead to drop.
 - [x] Rewrite this file as work lands.

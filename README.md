@@ -6,13 +6,45 @@ algebra, so layouts, animations and navigation come with proved laws.  Decks ren
 and to standalone HTML.
 
 ```agda
-demo : Body
+open import Slides.Prelude
+open import Slides.Math using (_≡_; _*_; _^_)
+
+demo : Talk
 demo = do
-  heading 1 "Slides in Agda"
-  paragraph ("a " ∷ emph "free-monad" ∷ " DSL" ∷ [])
-  pause
-  bullets ("typed decks" ∷ "verified laws" ∷ [])
+  slide (do
+    heading 1 "Slides in Agda"
+    paragraph (md "a *free-monad* DSL, checked by `agda`")
+    pause
+    bullets ("typed decks" ∷ "verified laws" ∷ []))
+  background "#1b3a4b" ⊳ slide (do
+    heading 2 "Pauses work inside columns"
+    columns
+      ( (do paragraph "left, at once"; pause; paragraph "left, a step later")
+      ∷ paragraph (md "math: %m" ("E" ≡ "m" * "c" ^ 2))
+      ∷ [] ))
 ```
+
+## Writing a deck
+
+`open import Slides.Prelude` is the one import.  A deck is a `Talk`, a list of slides, and a slide a
+`Body`, a list of blocks and `pause`s, so `do` is list append and needs no instances.
+
+| to write | form |
+|---|---|
+| a slide, a vertical stack | `slide body`, `stack body (more ∷ [])` |
+| options for a slide, a section | `background "#222" & transition "zoom" ⊳ slide body`; `⊳` applies to a whole talk, a slide's own options win |
+| reveal step by step | `pause` (also inside `columns`, `box`, `fragment`; there it hides the rest of that body) |
+| prose with markup | `md "a *b*, **c**, `d`, x_i^2"`, typed holes `%m` (math) `%i` (inline) `%t` (text): `md "see %m" formula` |
+| inline pieces by hand | `"a " ⊕ emph "b" ⊕ cite "Key"` |
+| math | `Slides.Math` terms; Greek letters from `Slides.Math.Names`; `raw "\\hbar"` is LaTeX verbatim |
+| a style | `fill "#69c" ⋄ stroke "#000"`, `cls "node"`: later wins |
+| an animation | `animate "name" 60 400 act`; several acts `animateActs`; a value through keys: `keyframes Linear 0 ((6 , 120) ∷ []) leaf` |
+| a figure | `figure "plot.svg" "caption"`: the driver stops, naming it, if the file is not next to the deck |
+| citations | `cite "Key"` is checked against `Resources` when the deck typechecks |
+
+`Slides.Prelude` leaves out `Slides.Deck.Anim` (it re-exports the whole moving-scene vocabulary: import
+what you use), `Slides.Math` (qualify it) and `Slides.Plot.*`.  `docs/Objects.md`, "Authoring forms",
+says what each form is a map into; `SlidesAudit.md` has the reasoning and what is still open.
 
 More: `src/Slides/Examples/` (`Intro` is the smallest deck, `Showcase` uses most features).
 
@@ -24,7 +56,7 @@ Scalar      the theories of space, time and coupling; models ℕ and ℚ
 Diagram     layouts: beside, above, layers, place; size is derived, never stated
 Scene       time: Par, Hold, Delay, Drive; read as events or sampled at a tick
 Program     a scene that waits: a Moore machine; navigation and labels
-Deck        slides and fragments as one scene of scenes; text, blocks, DSL
+Deck        slides and fragments as one scene of scenes; text, blocks, DSL; `Prelude` to write one
 Backend     reveal.js and plain HTML; animations ship as an event list
 ```
 
@@ -39,7 +71,9 @@ Needs Agda 2.7, the standard library 2.3, agda-categories, the `parsnip` submodu
 ```
 make check                  typecheck src/
 make example                build out/intro/ (also: talk plain showcase pairs text collider)
-make test                   golden outputs, negative cases, closure check (build the decks first)
+make test                   golden outputs, closure check (build the decks first)
+make test-negative          programs that must be rejected, and their valid controls
+make test-missing-figure    the driver refuses a deck with a missing figure
 make test-browser-all       browser tests (needs Playwright)
 make html                   rendered module documentation in html/
 ```

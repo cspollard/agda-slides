@@ -1,6 +1,6 @@
 {-# OPTIONS --safe --without-K #-}
 
--- Every DSL feature once (pause, fragments, math, resources, tables, stacks, placed boxes,
+-- Every DSL feature once (pause, fragments, math, references, tables, stacks, placed boxes,
 -- diagrams, animations, scripts), for the golden and browser tests.  Build with `make showcase`.
 
 module Slides.Examples.Showcase where

@@ -317,5 +317,9 @@ Done: steps 1-7 (resource discovery by driver check), and the `animate` half of 
 - #7 option 3, a precedence-aware layer over `juxt`.
 - Step 7: resource discovery (#4).
 - #10 small things: the nine component wrappers, `plain`, `AnimSpec` record in place of positional naturals, `script`/`mount` in a `Raw` module.
-- `src/Slides.agda` layer map does not list `Slides.Prelude` or `Slides.Text.Md`.
-- `docs/Objects.md` and `README` do not yet describe the new authoring forms (`⊳`, `⋄`, `⊕`, `md`, nested `pause`).
+
+## Documentation (done)
+`README` (a checked example and a "Writing a deck" table), `docs/Objects.md` ("Authoring forms" and the
+module list), `docs/Contributing.md` (gate and authoring rules), `plans/TODO.md` (Phase 13, with the open items
+above) and the layer map in `src/Slides.agda` describe the new forms.  `Slides.Prelude` also exports `_×_` and
+`_,_`, which `Resources` needs.

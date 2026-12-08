@@ -1,7 +1,8 @@
 {-# OPTIONS --safe --without-K #-}
 
 -- A deck of ready-made components (title, section, table, figure, citations, fragments) with
--- `Resources`: an undeclared figure or reference is a type error.  `make talk` (reveal.js), `make plain`.
+-- `Resources`: a citation of an undeclared reference is a type error, and a figure that is not a file
+-- next to the deck stops the driver.  `make talk` (reveal.js), `make plain`.
 
 module Slides.Examples.Talk where
 

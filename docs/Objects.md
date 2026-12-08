@@ -190,7 +190,9 @@ fragments inside a chunk are not modelled (that needs a reveal operation on flow
   `.FRP` (`program`, the switcher for `Timed`).
 - Deck: `Slides.Deck.Content` (`Block`, `Flow`), `.Syntax` (`Slide`, `ticks`, `flat`), `.Read`
   (`visible`), `.Steps` (steps as page fragments), `.Machine` (`deckM`, `pos`), `.Behaviour` (`stream`, `deckBeh`, `slide-beh`, `slide-shift`), `.Program` (`elab`, `pause-agree`), `.Clock`, `.Lower`
-  (`FlowLowering`), `.DSL`, `.Anim`, `.Talk`.
+  (`FlowLowering`), `.DSL`, `.Anim`, `.Talk` (`Look`, `_&_`, `_⊳_`), `.Resources` (`figuresOf`).
+  Authoring: `Slides.Prelude` (one import, re-exports only), `Slides.Text.Md` (`md`),
+  `Slides.Math.Names` (Greek letters), `Slides.Diagram.Style` (`_⋄_`).
 - Plot: `Slides.Plot.Mark` (`Mark`, `MarkC`), `.Render` (`render`, `renderMark`), `.Laws`
   (`renderF`, `marks-hom`), `.Axis`, `.Ticks`, `.Log`, `.Clip`, `.Exact`, `.Anim`, `.Csv`.
 - 3D: `Slides.Trig` (and `.Properties`), `Slides.Three.{Point,View,Solid,Render,Properties}`.
@@ -226,6 +228,35 @@ lists: `Flow` must remain a monoid under `++` as the leaf carrier of scenes, so 
 keep their own recursion (`FlowLowering`, `_⋙ᶠ_`, apart from `Container.Lowering`).  `glue`
 is a monoid on `List⁺ Flow` (`glueMonoid`) and `chunks` an `IsMonoidHomomorphism` from `(List
 Item, ++, [])`.  `Slides.Deck.Clock` instantiates events and sampling once for decks.
+
+**Authoring forms.**  What a deck author writes is a thin layer of forms, each one a map into a
+type that already exists; none is a new core object (`SlidesAudit.md` has the reasoning).
+- *One command vocabulary, nested.*  `Body` (blocks and `pause`) is the one authoring type, also
+  inside containers: `columns : List Body → Body`, `box`, `fragment`, `classed`, `placed`.  A nested
+  body is elaborated to a `Flow` by `flowOf`: each later chunk that shows something becomes a nested
+  `fragment` holding it and what follows.  **[decided]** A `pause` is *local to its container*: it hides
+  the rest of that body only, steps being the page's fragments in document order.  The alternative,
+  "a slide shows a prefix of the body in document order" (a pause also hides later siblings), needs
+  several wrappers per step and so breaks the invariant that steps are `.fragment` elements, on which
+  `render-fragments` and `ticks-fragments` rest.  `nestSteps` / `flowOf-steps`:
+  `flowSteps (flowOf b) ≡ chunkSteps (chunks b)`.  Not done: pauses in sibling columns in lockstep.
+- *Options are monoids.*  `Look` (background, transition, label) and `Style` (stroke, fill, class, ...)
+  each have a `_&_` / `_⋄_` where the later one wins, with the unit proved.  `Look` *acts* on talks:
+  `l ⊳ t` applies `l` to every part, a part's own options win (`⊳-id`, `⊳-&`, `⊳-++`: a monoid action
+  that applies part by part).  So `slide` and `stack` take only a body, and
+  `background "#222" & transition "zoom" ⊳ slide body` replaces a family of constructors.
+- *Prose is a lowering to `Text`.*  `t ⊕ i` appends an inline.  `md` reads a string once into a
+  template (runs, breaks, spans, typed holes) and builds a `Text`; the type of `md s` is computed from
+  its holes (`Fn`, as in `Text.Printf`), by continuation so no `++` on kinds is reassociated.  The
+  markup agrees with `Slides.Text.parse` (checked by `refl`).  The format must be a literal.
+- *Animation numerals and keyframes.*  A numeral at an animation term `Sc` is `lit` of it
+  (`Slides.Deck.Literals`, the one place instances live).  `keyframes e x₀ keys leaf` is `tween`s in
+  `sequence`, so one key is the tween and the sampling laws are `tween`'s.  `animate` takes one act,
+  `animateActs` several (a reveal step plays the next act).
+- *Resources are read off the talk.*  `figuresOf` collects the figure sources (`figuresOf-++`, a monoid
+  homomorphism from talks); the driver (`Slides.Driver`) refuses to write a deck when one is not a
+  file in the output directory.  `Resources` is only the bibliography, whose keys `cite` checks when
+  the deck typechecks.
 
 **Plot marks**: `Mark X Y` is a bifunctor in its coordinate types (`bimap`, `zipWith⁺`, with
 `bimap-id`, `bimap-∘`), so `logMark = bimap id log₁₀` and `lerpMark t` is a zip; error bars are
