@@ -34,6 +34,7 @@ open import Slides.Deck.Syntax using (Body) public
 open import Data.Unit using (tt) public
 import Slides.Deck.Syntax as S
 open import Slides.Deck.Talk
+open import Slides.Deck.Talk using (Talk; Look; _&_; _⊳_) public
 open import Slides.Diagram.Syntax using (Dia)
 open import Slides.Deck.Anim using (Anim; bothScene; uniform?; rests)
 
@@ -121,28 +122,20 @@ pause = S.pause ∷ []
 
 -- Slides
 
-background transition : String → Look
+-- the options of a slide; combine with `_&_` (the later wins) and apply with `_⊳_`:
+--   background "#1b3a4b" & transition "zoom" ⊳ slide body
+-- `⊳` applies to a whole talk, so a section shares one background.  A part's own options win.
+background transition label : String → Look
 background c = look (just c) nothing nothing
 transition t = look nothing (just t) nothing
-
-labelled : String → Look → Look
-labelled l (look b t _) = look b t (just l)
-
-slideWith : Look → Body → Talk
-slideWith o b = solo o (mkSlide (Look.label o) b) ∷ []
+label l      = look nothing nothing (just l)
 
 slide : Body → Talk
-slide = slideWith plainLook
+slide b = solo plainLook (mkSlide nothing b) ∷ []
 
-slideAs : String → Body → Talk
-slideAs l = slideWith (labelled l plainLook)
-
--- a vertical stack; the label of the look is the first slide's
-stackWith : Look → Body → List Body → Talk
-stackWith o b bs = vstack o (mkSlide (Look.label o) b ∷ map (mkSlide nothing) bs) ∷ []
-
+-- a vertical stack: the first slide, then those below it
 stack : Body → List Body → Talk
-stack = stackWith plainLook
+stack b bs = vstack plainLook (mkSlide nothing b ∷ map (mkSlide nothing) bs) ∷ []
 
 -- Components
 
@@ -166,7 +159,7 @@ resultsTable : Text → List Text → List (List Text) → Body
 resultsTable t h rows = titled t (table h rows)
 
 sectionSlide : Text → Talk
-sectionSlide t = slideWith (background "#1b1b2f") (heading 1 t)
+sectionSlide t = background "#1b1b2f" ⊳ slide (heading 1 t)
 
 titleSlide : (title subtitle author : Text) → Talk
 titleSlide t s a = slide (titleBody t s a)

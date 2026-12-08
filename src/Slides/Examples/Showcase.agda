@@ -79,10 +79,10 @@ showcase = do
   slide (resultsTable "A table" ("feature" ∷ "status" ∷ [])
           (("pause" ∷ "done" ∷ []) ∷ ("math" ∷ "done" ∷ []) ∷ []))
 
-  slideWith (background "#1b3a4b") (do heading 2 "A background"
-                                       box "Box" (Content.paragraph "boxes hold content"))
+  background "#1b3a4b" ⊳ slide (do heading 2 "A background"
+                                   box "Box" (Content.paragraph "boxes hold content"))
 
-  stackWith (transition "zoom") (do heading 2 "Vertical A"; paragraph "press down")
+  transition "zoom" ⊳ stack (do heading 2 "Vertical A"; paragraph "press down")
         ( (do heading 2 "Vertical B"; code "agda" "id : {A : Set} → A → A\nid x = x")
         ∷ [] )
 

@@ -68,7 +68,7 @@ demo : Talk
 demo = do
   slide titleSlide′
   slide why
-  slideWith (background "#2a2a40") compare
+  background "#2a2a40" ⊳ slide compare
   slide animated
   slide eased
   slide acts

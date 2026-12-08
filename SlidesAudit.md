@@ -211,6 +211,12 @@ test:
    Old `filled`/`stroked` stay.  Not done: style-free shape forms (`rect w h`); every shape still takes a style.
    Cost: the new `fill`/`stroke`/`cls`… are in scope for all decks (ATLAS's record field `fill` renamed).
 3. **Options as a monoid** (`Look`, `Style`, width) and the slide-constructor collapse (#2, #10).
+   *Done on `devbranch` (looks only):* `Look` is a monoid (`_&_`, later wins; `&-assoc`, `&-idˡ`, `&-idʳ`) that
+   acts on talks (`l ⊳ t`, the part's own options win; `⊳-id`, `⊳-&`, `⊳-++` proved in `Deck/Talk.agda`).
+   `slide` and `stack` take only a body; `slideWith`, `slideAs`, `stackWith`, `labelled` are gone:
+   `background "#222" & transition "zoom" ⊳ slide body`, `label "intro" ⊳ slide body`.  Because `⊳` applies to
+   a whole talk, a section shares a background in one line.  Not done: `figureWidth` as a width option, and
+   `Style` options (done in step 2).
 4. **`Body` for nested content** (#1): the biggest structural change; needs a decision on `pause` in
    nested bodies, and the `columns`/`box`/`fragment` proofs in `Content`/`Render` adapt.  Do after 1-3
    so the wins are visible first.
