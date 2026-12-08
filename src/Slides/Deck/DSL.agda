@@ -92,8 +92,11 @@ table : List Text → List (List Text) → Body
 table h r = one (C.table h r)
 diagram : String → ℕ → Dia ℕ → Body
 diagram n p d = one (C.diagram n p d)
-animate : String → ℕ → ℕ → List Anim → Body
-animate n p ms as = one (C.animation n p ms as)
+-- an animation of one act; `animateActs` has several, each reveal step playing the next
+animate : String → ℕ → ℕ → Anim → Body
+animate n p ms a = one (C.animation n p ms (a ∷ []))
+animateActs : String → ℕ → ℕ → List Anim → Body
+animateActs n p ms as = one (C.animation n p ms as)
 animateLoop : String → ℕ → ℕ → Anim → Body
 animateLoop n p ms a = one (C.animationLoop n p ms a)
 -- `animateBoth name percent ms period acts`: the acts of `animate` (one per reveal step) over

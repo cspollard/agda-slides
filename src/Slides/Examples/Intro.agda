@@ -45,7 +45,7 @@ counter = say "one" ⨾ say "two" ⨾ say "three"
 animated : Body
 animated = do
   heading 2 "Animation"
-  animate "mover" 60 400 ((mover ∥ₛ counter) ∷ [])
+  animate "mover" 60 400 (mover ∥ₛ counter)
   notes "A scene of diagrams: the page evaluates its events."
 
 -- a box sliding right: the position is a parameter that follows a driver, a term of Coupling
@@ -53,13 +53,13 @@ eased : Body
 eased = do
   heading 2 "Easing"
   animate "slider" 60 150 (tween Linear (ι 0) (ι 120) (ι 6)
-    (beside (spacer now 0) (named "slider" (rectangle 40 30 (fill "#c96")))) ∷ [])
+    (beside (spacer now 0) (named "slider" (rectangle 40 30 (fill "#c96")))))
 
 -- two acts: each press plays one of them
 acts : Body
 acts = do
   heading 2 "Two acts"
-  animate "acts" 40 100
+  animateActs "acts" 40 100
     ( (frame′ 2 (txtL 24 "a" defaultStyle) ⨾ frame′ 1 (txtL 24 "b" defaultStyle))
     ∷ frame′ 2 (txtL 24 "c" defaultStyle)
     ∷ [] )

@@ -100,7 +100,7 @@ showcase = do
             diagram "result" 40 twoCircles)
 
   slide (do heading 2 "Animations"
-            animate "steps" 40 100 ((word "one" ⨾ word "two") ∷ word "three" ∷ [])
+            animateActs "steps" 40 100 ((word "one" ⨾ word "two") ∷ word "three" ∷ [])
             animateLoop "blink" 20 200 (word "tick" ⨾ word "tock"))
 
   slide (do heading 2 "Scripting"

@@ -242,7 +242,7 @@ histogram q =
     ticks = ↔ 0 ∥ hcat 0 (map (λ t → boxWidth 111 (dim 16 t)) ("-4" ∷ "-2" ∷ "0" ∷ "2" ∷ "4" ∷ []))
 
 bump : Body
-bump = animate "bump" 100 130 (grow 12 histogram ∷ [])
+bump = animate "bump" 100 130 (grow 12 histogram)
 
 ------------------------------------------------------------------------
 -- A result
@@ -268,7 +268,7 @@ resultsDia q =
       ∷ [] ⟩ₕ 0
 
 results : Body
-results = animate "d-results" 100 130 (grow 10 resultsDia ∷ [])
+results = animate "d-results" 100 130 (grow 10 resultsDia)
 
 ------------------------------------------------------------------------
 -- Cost and scale
@@ -294,7 +294,7 @@ tilesDia q =
     ∷ []))
 
 tiles : Body
-tiles = animate "d-tiles" 100 130 (grow 10 tilesDia ∷ [])
+tiles = animate "d-tiles" 100 130 (grow 10 tilesDia)
 
 -- Every `connect` refers to a name that is declared; a misspelling stops the
 -- deck from typechecking (see `Slides.Diagram.Names`).

@@ -59,12 +59,12 @@ named-anims =
 
 animations : Talk
 animations = do
-  slide (do heading 2 "shapes"; animate "shapes" 60 100 (shapes ∷ []))
-  slide (do heading 2 "mover";   animate "mover" 60 100 ((mover ∥ₛ counter) ∷ []))
-  slide (do heading 2 "slider";  animate "slider" 60 100 (slider ∷ []))
-  slide (do heading 2 "eased";   animate "eased" 60 100 (eased ∷ []))
-  slide (do heading 2 "stepper"; animate "stepper" 60 100 (stepper ∷ []))
-  slide (do heading 2 "linked";  animate "linked" 60 100 (linked ∷ []))
+  slide (do heading 2 "shapes"; animate "shapes" 60 100 shapes)
+  slide (do heading 2 "mover";   animate "mover" 60 100 (mover ∥ₛ counter))
+  slide (do heading 2 "slider";  animate "slider" 60 100 slider)
+  slide (do heading 2 "eased";   animate "eased" 60 100 eased)
+  slide (do heading 2 "stepper"; animate "stepper" 60 100 stepper)
+  slide (do heading 2 "linked";  animate "linked" 60 100 linked)
 
 ------------------------------------------------------------------------
 -- The reference frames

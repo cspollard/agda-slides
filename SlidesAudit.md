@@ -153,6 +153,14 @@ is dumb typing.  Pick **one** answer for the whole DSL:
 The second is closer to what the DSL already does for slides, and unifies `columns`, `bullets` and
 `animate` acts under one pattern.
 
+**Status (devbranch):** the cases that mattered most are gone by other means.  Text lists by `⊕`/`md` (step 5).
+`animate` now takes **one** `Anim` (the common case: `animate "x" 60 100 act`); several acts are
+`animateActs … (a ∷ b ∷ [])`.  What remains with `∷ … ∷ []` are `bullets`/`incremental`/`columns`/acts.  I tried
+the alternatives and did not adopt them: a `do`-block of items needs `IsString (List Text)` plus an `item` wrapper
+for every non-literal, no shorter than `∷`; stdlib has no `[ a ; b ]` literal in this version.  The better fix
+for `columns` is a separator inside one `Body` (`columns (do …left…; column; …right…)`), but that needs a new
+`Item` constructor in the core (`chunks` and its laws match on `Item`), so it is a separate decision.
+
 ### 10. Small things
 - `bulletBody`, `incrementalBody`, `twoColumn`, `resultsTable`, `sectionSlide`, `titleSlide`, `titled`,
   `titleBody`, `withNotes`: nine "components" that are each a one-line wrapper.  Keep `titleSlide` and

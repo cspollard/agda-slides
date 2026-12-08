@@ -134,13 +134,13 @@ collider = do
 
   slide $ do
     heading 2 "estimating a parameter: slide the template"
-    animate "d-scan" 90 120 (scan scanSteps 0 ∷ [])
+    animate "d-scan" 90 120 (scan scanSteps 0)
     fragment $ classed "callout" (paragraph "the best choice of $\\mu$ is the one that describes the data best")
     fragment $ classed "callout" (paragraph "how well each $\\mu$ describes the data compared to best determines the uncertainty on $\\mu$")
 
   slide $ do
     heading 2 "more data, a tighter likelihood"
-    animate "d-grow" 75 150 (grow 0 stages ∷ [])
+    animate "d-grow" 75 150 (grow 0 stages)
     pause
     classed "callout"
       (paragraph "each additional event makes the minimum sharper.")

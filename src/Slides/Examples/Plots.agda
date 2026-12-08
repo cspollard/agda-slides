@@ -90,6 +90,6 @@ talk = do
   slide (do heading 2 "A log axis"
             diagram "power" 80 (render power))
   slide (do heading 2 "Series, one at a time"
-            animate "reveal" 80 400 (reveal peak))
+            animateActs "reveal" 80 400 (reveal peak))
   slide (do heading 2 "Morphing the data"
-            animate "morph" 80 60 (morph 16 Linear peak (peakW (ι 4)) ∷ []))
+            animate "morph" 80 60 (morph 16 Linear peak (peakW (ι 4))))
