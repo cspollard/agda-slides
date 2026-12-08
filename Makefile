@@ -241,11 +241,16 @@ test-anim-ref: animref
 	cd tests/browser && npm install --silent
 	node tests/browser/anim-ref.mjs out
 
-# Declared figures exist next to the rendered decks (needs `make talk plain`).
-.PHONY: check-resources
-check-resources:
-	python3 tests/check_resources.py src/Slides/Examples/Talk.agda out/talk
-	python3 tests/check_resources.py src/Slides/Examples/Talk.agda out/plain
+# The driver stops, with a failing exit code, when a deck uses a figure that is not in its output
+# directory (`Slides.Driver.checkFigures`): the run must fail, say which, and write nothing.  The
+# directory is used by no other target, so an `index.html` in it would be this run's.
+.PHONY: test-missing-figure
+test-missing-figure:
+	@mkdir -p out/missing-figure _build/ghc
+	@$(COMPILE) -i tests/missing-figure tests/missing-figure/MissingFigureMain.agda >/dev/null
+	@if out=$$($(BUILD_DIR)/MissingFigureMain 2>&1); then echo "FAIL a missing figure was accepted"; exit 1; \
+	 elif echo "$$out" | grep -q "missing figure: out/missing-figure/plto.svg" && [ ! -e out/missing-figure/index.html ]; then echo "ok   missing figure stops the driver"; \
+	 else echo "FAIL unexpected: $$out"; exit 1; fi
 
 # Playwright tests on rendered decks: test-playwright (showcase: keys, fragments, config), test-anim
 # (intro, needs `make example`), test-plain-anim (needs `make showcase`), test-nav (navigation, both

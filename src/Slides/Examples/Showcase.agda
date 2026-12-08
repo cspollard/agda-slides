@@ -17,8 +17,7 @@ open import Slides.Diagram.Geometry using (east; west)
 
 resources : Resources
 resources = record
-  { figures    = "plot.svg" ∷ []
-  ; references =
+  { references =
       ("Knuth84" , "D. Knuth. The TeXbook. Addison-Wesley, 1984.")
     ∷ ("Moggi91" , "E. Moggi. Notions of computation and monads. 1991.")
     ∷ []

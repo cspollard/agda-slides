@@ -49,7 +49,7 @@ collider = do
   slide $
     classed "cover" $ do
       placed 0 0 100 100 $
-        figureUnchecked "LHC-FCC.jpg" ""
+        figure "LHC-FCC.jpg" ""
       classed "cover-text" $ placed 0 0 100 100 $
         fragment $ paragraph "the largest machine(s) ever constructed"
 
@@ -64,11 +64,11 @@ collider = do
 
   slide $
     classed "cover" $ placed 0 0 100 100 $
-      figureUnchecked "CMSID.jpg" ""
+      figure "CMSID.jpg" ""
 
   slide $
     classed "cover" $ placed 0 0 100 100 $
-      figureUnchecked "ATLASMS.jpg" ""
+      figure "ATLASMS.jpg" ""
 
   slide $ do
     heading 2 "collaboration → the world wide web"

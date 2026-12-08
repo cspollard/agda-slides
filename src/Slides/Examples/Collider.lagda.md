@@ -24,7 +24,7 @@ open import Data.Container.FreeMonad using (pure)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 
 open import Slides.Deck.Literals
-open import Slides.Deck.DSL using (Resources; figures; references)
+open import Slides.Deck.DSL using (Resources; references)
 open import Slides.Deck.Anim using (Anim; frame′; hold; ι; _⨾_; _∥ₛ_; liftDia)
 import Slides.Math as M
 open import Slides.Diagram.Convenience
@@ -40,8 +40,7 @@ Everything the deck may cite.  A citation key that is not listed here is a type 
 ```agda
 resources : Resources
 resources = record
-  { figures    = "CMSID.jpg" ∷ "ATLASMS.jpg" ∷ []
-  ; references =
+  { references =
       ("ATLAS12" , "ATLAS Collaboration. Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC. Phys. Lett. B 716 (2012) 1.")
     ∷ ("CMS12"   , "CMS Collaboration. Observation of a new boson at a mass of 125 GeV with the CMS experiment at the LHC. Phys. Lett. B 716 (2012) 30.")
     ∷ ("CBL20"   , "K. Cranmer, J. Brehmer, G. Louppe. The frontier of simulation-based inference. Proc. Natl. Acad. Sci. (2020). arXiv:1911.01429.")

@@ -260,6 +260,19 @@ test:
    positions are percentages of a driver across layers, not one parameter's path.
 7. **Resource discovery** (#4) last: it touches the Makefile and driver.
 
+   *Done on `devbranch`, by a different route:* no figure list at all.  `figure`/`figureWidth` are plain DSL
+   commands; `Slides.Deck.Resources.figuresOf` reads the figure sources off the talk (containers included;
+   `figuresOf-++` proved), and `Slides.Driver` stops with `missing figure: <dir>/<src>` and a failing exit
+   code before writing anything if one is not a file in the output directory (sources with a `:` are URLs and
+   are not checked).  That checks the real thing instead of a list that could itself be stale, so
+   `Resources` is now only the bibliography (`Checked R` keeps `cite` and `bibliography`: citation keys are
+   still checked when the deck typechecks).  Lost: a typo'd figure is now a build error, not a type error.
+   `tests/check_resources.py`, the typecheck-time `MissingFigure` test and the `check-resources` target are
+   replaced by `make test-missing-figure` (builds and runs a deck with a bad figure; must fail and write
+   nothing).  Not done: a figure's existence is not checked for the lowered/still variants separately (they
+   share the output directory).
+
+
 Acceptance test for every step, in the project's own style: port `Intro`, `Showcase` and one of
 `Pairs`/`TitleAnim` and report the line change.  `docs/Contributing.md` already says a layer must
 delete more than it adds, and each item above is chosen to do so.  The goldens (`make test`) must stay
@@ -277,10 +290,11 @@ green, since none of this changes output.
 
 ## Not done (as of `devbranch`, after step 5 and the `animate` change)
 
-Done: steps 1-6, and the `animate` half of #9.  Open, by area:
+Done: steps 1-7 (resource discovery by driver check), and the `animate` half of #9.  Open, by area:
 
 **Verification**
-- After step 6 the whole suite was run: `make check`, `make test` and `make test-browser-all` (Playwright) all pass.  Steps 1-5 were checked individually only by `make check` and `make test`.
+- After step 7 the whole suite was run: `make check`, `make test`, `make test-negative`, `make test-missing-figure` and `make test-browser-all` (Playwright) all pass.  Steps 1-6 were checked individually only by `make check` and `make test`; `make test-negative` was not run until step 7, and it had been broken since step 1 (`txt` renamed `txtL` in two negative tests): fixed.
+- `make test-negative` and `make test-missing-figure` are separate targets, not part of `make test`.
 - The Collider deck was ported (`ColliderSlides`) and typechecks; its output has no golden.
 
 **Step 2 leftovers**

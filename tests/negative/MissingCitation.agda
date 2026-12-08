@@ -12,7 +12,7 @@ open import Data.Product using (_,_)
 open import Slides.Deck.DSL
 
 resources : Resources
-resources = record { figures = [] ; references = ("Knuth84" , "The TeXbook") ∷ [] }
+resources = record { references = ("Knuth84" , "The TeXbook") ∷ [] }
 
 open Checked resources
 

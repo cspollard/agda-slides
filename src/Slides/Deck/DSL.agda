@@ -81,11 +81,12 @@ code : (language source : String) → Body
 code l s = one (C.code l s)
 displayMath : Math → Body
 displayMath m = one (C.displayMath m)
-figureUnchecked : String → Text → Body
-figureUnchecked s c = one (C.figure s nothing c)
--- … at a width, in percent of the slide's content width
-figureWidthUnchecked : String → ℕ → Text → Body
-figureWidthUnchecked s w c = one (C.figure s (just w) c)
+figure : String → Text → Body
+figure s c = one (C.figure s nothing c)
+-- … at a width, in percent of the slide's content width; a figure is a file next to the deck, which
+-- the driver checks when it writes it (`Slides.Deck.Resources`, `Slides.Driver`)
+figureWidth : String → ℕ → Text → Body
+figureWidth s w c = one (C.figure s (just w) c)
 notes : Text → Body
 notes t = one (C.notes t)
 table : List Text → List (List Text) → Body
@@ -168,24 +169,16 @@ sectionSlide t = background "#1b1b2f" ⊳ slide (heading 1 t)
 titleSlide : (title subtitle author : Text) → Talk
 titleSlide t s a = slide (titleBody t s a)
 
--- Resources a talk refers to, checked when it typechecks
+-- Resources a talk refers to: the bibliography, whose keys `cite` checks when the talk typechecks
 
 record Resources : Set where
   field
-    figures    : List String                  -- image files the talk may include
     references : List (String × Text)         -- bibliography: key and entry
 
 open Resources public
 
 module Checked (R : Resources) where
   private declared = λ (x : String) (xs : List String) → any (x ==_) xs
-
-  figure : (src : String) {ok : Found (declared src (figures R)) "figure" src} → Text → Body
-  figure src c = figureUnchecked src c
-
-  -- … at a width, in percent of the slide's content width: `figureWidth "plot.png" 60 "caption"`
-  figureWidth : (src : String) {ok : Found (declared src (figures R)) "figure" src} → ℕ → Text → Body
-  figureWidth src w c = figureWidthUnchecked src w c
 
   bibliography : Body
   bibliography = one (C.references (references R))
