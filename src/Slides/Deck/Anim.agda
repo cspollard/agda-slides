@@ -37,7 +37,7 @@ open import Slides.Scene.Moving ratSpace ratTime ratCoupling public
 -- the scene's parallel composition is `_∥ₛ_`, so that `_∥_` stays `beside` of `Diagram.Convenience`
 open import Slides.Scene.Syntax using (hold; delay; _⨾_; drive; repeat) public
 open import Slides.Scene.Syntax using () renaming (_∥_ to _∥ₛ_) public
-open import Slides.Diagram.Style using (Style; defaultStyle; stroked; filled; withId; withClass; rounded) public
+open import Slides.Diagram.Style using (Style; defaultStyle; stroked; filled; withId; withClass; rounded; _⋄_; fill; stroke; cls; ident; dashes; anchor) public
 import Slides.Diagram.Syntax as D
 
 lit : ℕ → Sc

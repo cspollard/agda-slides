@@ -8,7 +8,7 @@ module Slides.Examples.Intro where
 
 open import Slides.Prelude
 open import Slides.Math using (_≡_; _*_; _^_; _+_)
-open import Slides.Deck.Anim using (Anim; Leaf; lit; now; frame′; tween; Linear; _⨾_; _∥ₛ_; ι; filled; txtL)
+open import Slides.Deck.Anim using (Anim; Leaf; lit; now; frame′; tween; Linear; _⨾_; _∥ₛ_; ι; txtL)
 
 titleSlide′ : Body
 titleSlide′ = do
@@ -35,7 +35,7 @@ compare = do
 mover : Anim
 mover = pos 0 ⨾ pos 60 ⨾ pos 120
   where pos : ℕ → Anim
-        pos x = frame′ 1 (beside (spacer (lit x) (lit 0)) (named "box" (rectangle (lit 40) (lit 30) (filled "#69c" defaultStyle))))
+        pos x = frame′ 1 (beside (spacer (lit x) 0) (named "box" (rectangle 40 30 (fill "#69c"))))
 
 counter : Anim
 counter = say "one" ⨾ say "two" ⨾ say "three"
@@ -53,7 +53,7 @@ eased : Body
 eased = do
   heading 2 "Easing"
   animate "slider" 60 150 (tween Linear (ι 0) (ι 120) (ι 6)
-    (beside (spacer now (lit 0)) (named "slider" (rectangle (lit 40) (lit 30) (filled "#c96" defaultStyle)))) ∷ [])
+    (beside (spacer now 0) (named "slider" (rectangle 40 30 (fill "#c96")))) ∷ [])
 
 -- two acts: each press plays one of them
 acts : Body

@@ -156,7 +156,7 @@ record Layer : Set where
   constructor layer
   field
     r₀ r₁ hi w n : ℕ
-    fill rim litC : String
+    fillC rim litC : String
     lits : List Lit
 
 ------------------------------------------------------------------------
@@ -215,7 +215,7 @@ module Parts (T : Theme) (V : View) where
       open Layer L
       r₀′ = fromℕ r₀
       r₁′ = fromℕ r₁
-      xray = solid (mat fill rim 30) false
+      xray = solid (mat fillC rim 30) false
       lo : ℕ
       lo = (hi + n * w) % 1024
       wallAt : ℕ → Solid

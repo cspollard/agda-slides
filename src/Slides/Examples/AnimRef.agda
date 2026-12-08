@@ -30,16 +30,16 @@ open import Slides.Examples.Intro using (mover; counter)
 
 slider : Anim
 slider = tween Linear (ι 0) (ι 120) (ι 6)
-  (D.beside (D.spacer now (lit 0)) (D.named "s" (D.rectangle (lit 40) (lit 30) (filled "#c96" defaultStyle))))
+  (D.beside (D.spacer now (lit 0)) (D.named "s" (D.rectangle 40 30 (fill "#c96"))))
 
 -- a cubic Bézier ease-out
 eased : Anim
 eased = tween (Bezier 20 90 20 100) (ι 0) (ι 120) (ι 6)
-  (D.beside (D.spacer now (lit 0)) (D.named "s" (D.rectangle (lit 40) (lit 30) (filled "#c96" defaultStyle))))
+  (D.beside (D.spacer now (lit 0)) (D.named "s" (D.rectangle 40 30 (fill "#c96"))))
 
 stepper : Anim
 stepper = tween Step (ι 0) (ι 50) (ι 4)
-  (D.beside (D.spacer now (lit 0)) (D.framed (lit 40) (lit 30) defaultStyle (txtL 16 "x_i^2" defaultStyle)))
+  (D.beside (D.spacer now (lit 0)) (D.framed 40 30 defaultStyle (txtL 16 "x_i^2" defaultStyle)))
 
 linked : Anim
 linked = frame′ 2 (D.connect "a" east "b" west defaultStyle
@@ -49,7 +49,7 @@ linked = frame′ 2 (D.connect "a" east "b" west defaultStyle
 -- an ellipse and, beside it, a polygon and a polyline, all moving with `now`
 shapes : Anim
 shapes = tween Linear (ι 0) (ι 20) (ι 4)
-  (D.beside (D.ellipse (lit 10 ⊞ now) (lit 6) (filled "#c96" defaultStyle))
+  (D.beside (D.ellipse (lit 10 ⊞ now) (lit 6) (fill "#c96"))
   (D.beside (D.polygon ((lit 0 , lit 0) ∷ (now ⊞ lit 20 , lit 0) ∷ (now , lit 30) ∷ []) defaultStyle)
             (D.polyline ((lit 0 , now) ∷ (lit 15 , lit 5 ⊞ now) ∷ (lit 30 , lit 25) ∷ (now ⊞ lit 40 , lit 8) ∷ []) defaultStyle)))
 

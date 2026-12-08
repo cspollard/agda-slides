@@ -20,7 +20,7 @@ open import Data.List using (List; []; _∷_; foldl; foldr; map)
 open import Data.Nat using (ℕ)
 open import Data.String using (String)
 
-open import Slides.Diagram.Style using (Style; defaultStyle; withClass; withId; rounded) public
+open import Slides.Diagram.Style using (Style; defaultStyle; withClass; withId; rounded; _⋄_; fill; stroke; cls; ident; dashes; anchor) public
 open import Slides.Diagram.Syntax hiding (text) public
 
 infixr 8 _⊙_
@@ -83,9 +83,6 @@ _▹_∶_ : ∀ {S} → Dia S → Edge → Style → Dia S
 d ▹ e ∶ s = d ▹[ s ] (e ∷ [])
 
 -- Looks, boxes and layers
-
-cls : String → Style
-cls c = withClass c defaultStyle
 
 -- a rounded box of a CSS class (radius `r`) with a diagram centred on it; the name is for
 -- `connect`, and doubles as the element id that scripts light up

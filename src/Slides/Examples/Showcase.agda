@@ -38,10 +38,10 @@ box′ s = framed 110 50 defaultStyle (D.text (λ n → n) 100 16 s defaultStyle
 
 pipeline : Dia ℕ
 pipeline = connect "parse" east "render" west defaultStyle
-  (beside (named "parse" (box′ "parse")) (beside (spacer 70 0) (named "render" (framed 110 50 (filled "#355" defaultStyle) (D.text (λ n → n) 100 16 "render" defaultStyle)))))
+  (beside (named "parse" (box′ "parse")) (beside (spacer 70 0) (named "render" (framed 110 50 (fill "#355") (D.text (λ n → n) 100 16 "render" defaultStyle)))))
 
 twoCircles : Dia ℕ
-twoCircles = beside (disc 20 (stroked "#e55" defaultStyle)) (disc 20 (stroked "#5e5" defaultStyle))
+twoCircles = beside (disc 20 (stroke "#e55")) (disc 20 (stroke "#5e5"))
 
 word : String → Anim
 word w = frame′ 1 (txtL 40 w defaultStyle)

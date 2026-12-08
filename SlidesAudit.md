@@ -205,6 +205,11 @@ test:
    (`Intro` renamed one).  The README snippet is unchanged (it already uses only the DSL).
 2. **`Number Sc` literal instance** and a default `Style` for shapes (#5): removes `lit` and
    `defaultStyle` from nearly every animation example.
+   *Done on `devbranch`:* `numberSc` in `Slides.Deck.Literals` (`rectangle 40 30 …`, no `lit`; a ℕ variable still
+   needs `lit x`); `Style` is a monoid (`_⋄_`, later wins, with `⋄-idˡ`, `⋄-idʳ`, `⋄-assoc`) with generators
+   `fill stroke cls ident dashes anchor`, so `fill "#69c" ⋄ thick 2` replaces `thick 2 (filled "#69c" defaultStyle)`.
+   Old `filled`/`stroked` stay.  Not done: style-free shape forms (`rect w h`); every shape still takes a style.
+   Cost: the new `fill`/`stroke`/`cls`… are in scope for all decks (ATLAS's record field `fill` renamed).
 3. **Options as a monoid** (`Look`, `Style`, width) and the slide-constructor collapse (#2, #10).
 4. **`Body` for nested content** (#1): the biggest structural change; needs a decision on `pause` in
    nested bodies, and the `columns`/`box`/`fragment` proofs in `Content`/`Render` adapt.  Do after 1-3
