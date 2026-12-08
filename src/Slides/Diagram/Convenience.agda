@@ -18,7 +18,7 @@ module Slides.Diagram.Convenience where
 
 open import Data.List using (List; []; _∷_; foldl; foldr; map)
 open import Data.Nat using (ℕ)
-open import Data.String using (String)
+open import Data.String using (String) renaming (_++_ to _++ˢ_)
 
 open import Slides.Diagram.Style using (Style; defaultStyle; withClass; withId; rounded; _⋄_; fill; stroke; cls; ident; dashes; anchor) public
 open import Slides.Diagram.Syntax hiding (text) public
@@ -89,6 +89,14 @@ d ▹ e ∶ s = d ▹[ s ] (e ∷ [])
 card : ∀ {S} → String → String → ℕ → S → S → Dia S → Dia S
 card i c r w h d = named i (framed w h (rounded r (withId i (cls c))) d)
 
+-- the usual node of a diagram: a card of class `node` with rounded corners (radius 14), `w` wide and
+-- `h` high, named `i`; `nodeAs "blue"` adds a class (`node blue`)
+node : ∀ {S} → String → S → S → Dia S → Dia S
+node i w h d = card i "node" 14 w h d
+
+nodeAs : ∀ {S} → String → String → S → S → Dia S → Dia S
+nodeAs c i w h d = card i ("node " ++ˢ c) 14 w h d
+
 -- diagrams of one size laid over each other (the first of the list on top), from an empty one
 layers : ∀ {S} → S → S → List (Dia S) → Dia S
 layers w h = foldr (λ d acc → overlay w h acc d) (spacer w h)
@@ -109,6 +117,10 @@ module ConvenienceWith {S : Set} (0# : S) (fromℕ : ℕ → S) where
   -- empty space, the unit of `∥`, `═` and `⊙`; `↔ n` is n wide and 0 high, `↕ n` 0 wide and n high
   empty : Dia S
   empty = spacer 0# 0#
+
+  -- an unstyled rectangle
+  rect : S → S → Dia S
+  rect w h = rectangle w h defaultStyle
 
   ↔ ↕ : S → Dia S
   ↔ n = spacer n 0#

@@ -193,9 +193,10 @@ test-numeric:
 	$(AGDA) -i tests/numeric tests/numeric/TrigCheck.agda
 	$(AGDA) -i tests/numeric tests/numeric/ThreeCheck.agda
 
-# Golden-file diffs (needs `make example text talk plain showcase pairs`); test-browser: headless-Chrome checks.
+# Golden-file diffs (needs `make example text talk plain showcase pairs`), the programs that must be
+# rejected, and the driver refusing a missing figure; test-browser: headless-Chrome checks.
 .PHONY: test test-browser
-test:
+test: test-negative test-missing-figure
 	python3 tests/check_closure.py
 	python3 tests/check_plain_keys.py
 	diff -u tests/golden/intro.index.html out/intro/index.html

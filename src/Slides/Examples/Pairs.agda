@@ -96,10 +96,10 @@ problemDia ph =
       ∷ (dim 16 "shared nuisance"       ⌃[ 6 ] ("psi" ⦂ disc 36 (cls "node crimson") ⊙ big 30 "ψ"))
       ∷ [] ⟩ₕ 85
     observed =
-      ⟨ card "o1" "node" 14 100 54 (txt 22 "x₁")
-      ∷ card "o2" "node" 14 100 54 (txt 22 "x₂")
-      ∷ card "o3" "node" 14 100 54 (txt 22 "x₃")
-      ∷ card "oN" "node" 14 100 54 (txt 22 "x_N")
+      ⟨ node "o1" 100 54 (txt 22 "x₁")
+      ∷ node "o2" 100 54 (txt 22 "x₂")
+      ∷ node "o3" 100 54 (txt 22 "x₃")
+      ∷ node "oN" 100 54 (txt 22 "x_N")
       ∷ [] ⟩ₕ 20
     body = (params ═ ↕ 142 ═ observed) ═ ↕ 30 ═ dim 18 "one set X = {x₁, …, x_N} sharing the same ψ"
 
@@ -119,20 +119,20 @@ pipelineDia ph =
           ▹[ flow ph "am" ] ( "mean" ⟶ "T" ∷ "T" ⟶ "q" ∷ "N" ⟱ "q" ∷ [] ))
   where
     elements =
-      ⟨ card "p1" "node" 14 80 50 (txt 20 "x₁")
-      ∷ card "p2" "node" 14 80 50 (txt 20 "x₂")
-      ∷ card "pn" "node" 14 80 50 (txt 20 "x_N") ∷ [] ⟩ᵥ 40
+      ⟨ node "p1" 80 50 (txt 20 "x₁")
+      ∷ node "p2" 80 50 (txt 20 "x₂")
+      ∷ node "pn" 80 50 (txt 20 "x_N") ∷ [] ⟩ᵥ 40
     networks =
-      ⟨ card "t1" "node blue" 14 100 50 (txt 20 "t_ω")
-      ∷ card "t2" "node blue" 14 100 50 (txt 20 "t_ω")
-      ∷ card "tn" "node blue" 14 100 50 (txt 20 "t_ω") ∷ [] ⟩ᵥ 40
+      ⟨ nodeAs "blue" "t1" 100 50 (txt 20 "t_ω")
+      ∷ nodeAs "blue" "t2" 100 50 (txt 20 "t_ω")
+      ∷ nodeAs "blue" "tn" 100 50 (txt 20 "t_ω") ∷ [] ⟩ᵥ 40
     pool = "mean" ⦂ (disc 42 (cls "node crimson") ⊙ big 20 "mean")
-    posterior = card "q" "node plum" 14 190 66 (txt 22 "q_φ" ═ dim 15 "posterior over θ")
+    posterior = nodeAs "plum" "q" 190 66 (txt 22 "q_φ" ═ dim 15 "posterior over θ")
     body =
         elements ⌄[ 15 ] dim 15 "set elements"
       ∥ ↔ 100 ∥ networks ⌄[ 15 ] dim 15 "same network"
       ∥ ↔ 168 ∥ pool ⌄[ 15 ] dim 15 "any set size"
-      ∥ ↔ 68 ∥ card "T" "node on" 14 130 66 (txt 22 "T_ω(X)")
+      ∥ ↔ 68 ∥ nodeAs "on" "T" 130 66 (txt 22 "T_ω(X)")
       ∥ ↔ 60 ∥ ("N" ⦂ txt 20 "N") ⌃[ 56 ] posterior
 
 pipeline : Body

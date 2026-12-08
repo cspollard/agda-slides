@@ -38,6 +38,8 @@ demo = do
 | inline pieces by hand | `"a " ⊕ emph "b" ⊕ cite "Key"` |
 | math | `Slides.Math` terms; Greek letters from `Slides.Math.Names`; `raw "\\hbar"` is LaTeX verbatim |
 | a style | `fill "#69c" ⋄ stroke "#000"`, `cls "node"`: later wins |
+| a diagram built up | `diagramSteps "name" 60 w h (layer1 ∷ layer2 ∷ [])`: one reveal step per layer |
+| a diagram node | `node "id" w h content`, `nodeAs "blue" "id" w h content` (class `node blue`), `rect w h` |
 | an animation | `animate "name" 60 400 act`; several acts `animateActs`; a value through keys: `keyframes Linear 0 ((6 , 120) ∷ []) leaf` |
 | a figure | `figure "plot.svg" "caption"`: the driver stops, naming it, if the file is not next to the deck |
 | citations | `cite "Key"` is checked against `Resources` when the deck typechecks |

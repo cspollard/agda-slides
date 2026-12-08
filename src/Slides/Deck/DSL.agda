@@ -37,7 +37,7 @@ import Slides.Deck.Syntax as S
 open import Slides.Deck.Talk
 open import Slides.Deck.Talk using (Talk; Look; _&_; _⊳_) public
 open import Slides.Diagram.Syntax using (Dia)
-open import Slides.Deck.Anim using (Anim; bothScene; uniform?; rests)
+open import Slides.Deck.Anim using (Anim; bothScene; uniform?; rests; revealLayers)
 
 -- `do`-notation
 
@@ -105,6 +105,9 @@ animateLoop n p ms a = one (C.animationLoop n p ms a)
 animateBoth : (n : String) (p ms period : ℕ) (acts : ℕ → List Anim) →
               {ok : Found (uniform? period acts) "equal-length phases" n} → Body
 animateBoth n p ms k as = one (C.animationBoth n p ms k (bothScene k as) (rests (as 0)))
+-- a diagram built up layer by layer, one reveal step each (`revealLayers`), in a `w × h` frame
+diagramSteps : String → ℕ → (w h : ℕ) → List (Dia ℕ) → Body
+diagramSteps n p w h ls = animateActs n p 100 (revealLayers w h ls)
 script mount : String → Body
 script js = one (C.script js)
 mount i = one (C.mount i)

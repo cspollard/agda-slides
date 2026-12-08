@@ -14,6 +14,8 @@ open import Slides.Prelude
 open import Slides.Deck.Steps using (chunkSteps)
 open import Slides.Deck.Syntax using (chunks; flowOf)
 open import Slides.Deck.Steps using (flowSteps)
+open import Slides.Deck.Anim using (revealLayers)
+open import Data.List.Base using (length)
 
 leftCol rightCol : Body
 leftCol = do
@@ -43,3 +45,11 @@ columnSteps = refl
 
 demoSlide : Talk
 demoSlide = slide demo
+
+-- a diagram built up layer by layer: one act (reveal step) per layer
+layered : Body
+layered = diagramSteps "build" 60 120 60
+  ( rect 100 40 ∷ rectangle 20 20 (fill "#c96") ∷ [] )
+
+acts : length (revealLayers 120 60 (rect 1 1 ∷ rect 2 2 ∷ rect 3 3 ∷ [])) ≡ 3
+acts = refl

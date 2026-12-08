@@ -131,6 +131,15 @@ totalDuration as = duration (sequence as)
 zeroQ : ℚ
 zeroQ = ι 0
 
+-- Reveal a diagram layer by layer, as `Slides.Plot.Anim.reveal` does for plots: act `k` (one reveal step
+-- each) shows the first `k` layers, later ones over earlier ones, in a frame `w × h` that they are placed
+-- in (`place` a layer to put it somewhere; a layer of another size is at the frame's corner).
+revealLayers : ℕ → ℕ → List (D.Dia ℕ) → List Anim
+revealLayers w h = go (D.spacer w h)
+  where go : D.Dia ℕ → List (D.Dia ℕ) → List Anim
+        go acc []       = []
+        go acc (d ∷ ds) = let acc′ = D.overlay w h acc d in frame′ 1 (liftDia acc′) ∷ go acc′ ds
+
 -- Keyframes: one parameter (`now`) going through values, each stretch under the same easing.
 -- `keyframes e x₀ ((d₁ , x₁) ∷ (d₂ , x₂) ∷ …) leaf` goes from `x₀` to `x₁` over `d₁` ticks, then to
 -- `x₂` over `d₂`, ...; the leaf reads the parameter as `now`.  It is `tween`s in `sequence`, so one

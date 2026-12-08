@@ -411,7 +411,7 @@ Decided with the user: **Program/FRP and the `Layout → Image` denotation are n
 authoring forms for behaviours, `await`, or `mapDia`-reuse until a deck needs one).  Everything below is
 about the diagram/animation layers and the leftovers of steps 1-7.
 
-**A. Easy gains** (each small, none touches the core; port an example in the same change, goldens
+**A. Easy gains** (items 1, 2 (`node`/`nodeAs`) , 3 (`rect`) and 4 are done on `devbranch`; see the notes after the list; each small, none touches the core; port an example in the same change, goldens
 unchanged unless the change is about output):
 1. `steps`: reveal a diagram layer by layer (`Plot.Anim.reveal` for diagrams): act *k* is the overlay of
    the first *k* layers.  Also a `diagramSteps name pct layers` command.
@@ -423,6 +423,17 @@ unchanged unless the change is about output):
    once, at step 1, and were found at step 7).
 5. `figureWidth` as an option of `figure`; a clearer `md` hole-count error; `AnimSpec` record in place of
    positional naturals in `animate*`; the component wrappers and `script`/`mount` (`#10`).
+
+*Done after the roadmap was written:* (1) `revealLayers w h layers` (`Deck/Anim.agda`) and `diagramSteps`
+(DSL): act *k* shows the first *k* layers, later over earlier in a `w × h` frame; a reference test in
+`AnimRef` (`layered`, 17 times agree with the page evaluator) and a rendered check (2 acts, rests `[1,2]`).
+(2) `node` and `nodeAs` in `Diagram/Convenience`: all 12 `card … "node…" 14 …` calls in `Pairs` (the radius was
+always 14) now read `node "o1" 100 54 (txt 22 "x₁")` and `nodeAs "blue" "t1" 100 50 …`; the other 8 `card`
+calls use other classes and stay.  `infoCard` was not given defaults (its arguments differ in each use).
+(3) `rect w h`; no `dot`, which clashed with a local `dot` in the Collider deck (names in `Convenience` are
+in scope in every deck: each new short name risks this).  `lit` for ℕ variables: not done, it needs a
+coercion by instance resolution and the gain is small.  (4) `make test` now depends on `test-negative` and
+`test-missing-figure`.  Still open in A: item 5.
 
 **B. One bounded generalisation, `Chunked X`.**  `pause` (slide), the open `column` separator and the
 `click` that delimits animation acts all cut a free monoid at a marker into a non-empty list of chunks.
