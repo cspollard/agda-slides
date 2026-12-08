@@ -529,8 +529,8 @@ longer exports `card cat catE layers lines dim big bold tagged boxWidth topAlign
 `pipeTable` (`cells`, `mdText` in `Text/Md`, checked by `refl`; a hole in a cell is dropped); `Talk` and
 `Showcase` ported.  (5) `revealAt` and `diagramSteps` taking `(x , y , layer)`; `AnimRef` `layered` ported (the
 page evaluator still agrees at 17 times).  The README's example was found stale (it used the old list-form
-`columns`) and is fixed and re-checked; `README` is only checked when someone extracts it, which is a gap:
-there is no test that does.  *Not done:* `lit` for ℕ variables, name auto-derivation, the 101 `∷ []`.
+`columns`) and is fixed and re-checked; `tests/check_readme.py` (`make test-readme`, in `make test`) now typechecks the README's
+example.  *Not done:* `lit` for ℕ variables, name auto-derivation, the 101 `∷ []`.
 
 **Ranking by gain over cost:** 2 (silent bug class, tiny), 1 (61 of 71 slides, tiny), 4 (clash bugs, small),
 3 (7 uses, small), 5 (small).  None touches the core.  Name auto-derivation (in 2) is the one larger item and

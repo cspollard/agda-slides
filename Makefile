@@ -196,7 +196,7 @@ test-numeric:
 # Golden-file diffs (needs `make example text talk plain showcase pairs`), the programs that must be
 # rejected, and the driver refusing a missing figure; test-browser: headless-Chrome checks.
 .PHONY: test test-browser
-test: test-negative test-missing-figure test-duplicate-name
+test: test-negative test-missing-figure test-duplicate-name test-readme
 	python3 tests/check_closure.py
 	python3 tests/check_plain_keys.py
 	diff -u tests/golden/intro.index.html out/intro/index.html
@@ -252,6 +252,11 @@ test-missing-figure:
 	@if out=$$($(BUILD_DIR)/MissingFigureMain 2>&1); then echo "FAIL a missing figure was accepted"; exit 1; \
 	 elif echo "$$out" | grep -q "missing figure: out/missing-figure/plto.svg" && [ ! -e out/missing-figure/index.html ]; then echo "ok   missing figure stops the driver"; \
 	 else echo "FAIL unexpected: $$out"; exit 1; fi
+
+# The example in README.md must typecheck.
+.PHONY: test-readme
+test-readme:
+	python3 tests/check_readme.py $(AGDA) -i src -i _build
 
 # Likewise for a name used twice (a diagram, animation or mount name is an element id).
 .PHONY: test-duplicate-name

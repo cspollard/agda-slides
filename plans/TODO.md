@@ -43,7 +43,7 @@ open legacy theorems in `docs/Dropped.md`).  Order: simplify first, then 3D, the
 - [ ] `make test-negative` and `make test-missing-figure` in `make test`, or in CI with it.
 - [x] Easy gains (`SlidesAudit.md` Roadmap A, done): `revealLayers`/`diagramSteps`, `node`/`nodeAs`, `rect`, tests in `make test`.  Also done: thin wrappers removed, `script`/`mount` in `Deck.Raw`, `Percent`/`Millis`.  Decided against: `figureWidth` option, `AnimSpec`, `infoCard` defaults, a custom `md` error, `lit` coercion (reasons in `SlidesAudit.md`).
 - Investigated, not adopted (Roadmap B): a generic `Chunked X` (columns need a second marker kind, acts gain nothing, one user).
-- [x] Round 2 (`SlidesAudit.md`): `page "T" body`, driver duplicate-name check, `pipeTable`, curated Prelude export, `revealAt`.  [ ] A test that typechecks the README's example (it went stale once).
+- [x] Round 2 (`SlidesAudit.md`): `page "T" body`, driver duplicate-name check, `pipeTable`, curated Prelude export, `revealAt`.  [x] `make test-readme` typechecks the README's example (it went stale once); part of `make test`.
 - Deferred on purpose: Program/FRP authoring, `Layout → Image` and `mapDia` reuse in decks (Roadmap C).
 
 ## Phase 9: how the objects relate (`plans/Review.md` §9.1, `docs/Objects.md` "How the objects relate")
