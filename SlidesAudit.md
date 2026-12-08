@@ -323,3 +323,84 @@ Done: steps 1-7 (resource discovery by driver check), and the `animate` half of 
 module list), `docs/Contributing.md` (gate and authoring rules), `plans/TODO.md` (Phase 13, with the open items
 above) and the layer map in `src/Slides.agda` describe the new forms.  `Slides.Prelude` also exports `_×_` and
 `_,_`, which `Resources` needs.
+
+## Assessment after steps 1-7 (measured, `main` against `devbranch`)
+
+**Size.**  `src/` +797 −325: the library +554 −117 (`Text/Md` 167, `Deck/Talk` +65 of laws, `Deck/Resources`
+47, `Diagram/Style` +41, `Deck/Syntax` +40 of `flowOf` and its law, `Driver` +32, `Prelude` 27; `Deck/DSL`
+−10 net), the examples +243 −208.  So this was **not** a net deletion, against the rule in
+`docs/Contributing.md`: it adds capabilities (nested `pause`, `md`, `keyframes`, the driver check) and
+proofs, and the examples did not shrink.
+
+**Five example decks plus three small ones (`Intro`, `Showcase`, `Pairs`, `Talk`, `AnimRef`, `Labels`,
+`Plots`), by counting:**
+
+| | main | devbranch |
+|---|---|---|
+| lines | 933 | 925 |
+| import lines | 77 | 70 |
+| `∷ []` | 139 | 105 |
+| `lit` | 43 | 31 |
+| `defaultStyle` | 29 | 19 |
+| `Content.` qualifiers | 27 | 0 |
+| inline-constructor uses (`emph`, `inlineMath`, ...) | 37 | 14 |
+| `slideWith`/`slideAs`/`stackWith`/`labelled` | 10 | 0 |
+
+**What is a concrete improvement.**
+- The slide level (`Body`, `Talk`) is now one vocabulary: no `Content.` twins, no five-way slide family,
+  options that compose, prose written as prose.  The README's first example is the deck as an author
+  thinks of it.  `Pairs` lost 18 of 75 `∷ []` and almost all inline constructors.
+- `pause` inside containers is a new capability, not a tidy-up.  Checked by rendering
+  `Examples/Nested.agda`: 4 `.fragment` elements, nested as the source is, in document order (which is the
+  order both backends step through).  Not browser-stepped; there is no browser test for it.
+- Figures: nothing to declare, a real file check; and `Resources` shrank to what is genuinely data.
+- Two things the work found that were broken before it: the negative tests (a renamed `txt`, caught only
+  because step 7 ran them) and an ATLAS record field that shadowed a new name.
+
+**What did not improve.**  The examples are the same size.  The clunk that remains is not at the slide
+level but in the **diagram and animation layers**, which the seven steps barely touched: `Pairs` is 463
+lines mostly of diagram code (`card "o1" "node" 14 100 54 (txt 22 "x₁")`: six positional arguments, three
+naturals), `TitleAnim` is 250 lines of tick arithmetic, and building a diagram up step by step (the most
+common need in a scientific talk) means writing frame lists by hand.  `Prelude`, `⊕` and the literals are
+cosmetic next to that.
+
+**Easy gains still available** (each a day or less, none touches the core):
+1. `steps : List (Dia ℕ) → …`: reveal a diagram layer by layer, as `Plot.Anim.reveal` already does for
+   plots (act k is the overlay of the first k layers).  `diagram`-with-`pause` in effect, from existing
+   parts (`frame′`, `liftDia`, `⊙`).
+2. Named records or defaults for the positional diagram helpers (`card`, `infoCard`, `place`): 
+   `card "o1" 100 54 "x₁"` with class and radius defaulted; a `Node` record with `defaultNode`.
+3. List notation / `column` separator / `animateActs` markers (below): the `∷ []` that remains (105).
+4. A style-free `rect w h`, `dot r`; `lit` for ℕ variables (a `Coercion` at one place).
+5. `make test-negative` and `make test-missing-figure` into `make test` (they broke silently once).
+
+**Is a larger reorganization critical?**  Not to declare slide intentions: that layer is now adequate and
+a reorganization of it would buy little.  But there is one structural repetition worth removing, and it is
+exactly the kind of thing the categorical machinery is for.  Three separate features cut a free monoid at
+markers into a non-empty list of chunks, and each is built, or would be built, by hand:
+
+| | markers | chunks |
+|---|---|---|
+| slide `Body` | `pause` | the fragments of a slide (`chunks`, `glueMonoid`, proved) |
+| `columns` (open item) | `column` | the columns |
+| `animateActs` / `animateBoth` (open item) | `click` | the acts (one reveal step each) |
+
+`chunks` with `glueMonoid` and `chunks-isMonoidHomomorphism` is already a proved, generic construction
+over `List Item`; stating it once for any item type with a distinguished marker (a `Chunked X`, the free
+monoid on `X ⊎ ⊤` modulo cutting) would make the column separator and the animation acts instances of
+laws we already have, replace the integer-heavy `animateActs`/`animateBoth` signatures by
+`animate "x" 60 400 (do a; click; b)`, and let a diagram be built up with the same `pause` the slide uses.
+That is a bounded change (the core `Item` becomes `Item X`, one proof module is generalised), not a
+rewrite, and it is the one place where a more abstract formulation makes the user's declaration
+*simpler* rather than merely different.
+
+**What the categorical tools do not yet give an author**, and would need a design, not a tidy-up:
+behaviours and the Program/FRP layer (`await`, input-driven slides) have no authoring forms at all; the
+`Layout → Image` denotation and `mapDia` (a diagram reused at another scale or in another scalar) have
+none either.  They are real power, unexposed.  I would not expose them until a deck needs one: an
+authoring form should come from a talk someone is writing, as `md` came from `Pairs`.
+
+**Recommendation.**  Keep `devbranch`'s direction.  Do easy gains 1 and 2 next, since they act on where the
+remaining friction is.  Then the generic `Chunked X` as one change (marker generalisation, column
+separator, click-delimited acts).  Do not start a wholesale reorganization; revisit the unexposed
+semantics when a deck asks for them.
