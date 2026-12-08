@@ -24,6 +24,7 @@ open import Data.String using (String; _==_)
 open import Data.Unit.Base using (⊤)
 
 open import Slides.Deck.Literals public
+open import Slides.Text.Md using (md) public
 open import Slides.Math using (Math)
 open import Slides.Deck.Content hiding (cite; plain; heading; paragraph; bullets; code; displayMath; figure; notes; table;
                                        references; diagram; script; mount; columns; box; fragment; classed; placed)
@@ -43,6 +44,12 @@ open import Slides.Deck.Anim using (Anim; bothScene; uniform?; rests)
 infixl 1 _>>_
 _>>_ : ∀ {A : Set} → List A → List A → List A
 _>>_ = _++_
+
+-- text from runs, one after the other: `"a " ⊕ emph "b" ⊕ " c"` (the left is a `Text`, each right an
+-- `Inline`; string literals are both).  `md` (`Slides.Text.Md`) reads markup from one string.
+infixl 5 _⊕_
+_⊕_ : Text → Inline → Text
+t ⊕ i = t ++ i ∷ []
 
 plain : String → Text
 plain s = text s ∷ []

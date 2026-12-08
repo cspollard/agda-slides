@@ -65,16 +65,16 @@ showcase = do
   slide (do heading 2 "Typed math"
             displayMath gauss
             displayMath euler
-            paragraph ("inline: " ∷ inlineMath (M.frac "a" "b") ∷ " and " ∷ inlineMath (M.sqrt 2) ∷ []))
+            paragraph (md "inline: %m and %m" (M.frac "a" "b") (M.sqrt 2)))
 
   slide (do heading 2 "Marked-up text"
-            paragraph ("plain, " ∷ emph "emphasis" ∷ ", " ∷ strong "strong" ∷ ", " ∷ codeSpan "code"
-                       ∷ " and a " ∷ link "https://reveal.js" "link" ∷ []))
+            paragraph ("plain, " ⊕ emph "emphasis" ⊕ ", " ⊕ strong "strong" ⊕ ", " ⊕ codeSpan "code"
+                       ⊕ " and a " ⊕ link "https://reveal.js" "link"))
 
   slide (do heading 2 "Checked resources"
             figure "plot.svg" "A declared figure"
             figureWidth "plot.svg" 40 "The same figure at 40% of the width"
-            paragraph ("Citations: " ∷ cite "Moggi91" ∷ " and " ∷ cite "Knuth84" ∷ []))
+            paragraph ("Citations: " ⊕ cite "Moggi91" ⊕ " and " ⊕ cite "Knuth84"))
 
   slide (resultsTable "A table" ("feature" ∷ "status" ∷ [])
           (("pause" ∷ "done" ∷ []) ∷ ("math" ∷ "done" ∷ []) ∷ []))

@@ -13,7 +13,7 @@ open import Slides.Deck.Anim using (Anim; Leaf; lit; now; frame′; tween; Linea
 titleSlide′ : Body
 titleSlide′ = do
   heading 1 "Slides in Agda"
-  paragraph ("a " ∷ emph "free-monad" ∷ " DSL, checked by " ∷ codeSpan "agda" ∷ [])
+  paragraph (md "a *free-monad* DSL, checked by `agda`")
   notes "Welcome everyone."
 
 why : Body
@@ -26,8 +26,8 @@ compare : Body
 compare = do
   heading 2 "Two columns"
   columns
-    ( (do heading 3 "Left"; paragraph ("see " ∷ link "https://reveal.js" "reveal.js" ∷ []))
-    ∷ (do heading 3 "Right"; paragraph ("inline " ∷ inlineMath ("a" ^ 2 + "b" ^ 2) ∷ " math" ∷ []))
+    ( (do heading 3 "Left"; paragraph ("see " ⊕ link "https://reveal.js" "reveal.js"))
+    ∷ (do heading 3 "Right"; paragraph (md "inline %m math" ("a" ^ 2 + "b" ^ 2)))
     ∷ [] )
   box "Remark" (do paragraph "Boxes hold content programs, too.")
 

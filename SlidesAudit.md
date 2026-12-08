@@ -232,6 +232,13 @@ test:
    chunkSteps (chunks b)`).  `Examples/Nested.agda` checks the counts by `refl`.  Goldens unchanged.
    Not done: a lockstep rule (pauses in sibling columns together).
 5. **Text sugar**: `⊕` on `Inline` first, then `md` with typed `%` holes (#3, after the prelude and literals so it builds on both), then the list notation (#9).
+   *Done on `devbranch` (`⊕` and `md`; list notation #9 not yet):* `t ⊕ i` appends one `Inline` to a `Text`
+   (`"a " ⊕ emph "b" ⊕ " c"`; string literals are both, so no coercion class).  `md` (`Slides/Text/Md.agda`):
+   `*emph*`, `**strong**`, `` `code` ``, `_x`/`^x`, `\c`, holes `%m %i %t`, `%%`; the template is read once and the
+   type of `md s` is computed from its holes (`Fn`), with a continuation so no `++` on kinds needs
+   reassociating.  Checked by `refl` in the module (including `md "x_i^{23}" ≡ parse "x_i^{23}"` and holes inside
+   spans).  The ported `Pairs`/`Showcase`/`Intro` goldens are unchanged, so output is identical.  Cost: the
+   string must be a literal; a wrong hole count is an error on a computed type (not mitigated yet).
 6. **Keyframes** (#6) and **raw / aliased math** (#7): new surface, so after the cleanups, and only
    where a real deck (`TitleAnim`, `Pairs`) shrinks by using them.
 7. **Resource discovery** (#4) last: it touches the Makefile and driver.

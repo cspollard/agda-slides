@@ -74,7 +74,7 @@ collider = do
     heading 2 "collaboration → the world wide web"
     diagram "d-web" 100 webDia
     fragment (classed "callout" (paragraph "thousands of physicists, one detector and dataset"))
-    fragment (classed "callout" (paragraph ("needed a way to share: the web " ∷ cite "TBL89" ∷ [])))
+    fragment (classed "callout" (paragraph ("needed a way to share: the web " ⊕ cite "TBL89")))
     fragment (classed "callout" (paragraph "it outgrew its purpose!"))
 
   slide $ do
@@ -171,7 +171,7 @@ collider = do
       ∷ []
       )
     pause
-    paragraph ("together with Apple, we derived neural summaries of complex image data that accumulates cleanly up to billions of datapoints " ∷ cite "WKHP26" ∷ [])
+    paragraph ("together with Apple, we derived neural summaries of complex image data that accumulates cleanly up to billions of datapoints " ⊕ cite "WKHP26")
 
   slide $ do
     classed "closing" (paragraph "bigger questions → better tools")

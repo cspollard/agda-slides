@@ -29,7 +29,7 @@ talk = do
   slide (withNotes "Say why." (incrementalBody "Why Agda?"
           ("types for structure" ∷ "proofs for export" ∷ [])))
   slide (do heading 2 "Monads"
-            paragraph ("Effects as monads " ∷ cite "Moggi91" ∷ ", typeset with " ∷ cite "Knuth84" ∷ []))
+            paragraph ("Effects as monads " ⊕ cite "Moggi91" ⊕ ", typeset with " ⊕ cite "Knuth84"))
   slide (resultsTable "Results" ("backend" ∷ "slides" ∷ [])
           (("reveal.js" ∷ "10" ∷ []) ∷ ("plain html" ∷ "0" ∷ []) ∷ []))
   slide (do heading 2 "A figure"

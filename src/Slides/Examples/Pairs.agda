@@ -333,7 +333,7 @@ pairs = do
     classed "title-copy" (heading 1 "It Just Takes Two")
     classed "title-copy subtitle" (paragraph "Scaling Amortized Inference to Large Sets")
     classed "title-copy authors" (paragraph "Antoine Wehenkel · Michael Kagan · Lukas Heinrich · Chris Pollard")
-    classed "title-copy small" (paragraph ("arXiv:2605.07972 · " ∷ link "https://arxiv.org/abs/2605.07972" "abstract" ∷ []))
+    classed "title-copy small" (paragraph ("arXiv:2605.07972 · " ⊕ link "https://arxiv.org/abs/2605.07972" "abstract"))
     notes "The paper in one line: train a mean-pool Deep Set on sets of at most two elements, then finetune the inference head on cached aggregates.")
 
   slide (do
@@ -341,15 +341,14 @@ pairs = do
     columns
       ( problem
       ∷ (do bullets
-              ( ("a target " ∷ inlineMath θ ∷ ", say a signal fraction" ∷ [])
-              ∷ ("a nuisance " ∷ inlineMath ψ ∷ " shared by every observation" ∷ [])
-              ∷ ("marginalising " ∷ inlineMath ψ ∷ " couples the " ∷ emph "xᵢ" ∷ [])
+              ( md "a target %m, say a signal fraction" θ
+              ∷ md "a nuisance %m shared by every observation" ψ
+              ∷ md "marginalising %m couples the *xᵢ*" ψ
               ∷ [])
             displayMath joint)
       ∷ [])
     classed "callout blue"
-      (paragraph ("Goal: one amortized " ∷ inlineMath (M.call "q" (M.rel M.mid θ X ∷ []))
-                          ∷ " for any set size " ∷ inlineMath N ∷ []))
+      (paragraph (md "Goal: one amortized %m for any set size %m" (M.call "q" (M.rel M.mid θ X ∷ [])) N))
     notes "The posterior does not factorise over observations because they share the nuisance parameter.")
 
   slide (do
@@ -358,10 +357,10 @@ pairs = do
       ( (do bump
             paragraph "simulated events: background gray, signal crimson")
       ∷ (do bullets
-              ( ("signal fraction " ∷ inlineMath θ ∷ " in [0, 1]" ∷ [])
-              ∷ ("signal location " ∷ inlineMath ψ ∷ " unknown" ∷ [])
+              ( md "signal fraction %m in [0, 1]" θ
+              ∷ md "signal location %m unknown" ψ
               ∷ "background fills the whole range"
-              ∷ ("only the " ∷ emph "whole set" ∷ " pins down " ∷ inlineMath θ ∷ [])
+              ∷ md "only the *whole set* pins down %m" θ
               ∷ []))
       ∷ [])
     classed "callout"
@@ -372,11 +371,11 @@ pairs = do
     classed "card plum"
       (do heading 3 "Combine per-observation posteriors"
           paragraph "✓ scales to any set size"
-          paragraph ("✗ misses what the observations share through " ∷ inlineMath ψ ∷ []))
+          paragraph (md "✗ misses what the observations share through %m" ψ))
     classed "card crimson"
       (do heading 3 "Encode the whole set at deployment size"
           paragraph "✓ principled: the set is seen jointly"
-          paragraph ("✗ per step, memory grows as " ∷ inlineMath memory ∷ " and compute with the mean set size" ∷ []))
+          paragraph (md "✗ per step, memory grows as %m and compute with the mean set size" memory))
     pause
     classed "callout blue"
       (paragraph "Can we train small, and still deploy on sets of thousands?"))
@@ -399,13 +398,11 @@ pairs = do
     heading 2 "Why two is enough"
     classed "card wide"
       (do heading 3 "Theorem (informally)"
-          paragraph ("If a mean-pooled statistic is sufficient at every " ∷ inlineMath N
-            ∷ ", a network trained to be sufficient at " ∷ inlineMath (M.rel M.elem N (M.raw "\\{1, 2\\}"))
-            ∷ " is sufficient at every " ∷ inlineMath N ∷ ", and the two statistics differ by an affine map." ∷ []))
+          paragraph (md "If a mean-pooled statistic is sufficient at every %m, a network trained to be sufficient at %m is sufficient at every %m, and the two statistics differ by an affine map."
+                        N (M.rel M.elem N (M.raw "\\{1, 2\\}")) N))
     animateBoth "d-chain" 100 90 8 chainActs
     classed "small"
-      (paragraph ("At N = 2 the constraint is the additive equation " ∷ inlineMath cauchy
-        ∷ ". Mean-pool sufficiency holds exactly when the marginals are an exponential family; errors in pair training degrade gracefully." ∷ [])))
+      (paragraph (md "At N = 2 the constraint is the additive equation %m. Mean-pool sufficiency holds exactly when the marginals are an exponential family; errors in pair training degrade gracefully." cauchy)))
 
   slide (do
     heading 2 "Does it work? Five test beds"
@@ -431,7 +428,7 @@ pairs = do
     columns
       ( results
       ∷ bullets
-          ( ("PAIRS " ∷ strong "matches or beats" ∷ " every baseline on nearly all tasks" ∷ [])
+          ( md "PAIRS **matches or beats** every baseline on nearly all tasks"
           ∷ "improves monotonically with N, though pretrained only at N ≤ 2"
           ∷ "pretraining at N = 1–10 wins on Circle Radius, at 3–4× the cost"
           ∷ "N = 1 falls behind where nuisance coupling matters"
@@ -451,12 +448,12 @@ pairs = do
     classed "title-copy"
       (do heading 2 "Take-aways"
           bullets
-            ( ("train small, " ∷ emph "deploy large" ∷ [])
+            ( md "train small, *deploy large*"
             ∷ "pairs recover the pooled representation, up to an affine map"
             ∷ "training cost decouples from the deployment set size"
             ∷ "open: max and attention pooling; the exponential-family idealisation"
             ∷ []))
     classed "title-copy closing" (paragraph "It just takes two.")
     classed "title-copy small"
-      (paragraph ("Wehenkel, Kagan, Heinrich, Pollard · " ∷ link "https://arxiv.org/abs/2605.07972" "arXiv:2605.07972" ∷ []))
+      (paragraph ("Wehenkel, Kagan, Heinrich, Pollard · " ⊕ link "https://arxiv.org/abs/2605.07972" "arXiv:2605.07972"))
     )
