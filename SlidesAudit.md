@@ -265,3 +265,34 @@ green, since none of this changes output.
   and math.
 - Are slides meant for authors who know Agda well, or for people who only learn the DSL?  If the latter,
   the prelude, string literals and keyframes matter more than any operator tidy-up.
+
+## Not done (as of `devbranch`, after step 5 and the `animate` change)
+
+Done: steps 1-5, and the `animate` half of #9.  Open, by area:
+
+**Verification**
+- The browser tests (`make test-browser-all`, Playwright) were not run after any step; only `make check` and `make test` (goldens, negative cases, closure) were.
+- The Collider deck was ported (`ColliderSlides`) and typechecks; its output has no golden.
+
+**Step 2 leftovers**
+- Shapes still take a style argument; there is no style-free form (`rect w h`).
+- A ℕ variable in an animation term still needs `lit x` (only numerals are overloaded).
+- `fill`, `stroke`, `cls`, ... are now in scope in every deck (names can clash with local ones; ATLAS's `fill` field was renamed).
+
+**Step 3 leftovers**
+- `figureWidth` is still a separate command, not a width option.
+
+**Step 4 leftovers**
+- `pause` in a container is container-local, not "prefix in document order"; there is no lockstep rule for pauses in sibling columns.
+- No `column` separator: `columns` still takes `List Body` (needs a new `Item` constructor in the core).
+
+**Step 5 / #9 leftovers**
+- `md`: a wrong hole count is an error on a computed type; no friendlier message.  The format must be a literal.
+- `bullets`, `incremental`, `columns` and `animateActs` lists still end in `∷ []`.
+
+**Not started**
+- Step 6: keyframes (#6), raw and aliased math (#7).
+- Step 7: resource discovery (#4).
+- #10 small things: the nine component wrappers, `plain`, `AnimSpec` record in place of positional naturals, `script`/`mount` in a `Raw` module.
+- `src/Slides.agda` layer map does not list `Slides.Prelude` or `Slides.Text.Md`.
+- `docs/Objects.md` and `README` do not yet describe the new authoring forms (`⊳`, `⋄`, `⊕`, `md`, nested `pause`).
