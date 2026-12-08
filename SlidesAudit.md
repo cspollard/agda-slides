@@ -478,3 +478,50 @@ step); a wholesale reorganization (judged not needed).
 
 **D. Standing rule for new forms:** an authoring form comes from a talk someone is writing (as `md` came
 from `Pairs`), is a lowering into a type that exists, and ports an example in the same change.
+
+## Review at 17 commits, and a second round of proposals
+
+**Verdict: generally positive, modestly so, and the gains are at the slide level.**  Measured (`main` against
+`devbranch`): `src/` +985 −420 (library +644 −140, examples +341 −280, of which about 50 are the new `Nested`
+example and about 20 the new reference animations).  On seven example decks (`Intro`, `Showcase`, `Pairs`,
+`Talk`, `AnimRef`, `Labels`, `Plots`): lines 933 → 944, imports 77 → 71, `∷ []` 139 → 101, `Content.`
+qualifiers 27 → 0, inline-constructor uses 37 → 14, `lit` 43 → 31, `defaultStyle` 29 → 20.  Decks did not get
+shorter; they got more regular, with one vocabulary and prose written as prose.  All suites pass, goldens are
+byte-identical, and nothing was lost in expressive power (each removed form has a replacement: `columnList`,
+`animateActs`, `Checked`'s `cite`, `Deck.Raw`).
+
+**An independent test: a fresh deck written from the README alone** (title, bullets with math, a pipeline
+diagram, a layer-by-layer reveal, a keyframed animation, a figure with columns, table and citation; 70 lines).
+It typechecked at the second attempt: the only failure was a name clash, `layers`, with a helper that
+`Slides.Prelude` exports from `Diagram.Convenience`.  Nothing needed a workaround.
+
+**What that exercise and the example counts show is still clumsy** (measured where possible):
+
+1. **Every slide opens with the same line.**  61 of 71 slides in the examples start `heading 2 "…"`.  A
+   `page "Title" (do …)` (a `Talk`, so `background … ⊳ page "T" …` still works) removes it; `slide` stays for
+   title-less slides.  Cost: one definition; port the examples.
+2. **Duplicate names are silently accepted.**  `diagram "same" … ; diagram "same" …` typechecks and renders,
+   though the name is the element id and an animation is looked up by it (a deck's names must be unique).
+   Same shape as the missing-figure bug that step 7 fixed: `namesOf : Talk → List String` (like `figuresOf`) and a
+   driver check naming the duplicate.  Later, and bigger: derive the name from the slide and block position when
+   the author gives none, so `diagram 80 pipeline` and `animate 60 200 act` lose an argument.
+3. **Tables are lists of lists of `Text`** (7 uses, each `(("a" ∷ "b" ∷ []) ∷ …)`).  A pipe table,
+   `table ("method | error" ∷ "ours | 0.1" ∷ …)`, splitting cells at `|` (each cell through `md` without holes),
+   is the same trick as `md`: a lowering into the existing `table`.
+4. **The Prelude exports too many short generic names** (`layers`, `cat`, `catE`, `lines`, `big`, `dim`, `card`,
+   `bold`, `tagged` ...) and each new name already clashed with a deck once (`dot`, `column`, `fill`, `layers`).
+   Curate the Prelude's export from `Diagram.Convenience` (a `using` list of the operators and shape
+   constructors) and leave the helper vocabulary to an explicit `open import Slides.Diagram.Convenience`.
+5. **`diagramSteps` states the frame twice**: `place 400 60 150 0 d` per layer and `400 60` again for the
+   steps.  A layer given as `(x , y , d)` placed by `revealAt w h` states it once.
+6. **Still open from before:** `lit x` for an ℕ variable in an animation term; bullet lists and acts still end
+   in `∷ []` (101 left, mostly bullets and diagram helper lists).
+
+**Considered and rejected:**  making every string literal at `Text` go through `md` (it removes the `md "…"`
+wrapper for hole-free prose, but existing prose contains `*` and `_` that would change meaning, e.g.
+`t* = g ∘ t_ω`); auto-wrapping every slide in a title; a default style argument on shapes (needs a second
+constructor family, and `rect` already covers the common case).
+
+**Ranking by gain over cost:** 2 (silent bug class, tiny), 1 (61 of 71 slides, tiny), 4 (clash bugs, small),
+3 (7 uses, small), 5 (small).  None touches the core.  Name auto-derivation (in 2) is the one larger item and
+should wait until a deck has enough diagrams for the argument to hurt.
