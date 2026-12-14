@@ -23,6 +23,7 @@ open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Data.String.Base using (String) renaming (_++_ to _++ˢ_)
 import Data.List.Properties as ListP
+open import Data.Vec.Base as Vec using (Vec)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong; cong₂; trans; sym)
 
 open import Data.XML.AST using (XMLDoc)
@@ -128,6 +129,24 @@ mutual
 row : String → List Text → XMLDoc
 row cell cs = hElement "tr" [] (map (rich cell []) cs)
 
+-- the attributes of a marked row or column
+markAttrs : Mark → List (String × String)
+markAttrs unmarked = []
+markAttrs hl       = ("class" , "hl") ∷ []
+
+-- a row of a `gridTable`: its mark on the `tr`, each column's mark on the cell
+gridCell : String → Mark × Text → XMLDoc
+gridCell cell p = rich cell (markAttrs (proj₁ p)) (proj₂ p)
+
+gridRow : String → Mark → List (Mark × Text) → XMLDoc
+gridRow cell rm cs = hElement "tr" (markAttrs rm) (map (gridCell cell) cs)
+
+gridBodyRow : ∀ {n} → Vec Mark n → Mark × Vec Text n → XMLDoc
+gridBodyRow cms r = gridRow "td" (proj₁ r) (Vec.toList (Vec.zip cms (proj₂ r)))
+
+gridBody : ∀ {m n} → Vec Mark n → Vec (Mark × Vec Text n) m → List XMLDoc
+gridBody cms rows = map (gridBodyRow cms) (Vec.toList rows)
+
 
 mutual
   renderBlock : Block → Forest
@@ -147,6 +166,11 @@ mutual
     hElement "table" []
       ( hElement "thead" [] (row "th" h ∷ [])
       ∷ hElement "tbody" [] (map (row "td") rows) ∷ [] )
+    ∷ []
+  renderBlock (gridTable h cms rows) =
+    hElement "table" []
+      ( hElement "thead" [] (gridRow "th" unmarked (Vec.toList (Vec.zip cms h)) ∷ [])
+      ∷ hElement "tbody" [] (gridBody cms rows) ∷ [] )
     ∷ []
   renderBlock (references rs)  =
     hElement "ol" (("class" , "references") ∷ [])

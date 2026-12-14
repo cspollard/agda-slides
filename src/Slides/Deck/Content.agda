@@ -25,6 +25,7 @@ import Data.List.Properties as ListP
 open import Slides.Math using (Math; toLaTeX)
 open import Slides.Text public
 open import Data.Rational using (ℚ)
+open import Data.Vec.Base as Vec using (Vec)
 open import Slides.Diagram.Syntax using (Dia)
 open import Slides.Diagram.Draw using (Layout)
 open import Slides.Scalar.Model.Rat using (ratSpace; ratTime; ratCoupling)
@@ -46,6 +47,12 @@ orderedBullet t cs = bulletWith t ordered cs
 leaf : Text → Bullet
 leaf t = bullet t []
 
+-- how a table row or column is marked: a closed type (not a CSS class string), so that rendering
+-- one cannot add a fragment (`Slides.Backend.Render.Sane`); `hl` is the class `hl` on the row's `tr`
+-- or on every cell of the column (`assets/slides.css`)
+data Mark : Set where
+  unmarked hl : Mark
+
 data Block : Set where
   heading     : ℕ → Text → Block
   paragraph   : Text → Block
@@ -57,6 +64,9 @@ data Block : Set where
   figure      : (src : String) (width : Maybe ℕ) (caption : Text) → Block
   notes       : Text → Block
   table       : (header : List Text) (rows : List (List Text)) → Block
+  -- a rectangular table, `n` columns by `m` rows (the indices are hidden, the types enforce the
+  -- shape): the header, a mark for each column, and the rows, each with its own mark
+  gridTable   : ∀ {m n} → Vec Text n → Vec Mark n → Vec (Mark × Vec Text n) m → Block
   references  : List (String × Text) → Block
   diagram     : (name : String) (percent : ℕ) → Dia ℕ → Block
   -- an animation: a name (unique in the deck), the displayed percent, milliseconds per tick, and
@@ -119,6 +129,8 @@ mutual
   plainB (figure _ _ c)  = plainT c ∷ []
   plainB (notes _)       = []
   plainB (table h rows)  = row h ∷ map row rows
+    where row = λ cs → intersperse " | " (map plainT cs)
+  plainB (gridTable h _ rows) = row (Vec.toList h) ∷ map (λ r → row (Vec.toList (proj₂ r))) (Vec.toList rows)
     where row = λ cs → intersperse " | " (map plainT cs)
   plainB (references rs) = map (λ r → plainT (proj₂ r)) rs
   plainB (diagram _ _ _) = []

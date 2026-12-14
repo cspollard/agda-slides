@@ -101,3 +101,6 @@
 
 /* reveal.js chrome */
 .reveal .controls, .reveal .progress { color: var(--blue); }
+
+/* table rows and columns marked `hl` (tableFromRows / tableFromColumns) */
+.reveal tr.hl, .reveal td.hl, .reveal th.hl { background: var(--crimson-t); }

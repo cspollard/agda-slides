@@ -63,6 +63,7 @@ mutual
   blockSteps (figure _ _ _)                 = 0
   blockSteps (notes _)                      = 0
   blockSteps (table _ _)                    = 0
+  blockSteps (gridTable _ _ _)              = 0
   blockSteps (references _)                 = 0
   blockSteps (diagram _ _ _)                = 0
   blockSteps (animationLoop _ _ _ _)        = 0

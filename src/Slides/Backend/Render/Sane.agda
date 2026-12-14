@@ -32,6 +32,7 @@ open import Data.Maybe.Base using (Maybe)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong; cong₂; trans; sym)
 import Data.Nat.Properties as ℕP
 import Data.List.Properties as ListP
+open import Data.Vec.Base as Vec using (Vec)
 
 open import Data.XML.AST using (XMLDoc)
 open import Slides.Scalar.Model.Nat using (natSpace)
@@ -76,6 +77,7 @@ mutual
   sane (figure _ _ _)                 = true
   sane (notes _)                      = true
   sane (table _ _)                    = true
+  sane (gridTable _ _ _)              = true
   sane (references _)                 = true
   sane (script _)                     = true
   sane (mount _)                      = true
@@ -158,6 +160,16 @@ add₀ refl e = e
 row-count : ∀ cell cs → fragCount (row cell cs) ≡ 0
 row-count cell cs = trans (hElement-count "tr" [] (map (rich cell []) cs)) (add₀ refl (forestCount-map₀ (rich cell []) cs (λ c → rich-count cell [] c)))
 
+-- a marked row or column adds no fragment: `markAttrs` has fixed classes
+markHit : ∀ m → attrHit (markAttrs m) ≡ 0
+markHit unmarked = refl
+markHit hl       = refl
+
+gridRow-count : ∀ cell rm cs → fragCount (gridRow cell rm cs) ≡ 0
+gridRow-count cell rm cs =
+  trans (hElement-count "tr" (markAttrs rm) (map (gridCell cell) cs))
+        (add₀ (markHit rm) (forestCount-map₀ (gridCell cell) cs (λ p → trans (rich-count cell (markAttrs (proj₁ p)) (proj₂ p)) (markHit (proj₁ p)))))
+
 -- an image has no class
 img-count : ∀ src alt w → fragCount (hElement "img" (("src" , src) ∷ ("alt" , alt) ∷ widthAttr w) []) ≡ 0
 img-count src alt nothing  = hElement-count "img" (("src" , src) ∷ ("alt" , alt) ∷ widthAttr nothing) []
@@ -195,6 +207,13 @@ mutual
                                  (trans (ℕP.+-identityʳ _)
                                         (trans (hElement-count "tbody" [] (map (row "td") rows))
                                                (add₀ refl (forestCount-map₀ (row "td") rows (row-count "td"))))))))
+  block-count (gridTable h cms rows) _ =
+    sing (hElement "table" [] (hElement "thead" [] (gridRow "th" unmarked (Vec.toList (Vec.zip cms h)) ∷ []) ∷ hElement "tbody" [] (gridBody cms rows) ∷ []))
+         (trans (hElement-count "table" [] (hElement "thead" [] (gridRow "th" unmarked (Vec.toList (Vec.zip cms h)) ∷ []) ∷ hElement "tbody" [] (gridBody cms rows) ∷ []))
+                (add₀ refl (add₀ (trans (hElement-count "thead" [] (gridRow "th" unmarked (Vec.toList (Vec.zip cms h)) ∷ [])) (add₀ refl (trans (ℕP.+-identityʳ _) (gridRow-count "th" unmarked (Vec.toList (Vec.zip cms h))))))
+                                 (trans (ℕP.+-identityʳ _)
+                                        (trans (hElement-count "tbody" [] (gridBody cms rows))
+                                               (add₀ refl (forestCount-map₀ (gridBodyRow cms) (Vec.toList rows) (λ r → gridRow-count "td" (proj₁ r) (Vec.toList (Vec.zip cms (proj₂ r)))))))))))
   block-count (references rs)  _ =
     sing (hElement "ol" (("class" , "references") ∷ []) (map (λ r → rich "li" (("id" , "ref-" ++ˢ proj₁ r) ∷ []) (proj₂ r)) rs))
          (trans (hElement-count "ol" (("class" , "references") ∷ []) (map (λ r → rich "li" (("id" , "ref-" ++ˢ proj₁ r) ∷ []) (proj₂ r)) rs))

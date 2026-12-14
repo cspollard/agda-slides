@@ -19,7 +19,9 @@ open import Data.List.Base using (List; []; _∷_; _++_; map)
 open import Data.List.NonEmpty using (List⁺; _∷_; toList)
 open import Data.Maybe.Base using (Maybe; just; nothing)
 open import Data.Nat.Base using (ℕ)
-open import Data.Product.Base using (_×_; proj₁)
+import Data.Vec.Base as Vec
+open Vec using (Vec)
+open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 open import Data.String using (String; _==_)
 open import Data.Unit.Base using (⊤)
 
@@ -29,7 +31,7 @@ open import Slides.Math using (Math)
 open import Slides.Deck.Content hiding (cite; plain; heading; paragraph; bullets; code; displayMath; figure; notes; table;
                                        references; diagram; script; mount; columns; box; fragment; classed; placed)
 open import Slides.Deck.Content using (Inline; Text; Flow; Block; ListKind; unordered; ordered; Bullet; bulletWith; bullet; orderedBullet; leaf;
-                                       text; codeSpan; emph; strong; inlineMath; link) public
+                                       text; codeSpan; emph; strong; inlineMath; link; Mark; unmarked; hl) public
 import Slides.Deck.Content as C
 open import Slides.Deck.Syntax using (Item; Body; block; mkSlide; flowOf; columnsOf)
 open import Slides.Deck.Syntax using (Body) public
@@ -99,6 +101,31 @@ notes : Text → Body
 notes t = one (C.notes t)
 table : List Text → List (List Text) → Body
 table h r = one (C.table h r)
+-- Rectangular tables: the lengths are types (`Vec`), so a row or column of the wrong length is a
+-- type error, and each row or column carries a mark (`hl` tints it).
+--   tableFromRows ("a" ∷ "b" ∷ []) (hlRow ("1" ∷ "2" ∷ []) ∷ plainRow ("3" ∷ "4" ∷ []) ∷ [])
+--   tableFromColumns (plainCol "a" ("1" ∷ "3" ∷ []) ∷ hlCol "b" ("2" ∷ "4" ∷ []) ∷ [])
+-- (the list-based `table` above stays; a later release may drop it for these.)
+Row : ℕ → Set
+Row n = Mark × Vec Text n
+Column : ℕ → Set
+Column m = Mark × Text × Vec Text m
+
+plainRow hlRow : ∀ {n} → Vec Text n → Row n
+plainRow cs = unmarked , cs
+hlRow cs    = hl , cs
+plainCol hlCol : ∀ {m} → Text → Vec Text m → Column m
+plainCol h cs = unmarked , h , cs
+hlCol h cs    = hl , h , cs
+
+tableFromRows : ∀ {m n} → Vec Text n → Vec (Row n) m → Body
+tableFromRows h rows = one (C.gridTable h (Vec.replicate _ unmarked) rows)
+
+tableFromColumns : ∀ {m n} → Vec (Column m) n → Body
+tableFromColumns cols =
+  one (C.gridTable (Vec.map (λ c → proj₁ (proj₂ c)) cols) (Vec.map proj₁ cols)
+                   (Vec.map (λ cs → unmarked , cs) (Vec.transpose (Vec.map (λ c → proj₂ (proj₂ c)) cols))))
+
 -- a table from lines of `|`-separated cells, the first the header: `pipeTable ("a | b" ∷ "1 | *2*" ∷ [])`;
 -- a cell is read like `md` (without holes)
 pipeTable : List String → Body
