@@ -24,7 +24,7 @@ open import Data.Container.FreeMonad using (pure)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 
 open import Slides.Deck.Literals
-open import Slides.Deck.DSL using (Resources; references)
+open import Slides.Deck.DSL using (Resources; references; _>>_; •_)
 open import Slides.Deck.Anim using (Anim; frame′; hold; ι; _⨾_; _∥ₛ_; liftDia)
 import Slides.Math as M
 open import Slides.Diagram.Convenience
@@ -57,8 +57,8 @@ literals of `Slides.Deck.Literals` are imported above.)
 
 The deck writes its figures with `Slides.Diagram.Convenience`, all at ℕ, the scalar of a static
 figure: `a ∥ b` puts `b` beside `a`, `a ═ b` below, a gap is a spacer (`↔ n`, `↕ n`), `hcat` and
-`vcat` join a list with a gap, `margin` pads, `lines` stacks lines of text and `d ▹[ style ] edges`
-draws arrows between named boxes.  Every look comes from a CSS class, so the diagrams restyle with
+`vcat` join a row or column with a gap (written as a `do` block, one `•` to a line), `margin` pads,
+`lines` stacks lines of text and `d ▹[ style ] edges` draws arrows between named boxes.  Every look comes from a CSS class, so the diagrams restyle with
 the deck.  (The scene's overlay is `∥ₛ`.)
 
 ```agda
@@ -86,11 +86,10 @@ tile c n body =
 tilesDia : Dia ℕ
 tilesDia =
   margin 10 10 10 10
-    (hcat 25
-      ( tile "stat"         "40 million" ("beam crossings" ∷ "every second" ∷ [])
-      ∷ tile "stat crimson" "≈ 1 000"    ("events kept" ∷ "every second" ∷ [])
-      ∷ tile "stat plum"    "1 in 10⁹"   ("collisions makes" ∷ "a Higgs boson" ∷ [])
-      ∷ []))
+    (hcat 25 do
+      • tile "stat"         "40 million" ("beam crossings" ∷ "every second" ∷ [])
+      • tile "stat crimson" "≈ 1 000"    ("events kept" ∷ "every second" ∷ [])
+      • tile "stat plum"    "1 in 10⁹"   ("collisions makes" ∷ "a Higgs boson" ∷ []))
 ```
 
 ## Two particles
@@ -102,11 +101,10 @@ underneath, one fact to a line.  (A diagram has no TeX: `𝒪(1)` is the unicode
 particleDia : String → String → String → List String → Dia ℕ
 particleDia c sym name facts =
   margin 10 10 10 10
-    (vcat 22
-      ( framed 240 240 (rounded 24 (cls "tile"))
+    (vcat 22 do
+      • framed 240 240 (rounded 24 (cls "tile"))
           (vcat 8 (bold 120 sym (cls c) ∷ text 26 name defaultStyle ∷ []))
-      ∷ vcat 8 (map (λ f → text 22 f defaultStyle) facts)
-      ∷ []))
+      • vcat 8 (map (λ f → text 22 f defaultStyle) facts))
 
 higgsDia topDia : Dia ℕ
 higgsDia = particleDia "stat" "H" "Higgs boson"
@@ -124,13 +122,12 @@ slide reveals one more stage at each step (`pipelineActs`).
 pipelineDia : (ℕ → Bool) → Dia ℕ
 pipelineDia lit =
   margin 10 20 10 20
-    (hcat 50
-       ( stage (lit 1) "s1" 200 150 "collide"  ("protons meet" ∷ "at 13.6 TeV" ∷ [])
-       ∷ stage (lit 2) "s2" 200 150 "trigger"  ("keep 1 event" ∷ "in 40 000" ∷ [])
-       ∷ stage (lit 3) "s3" 200 150 "store"    ("petabytes on" ∷ "a global grid" ∷ [])
-       ∷ stage (lit 4) "s4" 200 150 "learn"    ("machine learning" ∷ "finds patterns" ∷ [])
-       ∷ stage (lit 5) "s5" 200 150 "decide"   ("statistics says" ∷ "if it is real" ∷ [])
-       ∷ [] )
+    (hcat 50 (do
+        • stage (lit 1) "s1" 200 150 "collide"  ("protons meet" ∷ "at 13.6 TeV" ∷ [])
+        • stage (lit 2) "s2" 200 150 "trigger"  ("keep 1 event" ∷ "in 40 000" ∷ [])
+        • stage (lit 3) "s3" 200 150 "store"    ("petabytes on" ∷ "a global grid" ∷ [])
+        • stage (lit 4) "s4" 200 150 "learn"    ("machine learning" ∷ "finds patterns" ∷ [])
+        • stage (lit 5) "s5" 200 150 "decide"   ("statistics says" ∷ "if it is real" ∷ []))
      ▹[ cls "flow am" ] ("s1" ⟶ "s2" ∷ "s2" ⟶ "s3" ∷ "s3" ⟶ "s4" ∷ "s4" ⟶ "s5" ∷ []))
 
 
@@ -190,11 +187,10 @@ A simulator runs forward from parameters to data; inference asks the reverse que
 simDia : Dia ℕ
 simDia =
   margin 10 10 10 10
-    ((hcat 60
-        ( box "sp" 300 110 (lines 22 ("parameters θ" ∷ "what we want" ∷ []) defaultStyle)
-        ∷ box "ss" 300 110 (lines 22 ("simulator" ∷ "collisions + detector" ∷ []) defaultStyle)
-        ∷ box "sx" 300 110 (lines 22 ("data x" ∷ "what we observe" ∷ []) defaultStyle)
-        ∷ [] )
+    ((hcat 60 (do
+        • box "sp" 300 110 (lines 22 ("parameters θ" ∷ "what we want" ∷ []) defaultStyle)
+        • box "ss" 300 110 (lines 22 ("simulator" ∷ "collisions + detector" ∷ []) defaultStyle)
+        • box "sx" 300 110 (lines 22 ("data x" ∷ "what we observe" ∷ []) defaultStyle))
       ▹[ cls "flow cy" ] ("sp" ⟶ "ss" ∷ "ss" ⟶ "sx" ∷ []))
      ═ ↕ 14 ═ dim 20 "inference runs the arrow backwards: given x, which θ?")
 
@@ -211,15 +207,13 @@ outputs come back.  Jobs go out in blue, results come back in red.
 gridDia : Dia ℕ
 gridDia =
   margin 10 10 10 10
-    ((hcat 120
-        ( box "gl" 260 110 (lines 22 ("your laptop" ∷ "one analysis" ∷ []) defaultStyle)
-        ∷ vcat 20
-            ( box "g1" 300 70 (lines 20 ("CERN" ∷ []) defaultStyle)
-            ∷ box "g2" 300 70 (lines 20 ("a university cluster" ∷ []) defaultStyle)
-            ∷ box "g3" 300 70 (lines 20 ("a national lab" ∷ []) defaultStyle)
-            ∷ [] )
-        ∷ box "gr" 260 110 (lines 22 ("your laptop" ∷ "merged results" ∷ []) defaultStyle)
-        ∷ [] )
+    ((hcat 120 (do
+        • box "gl" 260 110 (lines 22 ("your laptop" ∷ "one analysis" ∷ []) defaultStyle)
+        • vcat 20 do
+            • box "g1" 300 70 (lines 20 ("CERN" ∷ []) defaultStyle)
+            • box "g2" 300 70 (lines 20 ("a university cluster" ∷ []) defaultStyle)
+            • box "g3" 300 70 (lines 20 ("a national lab" ∷ []) defaultStyle)
+        • box "gr" 260 110 (lines 22 ("your laptop" ∷ "merged results" ∷ []) defaultStyle))
       ▹[ cls "flow cy" ] ("gl" ⟶ "g1" ∷ "gl" ⟶ "g2" ∷ "gl" ⟶ "g3" ∷ [])
       ▹[ cls "flow am" ] ("g1" ⟶ "gr" ∷ "g2" ⟶ "gr" ∷ "g3" ⟶ "gr" ∷ []))
      ═ ↕ 14 ═ dim 20 "the code travels to the data; only summaries travel back.")
@@ -344,13 +338,12 @@ pairsStage i d t = named i d ═ ↕ 12 ═ dim 32 t
 pairsDia : Dia ℕ
 pairsDia =
   margin 10 10 10 10
-    ( hcat 0
-        ( pairsStage "pe" stackDia "events"
-        ∷ pairsGap "encode"
-        ∷ pairsStage "ps" strips "summaries"
-        ∷ pairsGap "average"
-        ∷ pairsStage "pm" meanStrip "dataset"
-        ∷ [] )
+    ( hcat 0 (do
+        • pairsStage "pe" stackDia "events"
+        • pairsGap "encode"
+        • pairsStage "ps" strips "summaries"
+        • pairsGap "average"
+        • pairsStage "pm" meanStrip "dataset")
     ▹[ cls "flow cy solid" ] ("pe" ⟶ "ps" ∷ "ps" ⟶ "pm" ∷ []) )
 ```
 
@@ -363,11 +356,10 @@ and everyone.
 webDia : Dia ℕ
 webDia =
   margin 10 10 10 10
-    ((hcat 60
-        ( box "wp" 300 110 (lines 22 ("collaborators" ∷ "(~5000 on ATLAS)" ∷ []) defaultStyle)
-        ∷ box "ww" 300 110 (lines 22 ("the web" ∷ "links + HTTP, 1989" ∷ []) defaultStyle)
-        ∷ box "we" 300 110 (lines 22 ("now used everywhere" ∷ []) defaultStyle)
-        ∷ [] )
+    ((hcat 60 (do
+        • box "wp" 300 110 (lines 22 ("collaborators" ∷ "(~5000 on ATLAS)" ∷ []) defaultStyle)
+        • box "ww" 300 110 (lines 22 ("the web" ∷ "links + HTTP, 1989" ∷ []) defaultStyle)
+        • box "we" 300 110 (lines 22 ("now used everywhere" ∷ []) defaultStyle))
       ▹[ cls "flow cy" ] ("wp" ⟶ "ww" ∷ "ww" ⟶ "we" ∷ []))
      ═ ↕ 14 ═ dim 20 "built to share scientific documentation, now used for everything")
 

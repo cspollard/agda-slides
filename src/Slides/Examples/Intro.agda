@@ -15,23 +15,23 @@ open import Slides.Deck.Anim using (Anim; Leaf; lit; now; frame′; tween; Linea
 titleSlide′ : Body
 titleSlide′ = do
   heading 1 "Slides in Agda"
-  paragraph (md "a *free-monad* DSL, checked by `agda`")
+  md "a *free-monad* DSL, checked by `agda`"
   notes "Welcome everyone."
 
 why : Body
 why = do
   heading 2 "Why?"
-  incremental ("typed decks" ∷ "verified export" ∷ "reusable components" ∷ [])
+  incremental do "typed decks"; "verified export"; "reusable components"
   displayMath ("E" ≡ "m" * "c" ^ 2)
 
 compare : Body
 compare = do
   heading 2 "Two columns"
-  columns (do
-    heading 3 "Left"; paragraph ("see " ⊕ link "https://reveal.js" "reveal.js")
+  columns do
+    heading 3 "Left"; md "see [reveal.js](https://reveal.js)"
     column
-    heading 3 "Right"; paragraph (md "inline %m math" ("a" ^ 2 + "b" ^ 2)))
-  box "Remark" (do paragraph "Boxes hold content programs, too.")
+    heading 3 "Right"; md "inline %m math" ("a" ^ 2 + "b" ^ 2)
+  box "Remark" "Boxes hold content programs, too."
 
 -- a box moving right while a caption counts, together
 mover : Anim
@@ -61,10 +61,9 @@ eased = do
 acts : Body
 acts = do
   heading 2 "Two acts"
-  animateActs "acts" 40 100
-    ( (frame′ 2 (txtL 24 "a" defaultStyle) ⨾ frame′ 1 (txtL 24 "b" defaultStyle))
-    ∷ frame′ 2 (txtL 24 "c" defaultStyle)
-    ∷ [] )
+  animateActs "acts" 40 100 do
+    • frame′ 2 (txtL 24 "a" defaultStyle) ⨾ frame′ 1 (txtL 24 "b" defaultStyle)
+    • frame′ 2 (txtL 24 "c" defaultStyle)
 
 demo : Talk
 demo = do
@@ -74,6 +73,5 @@ demo = do
   slide animated
   slide eased
   slide acts
-  stack (do heading 2 "Details A"; paragraph "first")
-        ( (do heading 2 "Details B"; code "agda" "id x = x")
-        ∷ [] )
+  stack (do heading 2 "Details A"; "first") do
+    • do heading 2 "Details B"; code "agda" "id x = x"

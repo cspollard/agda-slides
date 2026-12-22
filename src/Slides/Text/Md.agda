@@ -8,15 +8,17 @@
 --
 --   *x*   emphasis             **x**  strong              `x`  code (taken literally)
 --   _x _{xyz}  subscript       ^x ^{xyz}  superscript     a newline is a line break
+--   [x](url)    link (`x` is read like any span; `url` is literal, `\c` the character c; a `[`
+--               with no `](…)` directly after its label is itself)
 --   %m    a `Math`             %i     an `Inline`         %t   a `Text`          %%  a percent sign
 --   \c    the character c      (an unmatched `*`, `**` or backtick is itself)
 --
 -- Spans nest (`**a *b* c**`).  The string is read once into a template of nodes; the type of `md s`
--- is computed from its holes, in document order, as in `Text.Printf`: `Fn` of the kinds.  A hole-free
+-- is computed from its holes, in document order, as in `Text.Printf`: `Fn Text` of the kinds.  A hole-free
 -- string is a `Text`.  The string must be a literal (known when the type is checked).
 --
--- Laws (by `refl`, below): `md` reads the markup of `Slides.Text.parse` the same way, and a hole is
--- the value put in its place.
+-- Laws (by `refl`, below): `md` reads the markup of `Slides.Text.parse` the same way (links are
+-- only in `md` and `mdText`: `parse` keeps their characters), and a hole is the value put in its place.
 
 module Slides.Text.Md where
 
@@ -25,7 +27,7 @@ open import Data.Bool.ListAction using (all; any)
 open import Data.Char.Base using (Char)
 open import Data.Char using (_≟_)
 open import Data.List.Base using (List; []; _∷_; _++_; reverse; length; [_]; map)
-open import Data.Maybe.Base using (Maybe; just; nothing) renaming (map to mapM)
+open import Data.Maybe.Base using (Maybe; just; nothing; is-just) renaming (map to mapM)
 open import Data.Nat.Base using (ℕ; zero; suc)
 open import Data.Product.Base using (_×_; _,_)
 open import Data.String.Base using (String; fromList; toList)
@@ -60,10 +62,10 @@ kinds (code _ ∷ ns)   r = kinds ns r
 kinds (hole k ∷ ns)   r = k ∷ kinds ns r
 kinds (span _ ks ∷ ns) r = kinds ks (kinds ns r)
 
--- a function from one value per hole to a text
-Fn : List Kind → Set
-Fn []       = Text
-Fn (k ∷ ks) = ⟦ k ⟧ → Fn ks
+-- a function from one value per hole to an `R`
+Fn : Set → List Kind → Set
+Fn R []       = R
+Fn R (k ∷ ks) = ⟦ k ⟧ → Fn R ks
 
 -- Reading the string.  `go fuel acc input`: `acc` the pending run, reversed; the fuel is the length
 -- of the input, and each step consumes a character, so it is never short.
@@ -89,10 +91,25 @@ private
   ... | just rest = just ([] , rest)
   ... | nothing   = cons (c ∷ []) (closer d cs)
 
+  unescape : List Char → List Char
+  unescape []              = []
+  unescape ('\\' ∷ c ∷ cs) = c ∷ unescape cs
+  unescape (c ∷ cs)        = c ∷ unescape cs
+
+  -- after a `[`: the label, the url and the rest, if `](…)` follows the label directly; a label has no
+  -- `[` in it, so the one of `[0, 1) and [x](u)` does not swallow the link
+  linkParts : List Char → Maybe (List Char × List Char × List Char)
+  linkParts cs with closer (']' ∷ []) cs
+  ... | just (label , '(' ∷ after) =
+    if is-just (closer ('[' ∷ []) label) then nothing
+    else mapM (λ { (url , rest) → label , url , rest }) (closer (')' ∷ []) after)
+  ... | _                          = nothing
+
   -- a span `open … close` around the rest, or the opening characters themselves when unclosed
   go : ℕ → List Char → List Char → List Node
   spanOf : ℕ → List Char → List Char → (Text → Inline) → List Char → List Char → List Node
   scripted : ℕ → (Text → Inline) → List Char → List Node
+  linked : ℕ → List Char → List Char → List Node
 
   go zero    acc _   = flush acc []
   go (suc n) acc []  = flush acc []
@@ -107,6 +124,7 @@ private
   go (suc n) acc ('`' ∷ cs)       with closer ('`' ∷ []) cs
   ... | just (inner , rest) = flush acc (code (fromList inner) ∷ go n [] rest)
   ... | nothing             = go n ('`' ∷ acc) cs
+  go (suc n) acc ('[' ∷ cs)       = linked n acc cs
   go (suc n) acc ('_' ∷ cs)       = flush acc (scripted n sub cs)
   go (suc n) acc ('^' ∷ cs)       = flush acc (scripted n sup cs)
   go (suc n) acc (c ∷ cs)         = go n (c ∷ acc) cs
@@ -114,6 +132,10 @@ private
   spanOf n acc delim mk cs lit with closer delim cs
   ... | just (inner , rest) = flush acc (span mk (go n [] inner) ∷ go n [] rest)
   ... | nothing             = go n (reverse lit ++ acc) cs
+
+  linked n acc cs with linkParts cs
+  ... | just (label , url , rest) = flush acc (span (link (fromList (unescape url))) (go n [] label) ∷ go n [] rest)
+  ... | nothing                   = go n ('[' ∷ acc) cs
 
   -- `_x`, `^x` (one character) or `_{…}`, `^{…}`
   scripted n mk []         = []
@@ -127,8 +149,8 @@ template s = go (length cs) [] cs
   where cs = toList s
 
 -- the text of a template: each hole takes the next argument; written with a continuation so that the
--- type of the function is `Fn (kinds ns rest)`, with no `++` on the kinds to reassociate
-build : (ns : List Node) {rest : List Kind} → (Text → Fn rest) → Fn (kinds ns rest)
+-- type of the function is `Fn R (kinds ns rest)`, with no `++` on the kinds to reassociate
+build : ∀ {R} (ns : List Node) {rest : List Kind} → (Text → Fn R rest) → Fn R (kinds ns rest)
 build []                  k = k []
 build (run s ∷ ns)        k = build ns (λ t → k (text s ∷ t))
 build (brk ∷ ns)          k = build ns (λ t → k (br ∷ t))
@@ -138,8 +160,12 @@ build (hole inlineK ∷ ns) k = λ i → build ns (λ t → k (i ∷ t))
 build (hole textK ∷ ns)   k = λ x → build ns (λ t → k (x ++ t))
 build (span mk ks ∷ ns)   k = build ks (λ x → build ns (λ t → k (mk x ∷ t)))
 
-md : (s : String) → Fn (kinds (template s) [])
-md s = build (template s) (λ t → t)
+-- the text, handed to `f` once its holes are filled; `md` is the case `f = id`
+mdWith : ∀ {R} → (Text → R) → (s : String) → Fn R (kinds (template s) [])
+mdWith f s = build (template s) f
+
+md : (s : String) → Fn Text (kinds (template s) [])
+md = mdWith (λ t → t)
 
 -- Without holes, for text that is not a literal (the cells of a table): `%m`, `%i` and `%t` are
 -- themselves, so `mdText` is total on any string.  On a hole-free string it is `md`.
@@ -223,6 +249,24 @@ private
   -- a hole inside a span
   _ : ∀ m → md "*see %m*" m ≡ emph (text "see " ∷ inlineMath m ∷ []) ∷ []
   _ = λ m → refl
+
+  _ : md "see [the *paper*](https://x.org), then" ≡ text "see " ∷ link "https://x.org" (text "the " ∷ emph [ text "paper" ] ∷ []) ∷ text ", then" ∷ []
+  _ = refl
+
+  _ : ∀ m n → md "[at %m](u) %m" m n ≡ link "u" (text "at " ∷ inlineMath m ∷ []) ∷ text " " ∷ inlineMath n ∷ []
+  _ = λ m n → refl
+
+  _ : md "in [0, 1]" ≡ text "in [0, 1]" ∷ []
+  _ = refl
+
+  _ : md "[0, 1) and [x](u)" ≡ text "[0, 1) and " ∷ link "u" [ text "x" ] ∷ []
+  _ = refl
+
+  _ : md "\\[a](b)" ≡ text "[a](b)" ∷ []
+  _ = refl
+
+  _ : md "[a](x_y*z*\\))" ≡ link "x_y*z*)" [ text "a" ] ∷ []
+  _ = refl
 
   _ : cells "ab | c d|\\| e" ≡ "ab" ∷ "c d" ∷ "| e" ∷ []
   _ = refl

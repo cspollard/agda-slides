@@ -18,10 +18,9 @@ open import Slides.Diagram.Geometry using (east; west)
 
 resources : Resources
 resources = record
-  { references =
-      ("Knuth84" , "D. Knuth. The TeXbook. Addison-Wesley, 1984.")
-    ∷ ("Moggi91" , "E. Moggi. Notions of computation and monads. 1991.")
-    ∷ []
+  { references = do
+      • "Knuth84" , "D. Knuth. The TeXbook. Addison-Wesley, 1984."
+      • "Moggi91" , "E. Moggi. Notions of computation and monads. 1991."
   }
 
 open Checked resources
@@ -51,63 +50,63 @@ showcase : Talk
 showcase = do
   titleSlide "Showcase" "every feature of the DSL" "A. Speaker"
 
-  page "Pause" (do
-    paragraph "visible from the start"
+  page "Pause" do
+    "visible from the start"
     pause
-    paragraph "appears on the first step"
-    bullets ("and" ∷ "so" ∷ "do" ∷ "these" ∷ [])
-    columns (do
-      paragraph "left column"
+    "appears on the first step"
+    bullets do "and"; "so"; "do"; "these"
+    columns do
+      "left column"
       column
-      paragraph "right column")
-    notes "Speaker notes stay out of the fragments.")
+      "right column"
+    notes "Speaker notes stay out of the fragments."
 
-  page "Explicit fragments" (do
-    incremental ("one" ∷ "two" ∷ "three" ∷ [])
-    fragmentWith "fade-up" (paragraph "and a styled one"))
+  page "Explicit fragments" do
+    incremental do "one"; "two"; "three"
+    fragmentWith "fade-up" "and a styled one"
 
-  page "Typed math" (do
+  page "Typed math" do
     displayMath gauss
     displayMath euler
-    paragraph (md "inline: %m and %m" (M.frac "a" "b") (M.sqrt 2)))
+    md "inline: %m and %m" (M.frac "a" "b") (M.sqrt 2)
 
-  page "Marked-up text" (do
-    paragraph ("plain, " ⊕ emph "emphasis" ⊕ ", " ⊕ strong "strong" ⊕ ", " ⊕ codeSpan "code"
-               ⊕ " and a " ⊕ link "https://reveal.js" "link"))
+  page "Marked-up text" do
+    md "plain, *emphasis*, **strong**, `code` and a [link](https://reveal.js)"
 
-  page "Checked resources" (do
+  page "Checked resources" do
     figure "plot.svg" "A declared figure"
     figureWidth "plot.svg" 40 "The same figure at 40% of the width"
-    paragraph ("Citations: " ⊕ cite "Moggi91" ⊕ " and " ⊕ cite "Knuth84"))
+    paragraph ("Citations: " ⊕ cite "Moggi91" ⊕ " and " ⊕ cite "Knuth84")
 
-  page "A table" (do
-    pipeTable ("feature | status" ∷ "pause | done" ∷ "math | done" ∷ []))
+  page "A table" do
+    pipeTable ("feature | status" ∷ "pause | done" ∷ "math | done" ∷ [])
 
-  background "#1b3a4b" ⊳ page "A background" (do
-    box "Box" (paragraph "boxes hold content"))
+  background "#1b3a4b" ⊳ page "A background" do
+    box "Box" "boxes hold content"
 
-  transition "zoom" ⊳ stack (do heading 2 "Vertical A"; paragraph "press down")
-        ( (do heading 2 "Vertical B"; code "agda" "id : {A : Set} → A → A\nid x = x")
-        ∷ [] )
+  transition "zoom" ⊳ stack (do heading 2 "Vertical A"; "press down") do
+    • do heading 2 "Vertical B"; code "agda" "id : {A : Set} → A → A\nid x = x"
 
-  page "References" (do
-    bibliography)
+  page "References" do
+    bibliography
 
-  page "Placed boxes" (do
-    placed 10 50 30 20 (paragraph "a box at 10%, 50%")
+  page "Placed boxes" do
+    placed 10 50 30 20 "a box at 10%, 50%"
     pause
-    placed 60 50 30 20 (paragraph "appears on the first step"))
+    placed 60 50 30 20 "appears on the first step"
 
-  page "A diagram" (do
+  page "A diagram" do
     diagram "pipeline" 70 pipeline
     pause
-    diagram "result" 40 twoCircles)
+    diagram "result" 40 twoCircles
 
-  page "Animations" (do
-    animateActs "steps" 40 100 ((word "one" ⨾ word "two") ∷ word "three" ∷ [])
-    animateLoop "blink" 20 200 (word "tick" ⨾ word "tock"))
+  page "Animations" do
+    animateActs "steps" 40 100 do
+      • word "one" ⨾ word "two"
+      • word "three"
+    animateLoop "blink" 20 200 (word "tick" ⨾ word "tock")
 
-  page "Scripting" (do
-    paragraph "The next line is written by JavaScript."
+  page "Scripting" do
+    "The next line is written by JavaScript."
     mount "scripted"
-    script "document.getElementById('scripted').textContent = 'script ran: ' + slide.querySelectorAll('h2').length + ' heading';")
+    script "document.getElementById('scripted').textContent = 'script ran: ' + slide.querySelectorAll('h2').length + ' heading';"

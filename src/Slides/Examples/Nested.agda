@@ -19,24 +19,24 @@ open import Data.List.Base using (length)
 
 leftCol rightCol : Body
 leftCol = do
-  paragraph "left, from the start"
+  "left, from the start"
   pause
-  paragraph "left, after one step"
+  "left, after one step"
 rightCol = do
-  paragraph "right, from the start"
+  "right, from the start"
   pause
-  paragraph "right, after another"
+  "right, after another"
 
 demo : Body
 demo = do
   heading 2 "Pause inside a container"
-  columns (do
+  columns do
     leftCol
     column
-    rightCol)
-  box "Box" (do paragraph "a box"; pause; paragraph "its own pause")
+    rightCol
+  box "Box" do "a box"; pause; "its own pause"
   pause
-  paragraph "after everything"
+  "after everything"
 
 -- one step per pause, wherever it is
 steps : chunkSteps (chunks demo) ≡ 4
@@ -51,8 +51,9 @@ demoSlide = slide demo
 
 -- a diagram built up layer by layer: one act (reveal step) per layer
 layered : Body
-layered = diagramSteps "build" 60 120 60
-  ( (0 , 0 , rect 100 40) ∷ (80 , 30 , rectangle 20 20 (fill "#c96")) ∷ [] )
+layered = diagramSteps "build" 60 120 60 do
+  • 0 , 0 , rect 100 40
+  • 80 , 30 , rectangle 20 20 (fill "#c96")
 
 acts : length (revealAt 120 60 ((0 , 0 , rect 1 1) ∷ (5 , 5 , rect 2 2) ∷ (9 , 9 , rect 3 3) ∷ [])) ≡ 3
 acts = refl

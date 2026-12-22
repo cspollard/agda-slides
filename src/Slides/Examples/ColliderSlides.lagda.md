@@ -8,7 +8,6 @@ they cite are in `Slides.Examples.Collider`.
 
 module Slides.Examples.ColliderSlides where
 
-open import Data.List using (_∷_; [])
 open import Function using (_$_)
 
 import Slides.Math as M
@@ -33,31 +32,31 @@ collider = do
   slide $ do
     heading 1 "how collider physics is"
     heading 1 "accelerating data science"
-    classed "subtitle" (paragraph "the biggest machine ever built as a data-science lab")
-    classed "authors" (paragraph "Chris Pollard · Warwick")
+    classed "subtitle" "the biggest machine ever built as a data-science lab"
+    classed "authors" "Chris Pollard · Warwick"
     animateLoop "d-title" 85 200 titleAnim
 
   page "curiosity-driven particle physics" $ do
-    columns (do
+    columns do
       fragment (diagram "d-higgs" 50 higgsDia)
       column
-      fragment (diagram "d-top" 50 topDia))
-    fragment (classed "center" (paragraph "huge (cosmological-scale) implications"))
-    fragment (classed "center" (paragraph "only the LHC can produce these particles"))
+      fragment (diagram "d-top" 50 topDia)
+    fragment (classed "center" "huge (cosmological-scale) implications")
+    fragment (classed "center" "only the LHC can produce these particles")
 
   slide $
     classed "cover" $ do
       placed 0 0 100 100 $
         figure "LHC-FCC.jpg" ""
       classed "cover-text" $ placed 0 0 100 100 $
-        fragment $ paragraph "the largest machine(s) ever constructed"
+        fragment "the largest machine(s) ever constructed"
 
   page "the ATLAS detector" $ do
     diagram "d-atlas" 60 atlasTurned
-    columns (do
-      fragment (classed "callout" $ paragraph "~100 million readout channels")
+    columns do
+      fragment (classed "callout" "~100 million readout channels")
       column
-      fragment (classed "callout" $ paragraph "1.5-2 MB per bunch crossing"))
+      fragment (classed "callout" "1.5-2 MB per bunch crossing")
 
   slide $
     classed "cover" $ placed 0 0 100 100 $
@@ -69,103 +68,95 @@ collider = do
 
   page "collaboration → the world wide web" $ do
     diagram "d-web" 100 webDia
-    fragment (classed "callout" (paragraph "thousands of physicists, one detector and dataset"))
+    fragment (classed "callout" "thousands of physicists, one detector and dataset")
     fragment (classed "callout" (paragraph ("needed a way to share: the web " ⊕ cite "TBL89")))
-    fragment (classed "callout" (paragraph "it outgrew its purpose!"))
+    fragment (classed "callout" "it outgrew its purpose!")
 
   page "a data firehose" $ do
     animateLoop "d-lhc" 50 60 lhcAnim
     pause
-    columns (do
-      classed "callout" (paragraph "LHC bunches cross 40 million times per second")
+    columns do
+      classed "callout" "LHC bunches cross 40 million times per second"
       column
-      classed "callout" (paragraph "about 65 \\(pp\\) collisions per bunch crossing (→ 200 after upgrade)"))
+      classed "callout" "about 65 \\(pp\\) collisions per bunch crossing (→ 200 after upgrade)"
     pause
-    columns (do
-      classed "callout" (paragraph "~1 billion collisions per second (!)")
+    columns do
+      classed "callout" "~1 billion collisions per second (!)"
       column
-      classed "callout" (paragraph "→ 100TB/s of data per experiment (!)"))
+      classed "callout" "→ 100TB/s of data per experiment (!)"
 
   page "a data firehose" $ do
-    columns (do
-      classed "callout" (paragraph "ATLAS can store about 5000 bunch crossings per second")
+    columns do
+      classed "callout" "ATLAS can store about 5000 bunch crossings per second"
       column
-      classed "callout" (paragraph "computers are not fast enough → custom hardware solutions"))
+      classed "callout" "computers are not fast enough → custom hardware solutions"
     pause
-    columns (do
-      classed "callout" (paragraph ("now running sophisticated ML algorithms on FPGAs: very fast ("
-        ∷ link "https://fastmachinelearning.org/hls4ml/" ("hls4ml" ∷ [])
-        ∷ ", "
-        ∷ link "https://fastmachinelearning.org" ("FastML" ∷ [])
-        ∷ ")" ∷ []))
+    columns do
+      classed "callout" (md "now running sophisticated ML algorithms on FPGAs: very fast ([hls4ml](https://fastmachinelearning.org/hls4ml/), [FastML](https://fastmachinelearning.org))")
       column
-      classed "callout" (paragraph "industry adoption is following"))
+      classed "callout" "industry adoption is following"
     pause
     animateLoop "d-trigger" 100 60 triggerAnim
 
   page "the computing grid" $ do
     diagram "d-grid" 75 gridDia
-    fragment (classed "callout" (paragraph "the data are too big to move! send the code to the data..."))
-    fragment (classed "callout" (paragraph "170+ computing sites in 40+ countries"))
-    fragment (classed "callout" (paragraph "with this much data, one must think carefully about how to summarize events"))
+    fragment (classed "callout" "the data are too big to move! send the code to the data...")
+    fragment (classed "callout" "170+ computing sites in 40+ countries")
+    fragment (classed "callout" "with this much data, one must think carefully about how to summarize events")
 
   page "statistics with socks" $ do
     diagram "d-socks" 40 socksDia
-    incremental
-      $ "what fraction of the 🧦 in your drawer are black \\(f_\\blacksquare\\)?"
-      ∷ "you pull out one sock: black"
-      ∷ "you pull out another: blue"
-      ∷ "what is your best guess of \\(f_\\blacksquare\\)?"
-      ∷ "what did you \"store\" in your head to get a number?"
-      ∷ "what would you \"store\" in your head if you had a \\(\\textcolor{#d62839}{\\text{billion}}\\) socks?"
-      ∷ []
+    incremental do
+      "what fraction of the 🧦 in your drawer are black \\(f_\\blacksquare\\)?"
+      "you pull out one sock: black"
+      "you pull out another: blue"
+      "what is your best guess of \\(f_\\blacksquare\\)?"
+      "what did you \"store\" in your head to get a number?"
+      "what would you \"store\" in your head if you had a \\(\\textcolor{#d62839}{\\text{billion}}\\) socks?"
 
   page "estimating a parameter: slide the template" $ do
     animate "d-scan" 90 120 (scan scanSteps 0)
-    fragment $ classed "callout" (paragraph "the best choice of \\(\\mu\\) is the one that describes the data best")
-    fragment $ classed "callout" (paragraph "how well each \\(\\mu\\) describes the data compared to best determines the uncertainty on \\(\\mu\\)")
+    fragment $ classed "callout" "the best choice of \\(\\mu\\) is the one that describes the data best"
+    fragment $ classed "callout" "how well each \\(\\mu\\) describes the data compared to best determines the uncertainty on \\(\\mu\\)"
 
   page "more data, a tighter likelihood" $ do
     animate "d-grow" 75 150 (grow 0 stages)
     pause
-    classed "callout"
-      (paragraph "each additional event makes the minimum sharper.")
+    classed "callout" "each additional event makes the minimum sharper."
     pause
-    classed "callout"
-      (paragraph "the width of the curve is the uncertainty: more observations → more certainty")
+    classed "callout" "the width of the curve is the uncertainty: more observations → more certainty"
 
   page "waaaay beyond socks" $ do
-    columns (do
+    columns do
       diagram "d-atlas-bare" 100 atlasBare
       column
-      fragment (classed "callout" (paragraph "here we are far from counting 🧦"))
-      fragment (classed "callout" (paragraph "our detector \"images\" are ~100 million numbers"))
-      fragment (classed "callout" (paragraph "how do we find a good event summary that works for billions of events?"))
-      fragment (classed "callout" (paragraph "want summaries to simply \"add up\"")))
+      fragment (classed "callout" "here we are far from counting 🧦")
+      fragment (classed "callout" "our detector \"images\" are ~100 million numbers")
+      fragment (classed "callout" "how do we find a good event summary that works for billions of events?")
+      fragment (classed "callout" "want summaries to simply \"add up\"")
 
   page "billions of enormous events" $ do
     diagram "d-pairs" 60 pairsDia
     pause
-    paragraph ("this is a widespread problem: inference over many observations of complex data...")
-    columns (do
-      fragment $ classed "callout" (paragraph "large-scale medical research")
+    "this is a widespread problem: inference over many observations of complex data..."
+    columns do
+      fragment $ classed "callout" "large-scale medical research"
       column
-      fragment $ classed "callout" (paragraph "electoral polling data")
+      fragment $ classed "callout" "electoral polling data"
       column
-      fragment $ classed "callout" (paragraph "accumulating smart-watch information"))
+      fragment $ classed "callout" "accumulating smart-watch information"
     pause
     paragraph ("together with Apple, we derived neural summaries of complex image data that accumulates cleanly up to billions of datapoints " ⊕ cite "WKHP26")
 
   slide $ do
-    classed "closing" (paragraph "bigger questions → better tools")
-    classed "closing" $ incremental
-      $ "collider physics poses unique challenges: fast, hard-hitting data"
-      ∷ "overcoming these with clever data engineering enables top-notch science..."
-      ∷ "...and it's loads of fun"
-      ∷ "many of these problems are not unique to collider physics"
-      ∷ "percolation to non-scientific activities ongoing"
-      ∷ "happy to take questions!"
-      ∷ []
+    classed "closing" "bigger questions → better tools"
+    classed "closing" $ incremental do
+      "collider physics poses unique challenges: fast, hard-hitting data"
+      "overcoming these with clever data engineering enables top-notch science..."
+      "...and it's loads of fun"
+      "many of these problems are not unique to collider physics"
+      "percolation to non-scientific activities ongoing"
+      "happy to take questions!"
     -- TODO
     -- include nice animation from the title slide.
 

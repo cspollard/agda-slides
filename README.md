@@ -11,40 +11,54 @@ open import Slides.Math using (_≡_; _*_; _^_)
 
 demo : Talk
 demo = do
-  slide (do
+  slide do
     heading 1 "Slides in Agda"
-    paragraph (md "a *free-monad* DSL, checked by `agda`")
+    md "a *free-monad* DSL, checked by `agda`"
     pause
-    bullets ("typed decks" ∷ "verified laws" ∷ []))
-  background "#1b3a4b" ⊳ page "Pauses work inside columns" (do
-    columns (do
-      paragraph "left, at once"
+    bullets do
+      "typed decks"
+      "verified laws"
+  background "#1b3a4b" ⊳ page "Pauses work inside columns" do
+    columns do
+      "left, at once"
       pause
-      paragraph "left, a step later"
+      "left, a step later"
       column
-      paragraph (md "math: %m" ("E" ≡ "m" * "c" ^ 2))))
+      md "math: %m" ("E" ≡ "m" * "c" ^ 2)
+  page "A diagram" do
+    diagram "flow" 60 (hcat 60 (do
+        • node "a" 120 50 (txt 20 "data")
+        • node "b" 120 50 (txt 20 "fit"))
+      ▹[ cls "flow" ] do
+        • "a" ⟶ "b")
 ```
 
 ## Writing a deck
 
 `open import Slides.Prelude` is the one import.  A deck is a `Talk`, a list of slides, and a slide a
-`Body`, a list of blocks and `pause`s, so `do` is list append and needs no instances.
+`Body`, a list of blocks and `pause`s, so `do` is list append and needs no instances.  A string literal
+or an `md` alone on a line is a paragraph (in `bullets do`, a bullet).  Any other list (a diagram row,
+edges, acts, layers, table lines, the slides of a stack) is written the same way with `•` before each
+line; a `do` that is not last in its expression goes in parentheses.
 
 | to write | form |
 |---|---|
-| a slide, a titled slide, a vertical stack | `slide body`, `page "Title" body` (opens with a level-2 heading), `stack body (more ∷ [])` |
+| a slide, a titled slide, a vertical stack | `slide body`, `page "Title" body` (opens with a level-2 heading), `stack body do` with a `• body` line per slide below |
 | options for a slide, a section | `background "#222" & transition "zoom" ⊳ slide body`; `⊳` applies to a whole talk, a slide's own options win |
 | reveal step by step | `pause` (also inside `columns`, `box`, `fragment`; there it hides the rest of that body) |
-| lists | `bullets`, `incremental` (one item per step), `numbered`, `numberedIncremental`; nested trees with `nested`/`nestedWith` |
-| columns | `columns (do …left…; column; …right…)`; `columnList [a, b]` for columns computed from data |
+| lists | `bullets do` one item per line; also `incremental` (one item per step), `numbered`, `numberedIncremental`; sub-bullets `item "text" do …` (numbered: `itemNumbered`); for computed texts, `bullets (map leaf ts)` |
+| columns | `columns do …left…; column; …right…`; `columnList [a, b]` for columns computed from data |
 | prose with markup | `md "a *b*, **c**, `d`, x_i^2"`, typed holes `%m` (math) `%i` (inline) `%t` (text): `md "see %m" formula` |
+| a link | `md "see [the paper](https://…)"`; by hand, `link url text` |
 | inline pieces by hand | `"a " ⊕ emph "b" ⊕ cite "Key"` |
 | math | `Slides.Math` terms; Greek letters from `Slides.Math.Names`; `raw "\\hbar"` is LaTeX verbatim |
 | a style | `fill "#69c" ⋄ stroke "#000"`, `cls "node"`: later wins |
-| a diagram built up | `diagramSteps "name" 60 w h ((0 , 0 , layer1) ∷ (x , y , layer2) ∷ [])`: one reveal step per layer, each placed at `(x , y)` |
-| a table | `pipeTable ("method | error" ∷ "ours | 0.1" ∷ [])` (outer pipes and a `\|---\|` line are optional), cells read like `md`, and a ragged row does not typecheck ("unsolved meta" at the call); `table`/`tableFromColumns` take `Vec`s of `Text` and tint `hl` rows or columns |
+| a row or column in a diagram | `hcat 40 do`, `vcat 40 do` with a `• d` line per part |
+| arrows | `d ▹[ cls "flow" ] do` with `• "a" ⟶ "b"` or `• "a" ⊢ side east ⇒ "b" ⊢ at west 38` |
+| a diagram built up | `diagramSteps "name" 60 w h do` with `• 0 , 0 , layer1`: one reveal step per layer, each placed at `(x , y)` |
+| a table | `pipeTable do` with `• "method | error"`, `• "ours | 0.1"` (outer pipes and a `\|---\|` line are optional), cells read like `md`, and a ragged row does not typecheck ("unsolved meta" at the call); `table`/`tableFromColumns` take `Vec`s of `Text` and tint `hl` rows or columns |
 | a diagram node | `node "id" w h content`, `nodeAs "blue" "id" w h content` (class `node blue`), `rect w h` |
-| an animation | `animate "name" 60 400 act`; several acts `animateActs`; a value through keys: `keyframes Linear 0 ((6 , 120) ∷ []) leaf` |
+| an animation | `animate "name" 60 400 act`; several acts `animateActs "name" 40 100 do`, one `• act` per line; a value through keys: `keyframes Linear 0 ((6 , 120) ∷ []) leaf` |
 | a figure | `figure "plot.svg" "caption"`: the driver stops, naming it, if the file is not next to the deck; likewise a diagram, animation or mount name used twice |
 | citations | `cite "Key"` is checked against `Resources` when the deck typechecks |
 

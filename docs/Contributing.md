@@ -30,7 +30,8 @@ that are not yet restated: `docs/Dropped.md`.
   (`Deck/Resources.agda`), which have no catch-all.  A change to the authoring vocabulary
   (`Slides.Prelude`, `Deck.DSL`, `Anim`, `Text.Md`) also runs `make test-negative` (its tests use
   the vocabulary and break when a name moves), `make test-missing-figure`,
-  `make test-duplicate-name`, `make test-log-axis`, `make test-readme` (all in `make test`) and
+  `make test-duplicate-name`, `make test-log-axis`, `make test-readme`, `make test-authoring` (all in
+  `make test`) and
   `make test-browser-all`.
 - **Docs.**  Cite a definition by file and name, never by line number.
 - **Report.**  Lines added and deleted per module, check time, the laws proved with their
@@ -41,7 +42,8 @@ Changes to what a deck author writes (`docs/Objects.md`, "Authoring forms"; the 
 them is `SlidesAudit.md`) keep these rules: instances live only in `Slides.Deck.Literals`; each
 command is stated once, for `Body`; an option set is a monoid (`Look`, `Style`); a new form is a
 lowering into a type that exists (`md` to `Text`, `keyframes` to `tween`, `flowOf` to `Flow`), not a new
-core object; and the examples that use it are ported in the same change, with their goldens unchanged.
+core object; a `do` form is checked by `refl` against its list form in `tests/authoring/DoForms.agda`;
+and the examples that use it are ported in the same change, with their goldens unchanged.
 
 ## Working in parallel
 One agent, one git worktree, one branch off `main`, disjoint files.  Brief an agent with

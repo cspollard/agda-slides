@@ -238,8 +238,8 @@ Item, ++, [])`.  `Slides.Deck.Clock` instantiates events and sampling once for d
 **Authoring forms.**  What a deck author writes is a thin layer of forms, each one a map into a
 type that already exists; none is a new core object (`SlidesAudit.md` has the reasoning).
 - *One command vocabulary, nested.*  `Body` (blocks and `pause`) is the one authoring type, also
-  inside containers: `columns : List Body → Body`, `box`, `fragment`, `classed`, `placed`.  A nested
-  body is elaborated to a `Flow` by `flowOf`: each later chunk that shows something becomes a nested
+  inside containers: `columns` (`columnList : List Body → Body` is its list form), `box`, `fragment`,
+  `classed`, `placed`.  A nested body is elaborated to a `Flow` by `flowOf`: each later chunk that shows something becomes a nested
   `fragment` holding it and what follows.  **[decided]** A `pause` is *local to its container*: it hides
   the rest of that body only, steps being the page's fragments in document order.  The alternative,
   "a slide shows a prefix of the body in document order" (a pause also hides later siblings), needs
@@ -249,19 +249,31 @@ type that already exists; none is a new core object (`SlidesAudit.md` has the re
   `columnsOf b` the bodies between them (`length-columnsOf`: one more than there are markers), `columns b` the
   block of their `flowOf`s; a `column` outside `columns` is inert (`chunks` skips it: no content is lost).  Not
   done: pauses in sibling columns in lockstep.
+- *A text standing alone is what its place expects.*  A string literal or an `md "…" args` alone on a
+  line of a `do` block is a paragraph in a `Body` and one bullet where a `List Bullet` is expected
+  (`bullets`, `incremental`, `numbered`, `numberedIncremental`), so `bullets do` needs no `∷`.
+  `item t do …` (`itemNumbered`) is one bullet with sub-bullets; a computed `List Text` is `map leaf`.
+  The class `Prose` says what the text becomes; its instances, and `IsString` at `Body`, `Bullet` and
+  `List Bullet`, are in `Slides.Deck.Literals`.  `tests/authoring/DoForms.agda` checks the forms
+  against the list forms by `refl`.
+- *One marker for the other lines.*  Texts, blocks and bullets are lists already, so they are lines as
+  they stand.  Any other value takes `•` (`• a = a ∷ []`): the parts of `hcat` and `vcat`, edges,
+  acts, diagram layers, `pipeTable` lines, the slides of a `stack`.  It binds below the operators of a
+  line (not `$`), so a line needs no parentheses; a `do` block that is not last in its expression does.
 - *Options are monoids.*  `Look` (background, transition, label) and `Style` (stroke, fill, class, ...)
   each have a `_&_` / `_⋄_` where the later one wins, with the unit proved.  `Look` *acts* on talks:
   `l ⊳ t` applies `l` to every part, a part's own options win (`⊳-id`, `⊳-&`, `⊳-++`: a monoid action
   that applies part by part).  So `slide` and `stack` take only a body, and
   `background "#222" & transition "zoom" ⊳ slide body` replaces a family of constructors.
 - *Prose is a lowering to `Text`.*  `t ⊕ i` appends an inline.  `md` reads a string once into a
-  template (runs, breaks, spans, typed holes) and builds a `Text`; the type of `md s` is computed from
-  its holes (`Fn`, as in `Text.Printf`), by continuation so no `++` on kinds is reassociated.  The
-  markup agrees with `Slides.Text.parse` (checked by `refl`).  The format must be a literal.
+  template (runs, breaks, spans, typed holes) and builds a `Text` (`Md.md`; the DSL's `md` hands it to
+  `Prose`); the type of `md s` is computed from its holes (`Fn R`, `R` the result, as in `Text.Printf`), by continuation so no `++` on kinds is reassociated.  The
+  markup agrees with `Slides.Text.parse` (checked by `refl`), except that links `[label](url)` are only
+  read by `md` and `mdText` (a label has no `[` in it, so `[0, 1) and [x](u)` is an interval and a link).  The format must be a literal.
 - *Animation numerals and keyframes.*  A numeral at an animation term `Sc` is `lit` of it
   (`Slides.Deck.Literals`, the one place instances live).  `keyframes e x₀ keys leaf` is `tween`s in
   `sequence`, so one key is the tween and the sampling laws are `tween`'s.  `animate` takes one act,
-  `animateActs` several (a reveal step plays the next act).
+  `animateActs` several (a reveal step plays the next act), one `• a` per line of a `do` block.
 - *Tables.*  One block, rectangular by type: `table` (rows) and `tableFromColumns` take `Vec`s, with a
   closed `Tint` per row or column.  `pipeTable` reads lines of `|`-separated cells into the same block
   (`Md.tableLines`; `%m` and the other holes are literal there); a ragged row leaves its implicit

@@ -90,12 +90,6 @@ data Block : Set where
 Flow : Set
 Flow = List Block
 
-bullets : Bool → List Text → Block
-bullets inc ts = bulletTree inc unordered (map leaf ts)
-
-orderedBullets : Bool → List Text → Block
-orderedBullets inc ts = bulletTree inc ordered (map leaf ts)
-
 -- Plain text
 
 -- a bullet is a line indented by its depth, then its sub-bullets

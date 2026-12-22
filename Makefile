@@ -250,7 +250,7 @@ test-numeric:
 GOLDEN_DECKS = example text talk plain showcase pairs plots
 
 .PHONY: test test-browser
-test: $(GOLDEN_DECKS) test-negative test-missing-figure test-duplicate-name test-log-axis test-readme test-deck test-emit
+test: $(GOLDEN_DECKS) test-negative test-missing-figure test-duplicate-name test-log-axis test-readme test-authoring test-deck test-emit
 	python3 tests/check_closure.py
 	python3 tests/check_plain_keys.py
 	python3 tests/check_shipped.py
@@ -321,6 +321,11 @@ test-log-axis:
 .PHONY: test-readme
 test-readme:
 	python3 tests/check_readme.py $(AGDA) -i src -i _build
+
+# The `do` authoring forms are the list forms (checked by `refl`).
+.PHONY: test-authoring
+test-authoring:
+	$(AGDA) -i tests/authoring tests/authoring/DoForms.agda
 
 # Likewise for a name used twice (a diagram, animation or mount name is an element id).
 .PHONY: test-duplicate-name
