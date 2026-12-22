@@ -13,6 +13,7 @@ handler = js[js.index("addEventListener('keydown'"):]
 calls = {'next()': 'next', 'prev()': 'prev', 'show(0, false)': 'first', 'show(slides.length - 1, true)': 'last'}
 def agda_name(k): return 'space' if k == ' ' else k[0].lower() + k[1:]
 table_js = {}
+if re.search(r"if \(e\.key === ' ' && e\.shiftKey\) prev\(\);", handler): table_js['shift+space'] = 'prev'
 for m in re.finditer(r"if \(((?:e\.key === '[^']*'(?: \|\| )?)+)\) ([^;]+);", handler):
     cmd = calls[m.group(2)]
     for k in re.findall(r"e\.key === '([^']*)'", m.group(1)):
@@ -21,9 +22,9 @@ for m in re.finditer(r"if \(((?:e\.key === '[^']*'(?: \|\| )?)+)\) ([^;]+);", ha
 # plainKinds: `(⟨ a ⟩ ∷ ⟨ b ⟩ ∷ [] , cmd)`
 kinds = ag[ag.index('plainKinds :'):ag.index('plainHash :')]
 table_ag = {}
-for m in re.finditer(r"\(((?:⟨ \w+ ⟩ ∷ )+)\[\] , (\w+)\)", kinds):
-    for k in re.findall(r"⟨ (\w+) ⟩", m.group(1)):
-        table_ag[k] = m.group(2)
+for m in re.finditer(r"\(((?:(?:⟨ \w+ ⟩|⇧ \w+) ∷ )+)\[\] , (\w+)\)", kinds):
+    for k, shifted in re.findall(r"⟨ (\w+) ⟩|⇧ (\w+)", m.group(1)):
+        table_ag[k or 'shift+' + shifted] = m.group(2)
 
 ok = table_js == table_ag and len(table_js) > 0
 print(('ok   ' if ok else 'FAIL ') + f'plain.js key table matches plainKinds ({len(table_js)} keys)')

@@ -24,8 +24,9 @@ Each pair of objects is related by a map of a named *form*: a **split mono** (a 
 retraction `r` with `r ∘ s ≈ id`), a **sub-object of meanings** (a subset closed under the
 operations), an **extension** of a signature (`C ↪ C ⊎ E` by `translate inl`, with a lowering
 `copairL ret h` as retraction), a **reindexing** (precomposition with a map of inputs), a
-**homomorphism** of models, or none.  A status is *holds* (a theorem, at file:line under `src/`),
-*planned* (a Phase 9 step of `plans/TODO.md`), or *does not hold* (and why).
+**homomorphism** of models, or none.  A status is *holds* (a theorem, in the named file under `src/`),
+*planned* (a Phase 9 step of `plans/TODO.md`), or *does not hold* (and why).  References name the
+file and the definition, not the line.
 
 **Three meanings, independent of syntax.**  Every language is a free algebra whose fold lands in
 one of three domains, all setoids at level 0 with pointwise equality (no function
@@ -35,37 +36,37 @@ extensionality).
 - *Temporal*: models of the temporal theory (the scene signature with Hudak's equations).
   `Timed X` (a duration and "time to maybe-value") and `Media X` (a duration and an event list)
   are models; reading the events is a model homomorphism `Media → Timed` (`events-sample`,
-  Scene/Sample.agda:340).
+  Scene/Sample.agda).
 - *Interactive*: behaviours `Beh_C O = List C → O`, the terminal coalgebra of the Moore functor
   `X ↦ O × (C → X)`.  Covariant in the output (`mapO`), contravariant in the words (`reindex`).
   When `O` is a model of a theory, `Beh_C O` is the power `O^(List C)`, so every law of `O` holds
   for behaviours.  `Semantics.Behaviour` states it once, independent of every language: `final :
-  Terminal (F-Coalgebras Moore)` (Semantics/Behaviour.agda:101, unique by `obs-unique`), `mapO`,
+  Terminal (F-Coalgebras Moore)` (Semantics/Behaviour.agda, unique by `obs-unique`), `mapO`,
   `reindex`, and the split mono `const`/`hd` (`hd∘const`).  A `Machine` is a coalgebra on its states
-  (`coalg`, Program/Machine.agda:46), so its behaviour `obs` is the unique map into `final`.  The
+  (`coalg`, Program/Machine.agda), so its behaviour `obs` is the unique map into `final`.  The
   power-model theorem: planned, later (S2).
 
 **The chain of meanings: Plot ⊂ Diagram ⊂ Animation ⊂ Program.**  Each step adds a dimension
 (the fixed frame is dropped, then time is added, then input), and the smaller object sits in the
 larger as the part that ignores the new dimension.
 - *Plot ⊂ Diagram*, a sub-object.  Rendered plots are the drawings of size exactly `W × H`, a
-  subset of `Dia ℕ` closed under overlay in that frame; `size-render` (Plot/Laws.agda:25) proves
+  subset of `Dia ℕ` closed under overlay in that frame; `size-render` (Plot/Laws.agda) proves
   that `render` lands in it.  `render` itself is not an inclusion: clipping, rounding to pixels
   and the approximate logarithm lose information, and it is not a monoid homomorphism on whole
   plots (legend and axes depend on every series).  At most the marks layer is one, for fixed
-  axes, and it is: `marks-hom` (Plot/Laws.agda:127), from series lists under `++` (later series
-  on top).  `Framed W H` (Plot/Laws.agda:52) is the Σ type, a monoid under overlay in the frame up
-  to layout (`framedMonoid`), and `renderF` (Plot/Laws.agda:103) types `render` into it.
+  axes, and it is: `marks-hom` (Plot/Laws.agda), from series lists under `++` (later series
+  on top).  `Framed W H` (Plot/Laws.agda) is the Σ type, a monoid under overlay in the frame up
+  to layout (`framedMonoid`), and `renderF` (Plot/Laws.agda) types `render` into it.
 - *Diagram ⊂ Animation*, a split mono.  Section: a still, `pure` (the unit of the scene monad;
   `liftDia` first, for a `Dia ℕ`).  Retraction: read one frame, the first (`firstFrame`,
-  Backend/Animation.agda:248) or the last (`animationFinal`, Deck/Lower.agda:177).
-  `diagram-const` (Scene/Animation.agda:83) is the pointwise law: a still reads as its diagram at
+  Backend/Animation.agda) or the last (`animationFinal`, Deck/Lower.agda).
+  `diagram-const` (Scene/Animation.agda) is the pointwise law: a still reads as its diagram at
   every `t ≥ 0`.
 - *Animation ⊂ Program*, a sub-bialgebra.  Section: `inject = translate inl`, whose meaning is a
   constant behaviour (`constB`).  Constants are closed under every scene operation (which acts
   pointwise, `prodB`) and under every command (the tail of a constant is itself).  Retraction:
   `hd`, the output before any command, a map of scene algebras.  `inject-const`
-  (Program/Sem.agda:130) is the commuting square for scenes; `prodB` is the pointwise (power)
+  (Program/Sem.agda) is the commuting square for scenes; `prodB` is the pointwise (power)
   operation and `awaitB` the one that is not.  `hd` is `Semantics.Behaviour.hd`.  A version generic
   in the signature (`sem-inject`) would need `ProgC` over any signature; not done while Scene is the
   only instance.
@@ -74,9 +75,9 @@ larger as the part that ignores the new dimension.
   one-command behaviour (a stream).  Navigation precomposes it with the position map
   `pos d : List Nav → ℕ` (the navigation machine run on positions): `deckM` is defined as that
   reindexing and `feed-deckM : feed (deckM d) cs ≡ visible (flat d) (pos d cs)`
-  (Deck/Machine.agda:109); `label-pos` says where `goto` lands.  The position map is not a monoid homomorphism
+  (Deck/Machine.agda); `label-pos` says where `goto` lands.  The position map is not a monoid homomorphism
   (`prev`, clamping at the ends), which is why `prev` and `goto` need no history.  "A deck is a
-  program" holds per slide (`pause-agree`, Deck/Program.agda:109: `elab` of one slide after `t`
+  program" holds per slide (`pause-agree`, Deck/Program.agda: `elab` of one slide after `t`
   nexts shows the chunks whose fragment has appeared by step `t`), not per deck: `elab` keeps the sequence of slides as a
   scene operation and a behaviour is read at time 0 after each command, so slide 2 never shows.
   Removing slide 1 on `next` needs preemption, which `ProgC` lacks **[decided]**: it reopens full
@@ -85,32 +86,32 @@ larger as the part that ignores the new dimension.
   `List ⊤ ≅ ℕ`), its behaviour is `deckBeh d = reindex (ticks⋆ ∘ pos d) (stream d)`, the machine
   has it (`deckM-beh`) and any coalgebra map out of the machine gives it (`deckM-unique`, by
   `obs-unique`); per slide, `slide-beh` says the slide's program read at its start (`mapO nowF`),
-  reindexed along `nexts : List ⊤ → List Nav`, is the slide's stream.  Not stated: the slide's
-  stream as the deck's shifted to the slide's start (`start-visible` gives only its first step).
+  reindexed along `nexts : List ⊤ → List Nav`, is the slide's stream; and the deck's stream,
+  shifted to where a slide starts, is the slide's on its steps (`slide-shift`, `slide-shift-beh`).
 - *Backend support* is a reindexing too: a backend that binds a subset of the commands means the
-  program's behaviour precomposed with `mapMaybe dec` (`lower-sound`, Program/Supports.agda:147).
+  program's behaviour precomposed with `mapMaybe dec` (`lower-sound`, Program/Supports.agda).
 
 **Extensions of signatures.**  Syntax grows by sums `C ⊎ E` (Swierstra).  Each extension is a
 split mono `translate inl : C ⋆ X → (C ⊎ E) ⋆ X`, and its retraction is a lowering that keeps
 `C` and eliminates `E`, `lower (copairL ret h)`.
-- Curve: `Dia⁺ S = (DiagramC S ⊎ CurveC S) ⋆ ⊥`; section `inject` (Diagram/Curve.agda:57);
+- Curve: `Dia⁺ S = (DiagramC S ⊎ CurveC S) ⋆ ⊥`; section `inject` (Diagram/Curve.agda);
   retraction `lowerDia`, the lowering by `lowerCurve = copairL ret (sample the curve)`;
-  `lower-inject` (Diagram/Curve/Properties.agda:17).
+  `lower-inject` (Diagram/Curve/Properties.agda).
 - Program: `ProgC T D C = SceneC T D ⊎ AwaitC C`; section `inject`; retraction `skip`, the
   lowering by `skipOp = copairL ret (λ _ → pure tt)` (every wait satisfied); `skip-inject`
-  (Program/Syntax.agda:56).
+  (Program/Syntax.agda).
 - Plot is *not* an extension: its content is a `List Series`.  A mark is lowered with this plot's
   frame, axes and log scale (`renderMark` lives in `Geo`) and a series carries a legend entry read
   off all series together.  Content as `(DiagramC ℕ ⊎ MarkC) ⋆ ⊥` would be possible (a lowering per
   `Geo`) and would buy diagram annotations inside plots; not done until that is wanted.
 - Both proofs are one lemma, `lower-copairL-inl : lower (copairL ret h) (translate inl t) ≈⋆ t`
-  (Container/Sum/Properties.agda:112); `lower-inject` and `skip-inject` are its instances.
+  (Container/Sum/Properties.agda); `lower-inject` and `skip-inject` are its instances.
 
 Mind the direction: were plot content an extension, Diagram ⊂ Plot would hold in *syntax*, while
 Plot ⊂ Diagram holds in *meanings* (every plot renders to a framed diagram).  The first would be a
 split mono of free algebras, the second is only a subset of meanings.
 
-**Reading at one instant.**  `firstFrame`, `now t = proj₂ t 0 nothing` (Deck/Program.agda:77)
+**Reading at one instant.**  `firstFrame`, `now t = proj₂ t 0 nothing` (Deck/Program.agda)
 and `hd` read at the start; `animationFinal` reads at the end.  Each is a retraction of a
 constant section above, and a model homomorphism.  The read-at-start law, stated and proved
 once: planned, later (S2), and only if its conditional laws stay small.
@@ -130,44 +131,45 @@ rests (`span.fragment anim-step`).  The pages step through every `.fragment` (`a
 reveal.js), so a step is a page fragment.  `Slides.Deck.Steps` counts them on the syntax: `flowSteps`
 (a monoid homomorphism from flows under `++`), `wraps` (a later chunk's own wrapper, absent for a
 chunk of notes and scripts only), `gap c d` (the step at which chunk `d` appears) and `chunkSteps`;
-`ticks s = suc (chunkSteps (chunkL s))` (Deck/Syntax.agda:146).  `visible`, `deckM`, `goto`, labels
+`ticks s = suc (chunkSteps (chunkL s))` (Deck/Syntax.agda).  `visible`, `deckM`, `goto`, labels
 and `render-events` count these steps.  Against the page, `render-fragments`
-(Backend/Render/Properties.agda:159) proves the number of `.fragment` elements of `renderSlide s` is
+(Backend/Render/Properties.agda) proves the number of `.fragment` elements of `renderSlide s` is
 `chunkSteps`, and `ticks-fragments` that `ticks s` is one more, for every slide with `saneSlide s`
-(Backend/Render/Sane.agda:92).  `saneSlide` is a decidable check on the deck's own strings, the
+(Backend/Render/Sane.agda).  `saneSlide` is a decidable check on the deck's own strings, the
 only places a stray `fragment` class can come from: a `classed` class (as the sanitiser leaves it,
 `classSeen`), a `fragment (just s)` class, a code block's `language-` class, and the style class of
 each draw in a diagram, still or first animation frame (`svg?`, Backend/Render/Svg.agda).  Under it
-each block renders exactly its `blockSteps` (`block-count`, Sane.agda:168): inline text never holds
+each block renders exactly its `blockSteps` (`block-count`, Sane.agda): inline text never holds
 one (`inline-count`, by `pfold` over `InlineC`), the printed SVG holds none (`renderSVG-count`, per
 shape against `Diagram.Print`'s own attribute builders), an animation holds one per rest
 (`animation-count`).  The check is not a theorem for all strings: the `String` lemmas it would need
-are not available under `--safe`.  `Backend/Render/Shipped` discharges it by `tt` for every shipped
-deck, so `make check` fails if a deck ever breaks the count.  `visible`
+are not available under `--safe`.  `Backend/Render/Shipped` discharges it by `tt` for the decks it
+lists, so `make check` fails if one of them breaks the count (not yet listed: the Collider,
+`PlotsData`, `Nested` and keys decks).  `visible`
 is chunk-granular **[decided]**: at a step it shows each chunk whose wrapper has appeared, whole;
 fragments inside a chunk are not modelled (that needs a reveal operation on flows).
 
 | Relation | Form | Section / retraction | Status |
 |---|---|---|---|
-| `Media → Timed` | model homomorphism | — | holds: `events-sample` (Scene/Sample.agda:340) |
-| Plot ⊂ Diagram (meanings) | sub-object: `W × H` drawings, closed under overlay | inclusion / none | holds for the frame: `size-render` (Plot/Laws.agda:39); `Framed W H` (Diagram/Framed.agda:25, any `Space`), `renderF`, `marks-hom` (Plot/Laws.agda:47,71); whole-plot `render` a homomorphism: does not hold (clipping, rounding; legend and axes read all series) |
-| Diagram ⊂ Animation | split mono | `pure` / `firstFrame`, `animationFinal` | holds pointwise: `diagram-const` (Scene/Animation.agda:83); the retraction law: planned, later (S2) |
-| Animation ⊂ Program | sub-bialgebra | `inject` / `hd` | holds: `inject-const` (Program/Sem.agda:130), `hd∘const` (Semantics/Behaviour.agda:121); generic in the signature: not done (one instance) |
-| Deck → Program | reindexing of the step stream along `pos` | none | holds: `deckBeh d = reindex (ticks⋆ ∘ pos d) (stream d)`, `deckM-beh`, `deckM-unique` (Deck/Behaviour.agda), from `feed-deckM` (Deck/Machine.agda:109); per slide: `slide-beh` (Deck/Behaviour.agda), from `pause-agree` (Deck/Program.agda:109); a slide's stream is the deck's shifted to the slide's start, on the slide's steps: `slide-shift`, `slide-shift-beh` (past its end the slide saturates, `slideStream-sat`, and the deck moves on); per deck: does not hold (needs preemption, **[decided]** out); steps = page fragments: `render-fragments` (Backend/Render/Properties.agda:159), given `saneSlide`, which every shipped deck passes (`Render/Shipped`) |
-| Backend support → Program | reindexing along `mapMaybe dec` | none | holds: `lower-sound` (Program/Supports.agda:147) |
-| Dia ⊂ Dia⁺ (syntax) | extension | `inject` / `lowerDia` (`lowerCurve`) | holds: `lower-inject` (Diagram/Curve/Properties.agda:17) |
-| Scene ⊂ Program (syntax) | extension | `inject` / `skip` (`skipOp`) | holds: `skip-inject` (Program/Syntax.agda:56) |
+| `Media → Timed` | model homomorphism | — | holds: `events-sample` (Scene/Sample.agda) |
+| Plot ⊂ Diagram (meanings) | sub-object: `W × H` drawings, closed under overlay | inclusion / none | holds for the frame: `size-render` (Plot/Laws.agda); `Framed W H` (Diagram/Framed.agda, any `Space`), `renderF`, `marks-hom` (Plot/Laws.agda); whole-plot `render` a homomorphism: does not hold (clipping, rounding; legend and axes read all series) |
+| Diagram ⊂ Animation | split mono | `pure` / `firstFrame`, `animationFinal` | holds pointwise: `diagram-const` (Scene/Animation.agda); the retraction law: planned, later (S2) |
+| Animation ⊂ Program | sub-bialgebra | `inject` / `hd` | holds: `inject-const` (Program/Sem.agda), `hd∘const` (Semantics/Behaviour.agda); generic in the signature: not done (one instance) |
+| Deck → Program | reindexing of the step stream along `pos` | none | holds: `deckBeh d = reindex (ticks⋆ ∘ pos d) (stream d)`, `deckM-beh`, `deckM-unique` (Deck/Behaviour.agda), from `feed-deckM` (Deck/Machine.agda); per slide: `slide-beh` (Deck/Behaviour.agda), from `pause-agree` (Deck/Program.agda); a slide's stream is the deck's shifted to the slide's start, on the slide's steps: `slide-shift`, `slide-shift-beh` (past its end the slide saturates, `slideStream-sat`, and the deck moves on); per deck: does not hold (needs preemption, **[decided]** out); steps = page fragments: `render-fragments` (Backend/Render/Properties.agda), given `saneSlide`, which the decks in `Render/Shipped` pass |
+| Backend support → Program | reindexing along `mapMaybe dec` | none | holds: `lower-sound` (Program/Supports.agda) |
+| Dia ⊂ Dia⁺ (syntax) | extension | `inject` / `lowerDia` (`lowerCurve`) | holds: `lower-inject` (Diagram/Curve/Properties.agda) |
+| Scene ⊂ Program (syntax) | extension | `inject` / `skip` (`skipOp`) | holds: `skip-inject` (Program/Syntax.agda) |
 | Dia ℕ ⊂ Plot content (syntax) | extension | `translate inl` / `lower (copairL ret renderMark)` | not done: content is `List Series` (lowering per `Geo`, legend entries) |
-| any extension | split mono, one lemma | `translate inl` / `lower (copairL ret h)` | holds: `lower-copairL-inl` (Container/Sum/Properties.agda:112) |
-| behaviours | terminal Moore coalgebra | — | holds: `final` (Semantics/Behaviour.agda:101) |
+| any extension | split mono, one lemma | `translate inl` / `lower (copairL ret h)` | holds: `lower-copairL-inl` (Container/Sum/Properties.agda) |
+| behaviours | terminal Moore coalgebra | — | holds: `final` (Semantics/Behaviour.agda) |
 | behaviours over a model | power model `O^(List C)` | — | planned, later (S2) |
 | Layout → Image | fold of `draws`, generic in `prim : Draw S → Image A` | none | holds: overlay to `∙` (`⟦⟧-ovl`, a monoid homomorphism of drawings), translation (`⟦⟧-shift`, for an `Equivariant` prim and a `Translation`), change of scalar (`⟦⟧-map`, for a natural prim) (Diagram/Image.agda); concrete prims and plot support: not done |
 | Program → FRP | `switch`: `Beh C O` to `Event C ⇉ (T ⇉ P)` | none | holds: causal (`switch-causal`), future-blind (`switch-future`), a map of setoids, natural in the output (`switch-natural`) (Semantics/FRP.agda; `program` in Program/FRP.agda); a homomorphism of the scene operations: not done (needs sorted events) |
 | reading at the start | model homomorphism and retraction | constant sections / `firstFrame`, `now`, `hd` | planned, later (S2) |
 
 ## Where things live
-- Containers: `Container.FreeMonad` (`pfold`; `All⋆ P t`, the predicate `P` on every command of
-  `t`, used by `AllSup` and `SidesDia`), `.FreeMonad.{Algebraic,Properties}`, `Container.Lowering`
+- Containers: `Container.FreeMonad` (`All⋆ P t`, the predicate `P` on every command of
+  `t`, used by `AllSup` and `SidesDia`), `.FreeMonad.{Algebraic,Properties}`, `Container.Interpret.Plain` (`pfold`), `Container.Lowering`
   (`.Properties`, `.Translate`, `.Category`), `Container.Sum` (`copairL`; `.Properties`),
   `Container.Tagged` (`over`), `Container.Polynomial`, `Container.Interpret.*`,
   `Container.Category`, `Container.Pick`.
@@ -181,7 +183,7 @@ fragments inside a chunk are not modelled (that needs a reveal operation on flow
 - Scene: `Slides.Scene.Syntax`, `.Algebra` (`Payload`, `Temporal`; `holdC-≤`, `delayC-≤`, `seqC-≤`
   for non-negative durations), `.Events`, `.Sample`,
   `.Relation`, `.Equiv` (`_≈ₛ_`, Hudak's axioms), `.Tick`, `.Moving`, `.Animation` (`frameAt`,
-  `diagram-const`).
+  `diagram-const`), `.Functoriality`, `.Laws`, `.Duration`, `.Digital`, `.Arith`.
 - Behaviours (no syntax): `Semantics.Behaviour` (`Moore`, `final`, `mapO`, `reindex`, `const`/`hd`).
   Images: `Semantics.Image` (the pointwise monoid, `reindex`, `denote`, `denote-rel`); FRP:
   `Semantics.FRP` (`Behaviour`, `Event`, `switch`).
@@ -190,7 +192,8 @@ fragments inside a chunk are not modelled (that needs a reveal operation on flow
   `.FRP` (`program`, the switcher for `Timed`).
 - Deck: `Slides.Deck.Content` (`Block`, `Flow`), `.Syntax` (`Slide`, `ticks`, `flat`), `.Read`
   (`visible`), `.Steps` (steps as page fragments), `.Machine` (`deckM`, `pos`), `.Behaviour` (`stream`, `deckBeh`, `slide-beh`, `slide-shift`), `.Program` (`elab`, `pause-agree`), `.Clock`, `.Lower`
-  (`FlowLowering`), `.DSL`, `.Anim`, `.Talk` (`Look`, `_&_`, `_⊳_`), `.Resources` (`figuresOf`).
+  (`FlowLowering`), `.DSL`, `.Anim`, `.Talk` (`Look`, `_&_`, `_⊳_`), `.Resources` (`figuresOf`, `namesOf`), `.Digital`,
+  `.Raw` (`script`, `mount`).
   Authoring: `Slides.Prelude` (one import, re-exports only), `Slides.Text.Md` (`md`),
   `Slides.Math.Names` (Greek letters), `Slides.Diagram.Style` (`_⋄_`).
 - Plot: `Slides.Plot.Mark` (`Mark`, `MarkC`), `.Render` (`render`, `renderMark`), `.Laws`
@@ -256,10 +259,14 @@ type that already exists; none is a new core object (`SlidesAudit.md` has the re
   (`Slides.Deck.Literals`, the one place instances live).  `keyframes e x₀ keys leaf` is `tween`s in
   `sequence`, so one key is the tween and the sampling laws are `tween`'s.  `animate` takes one act,
   `animateActs` several (a reveal step plays the next act).
-- *Resources are read off the talk.*  `figuresOf` collects the figure sources and `namesOf` the diagram,
-  animation and mount names (`figuresOf-++`, `namesOf-++`: monoid homomorphisms from talks); the driver
-  (`Slides.Driver`) refuses to write a deck when a figure is not a file in the output directory or a name
-  (an element id) is used twice.  `Resources` is only the bibliography, whose keys `cite` checks when
+- *Tables.*  `table` takes lists of `Text`; `pipeTable` lowers lines of `|`-separated cells to it (`Md.tableLines`; `%m` and the other holes are literal there);
+  `tableFromRows`/`tableFromColumns` are rectangular by type (`Vec`) with a closed `Mark` per row or
+  column, and are their own block (`gridTable`).  Two table blocks is one too many (`plans/TODO.md`).
+- *Resources are read off the talk.*  `figuresOf` collects the figure sources and `namesOf` every
+  element id the talk makes (slide labels, diagram, animation and mount names with the ids derived
+  from them, `ref-KEY`; not a style's `ident`) (`figuresOf-++`, `namesOf-++`: monoid homomorphisms
+  from talks); the driver (`Slides.Driver`) refuses to write a deck when a figure is not a file in the
+  output directory or an id is made twice.  `Resources` is only the bibliography, whose keys `cite` checks when
   the deck typechecks.
 
 **Plot marks**: `Mark X Y` is a bifunctor in its coordinate types (`bimap`, `zipWith⁺`, with
@@ -355,7 +362,8 @@ proved (`Slides.Backend.Share.Properties`), as the stdlib bundle `sharing : List
 `scI = pfold (spaceJ ⊕ timeJ) leafJ`, `drvI = pfold couplingJ leafJ`, `diaT = pfold diaJ`.
 Hash-consing stays a fold over printed text: a generic one over `C ⋆ ⊥` would need decidable
 equality on every payload.  The page resolves a reference when it is reached
-(`assets/animation.js`, tested against Agda's frames by `make test-anim-ref`).  Loops and steps in
+(`assets/animation.js`, tested against Agda's frames and label text by `make test-anim-ref`).  A
+label is shipped as the segments `Diagram.Print` writes, so the page parses no markup.  Loops and steps in
 flight stand still while printing.
 
 **Easing.**  A cubic Bézier is a constructor of the Coupling easing (`Bezier x₁ y₁ x₂ y₂`,

@@ -56,9 +56,10 @@ open import Slides.Diagram.Style using (Style)
 open import Slides.Diagram.Geometry
 open import Slides.Diagram.Syntax
 open import Slides.Diagram.Draw using (Layout; mkLayout)
-open import Slides.Diagram.Print using (Print; renderSVG)
+open import Slides.Diagram.Print using (Print; renderSVG; Script; sub; sup; plain; MathFont; noMath; mathRm; mathIt; Seg; seg; inlineSegs; classify; oneRun; blank; oneRow; rowsOf)
 open import Slides.Scene.Syntax using (_⨾_)
-open import Slides.Text using (markup)
+open import Slides.Text using (TextStyle; style; lines)
+import Slides.Text as T
 import Slides.Scene.Moving ratSpace ratTime ratCoupling as Mv
 open Mv using (Anim; Leaf; Sc; Drv; Event; onset; span; driver; leaf)
 open import Slides.Backend.Share using (Tree; tree; ship; shareTop; emptyTab)
@@ -173,6 +174,38 @@ private
   maybeⱼ f nothing  = nullⱼ
   maybeⱼ f (just x) = f x
 
+-- a label as `Slides.Diagram.Print` will write it, so the page does no parsing of its own: a plain
+-- string, null (blank), or its lines, each a list of segments `[script, math font, style, body]`
+private
+  scriptⱼ : Script → JSON
+  scriptⱼ plain = natⱼ 0
+  scriptⱼ sub   = natⱼ 1
+  scriptⱼ sup   = natⱼ 2
+
+  fontⱼ : MathFont → JSON
+  fontⱼ noMath = natⱼ 0
+  fontⱼ mathRm = natⱼ 1
+  fontⱼ mathIt = natⱼ 2
+
+  textStyleⱼ : TextStyle → JSON
+  textStyleⱼ (style c w z) =
+    objectFromList (entry "fill" c ++ entry "fw" w ++ maybe′ (λ n → ("fs" , natⱼ n) ∷ []) [] z)
+    where entry : String → Maybe String → List (String × JSON)
+          entry k = maybe′ (λ v → (k , stringⱼ v) ∷ []) []
+
+  segⱼ : Seg → JSON
+  segⱼ (seg sc mf st body) = arr (scriptⱼ sc ∷ fontⱼ mf ∷ textStyleⱼ st ∷ stringⱼ body ∷ [])
+
+  lineⱼ : T.Text → JSON
+  lineⱼ l = arr (map segⱼ (inlineSegs l))
+
+labelⱼ : T.Text → JSON
+labelⱼ t with classify (lines t)
+... | oneRun u  = stringⱼ u
+... | blank     = nullⱼ
+... | oneRow l  = arr (lineⱼ l ∷ [])
+... | rowsOf ls = arr (map lineⱼ ls)
+
 styleⱼ : Style → JSON
 styleⱼ s = objectFromList
   ( opt "stroke" (Style.stroke s) ++ opt "fill" (Style.fill s) ++ opt "cls" (Style.cls s)
@@ -191,7 +224,7 @@ diaJ (Segment w h s) k        = op "S" (scI w ∷ scI h ∷ txt (styleⱼ s) ∷
 diaJ (Disc r s) k             = op "D" (scI r ∷ txt (styleⱼ s) ∷ [])
 diaJ (Ellipse a b s) k        = op "E" (scI a ∷ scI b ∷ txt (styleⱼ s) ∷ [])
 diaJ (Polyline c ps s) k      = op "Y" (txt (natⱼ (if c then 1 else 0)) ∷ txt (styleⱼ s) ∷ concatMap (λ { (x , y) → scI x ∷ scI y ∷ [] }) ps)
-diaJ (Text w h n t s) k       = op "T" (scI w ∷ scI h ∷ txt (natⱼ n) ∷ txt (stringⱼ (markup t)) ∷ txt (styleⱼ s) ∷ [])
+diaJ (Text w h n t s) k       = op "T" (scI w ∷ scI h ∷ txt (natⱼ n) ∷ txt (labelⱼ t) ∷ txt (styleⱼ s) ∷ [])
 diaJ (Path w h d s) k         = op "P" (scI w ∷ scI h ∷ txt (stringⱼ d) ∷ txt (styleⱼ s) ∷ [])
 diaJ (Spacer w h) k           = op "_" (scI w ∷ scI h ∷ [])
 diaJ (Beside al) k            = op "b" (txt (valignⱼ al) ∷ k zero ∷ k (suc zero) ∷ [])

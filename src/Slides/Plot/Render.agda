@@ -27,6 +27,7 @@ open import Data.Nat.Show using (show)
 open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 open import Data.Rational as ℚ using (ℚ; _-_)
 import Data.Rational as ℚ
+open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Data.String using (String; concat) renaming (_++_ to _++ˢ_)
 
 open import Container.Lowering using (Lowering)
@@ -44,17 +45,28 @@ open import Slides.Diagram.Style using (Style)
 open import Slides.Plot.Mark
 open import Slides.Plot.Ticks.Rat using (ticks)
 
+-- how an axis is drawn: at the value, or at its log₁₀ (`lo` and `hi` are then the data values,
+-- positive).  The type keeps a logarithmic axis off x, which the marks and ticks do not support.
+data Scaling : Set where
+  linear logarithmic : Scaling
+
 -- the data range shown on an axis, with its label
-record AxisSpec : Set where
+record AxisSpec (s : Scaling) : Set where
   constructor mkAxis
   field
     lo hi : ℚ
     label : String
-    log   : Bool      -- plotted at log₁₀ (`lo` and `hi` are then the data values, positive)
 
-axisSpec logAxis : ℚ → ℚ → String → AxisSpec
-axisSpec lo hi l = mkAxis lo hi l false
-logAxis  lo hi l = mkAxis lo hi l true
+axisSpec : ℚ → ℚ → String → AxisSpec linear
+axisSpec = mkAxis
+
+logAxis : ℚ → ℚ → String → AxisSpec logarithmic
+logAxis = mkAxis
+
+private
+  isLog : Scaling → Bool
+  isLog linear      = false
+  isLog logarithmic = true
 
 data LegendPos : Set where
   topRight topLeft bottomRight bottomLeft : LegendPos
@@ -63,11 +75,13 @@ record Plot : Set where
   constructor plotAt
   field
     width height : ℕ
-    xaxis yaxis  : AxisSpec
+    {yscaling}   : Scaling
+    xaxis        : AxisSpec linear
+    yaxis        : AxisSpec yscaling
     legendPos    : LegendPos
     content      : List Series
 
-plot : ℕ → ℕ → AxisSpec → AxisSpec → List Series → Plot
+plot : ∀ {s} → ℕ → ℕ → AxisSpec linear → AxisSpec s → List Series → Plot
 plot w h ax ay = plotAt w h ax ay topRight
 
 private
@@ -84,6 +98,7 @@ private
       ax ay     : Axis
       xlo xhi ylo yhi : ℚ      -- the ranges as axes see them (y in log space on a log axis)
       ylog xlab : Bool         -- a log y axis; x tick labels and title drawn
+      yfrom yto : ℚ            -- the y range in data values
       xlabel ylabel : String
       lpos : LegendPos
 
@@ -97,15 +112,17 @@ private
     ; ax = axisOf xlo xhi bw
     ; ay = axisOf ylo yhi bh
     ; xlo = xlo ; xhi = xhi ; ylo = ylo ; yhi = yhi
-    ; ylog = AxisSpec.log (Plot.yaxis p) ; xlab = xl
+    ; ylog = isLog (Plot.yscaling p) ; xlab = xl
+    ; yfrom = AxisSpec.lo (Plot.yaxis p) ; yto = AxisSpec.hi (Plot.yaxis p)
     ; xlabel = AxisSpec.label (Plot.xaxis p) ; ylabel = AxisSpec.label (Plot.yaxis p)
     ; lpos = Plot.legendPos p }
     where W = Plot.width p ; H = Plot.height p
           bw = W ∸ mL ∸ mR ; bh = H ∸ mT ∸ mB xl
           yl = Plot.yaxis p
           xlo = AxisSpec.lo (Plot.xaxis p) ; xhi = AxisSpec.hi (Plot.xaxis p)
-          ylo = if AxisSpec.log yl then log10 (AxisSpec.lo yl) else AxisSpec.lo yl
-          yhi = if AxisSpec.log yl then log10 (AxisSpec.hi yl) else AxisSpec.hi yl
+          ylg = isLog (Plot.yscaling p)
+          ylo = if ylg then log10 (AxisSpec.lo yl) else AxisSpec.lo yl
+          yhi = if ylg then log10 (AxisSpec.hi yl) else AxisSpec.hi yl
 
   -- the style with a class for the kind of mark (what CSS paints: a line is stroked and open, a
   -- region filled, a dot filled)
@@ -137,6 +154,24 @@ private
       go : ℚ → List ℚ → List ℚ → List (ℚ × ℚ)
       go e₀ (e₁ ∷ es′) (h ∷ hs′) = (e₀ , h) ∷ (e₁ , h) ∷ go e₁ es′ hs′
       go e₀ _ _                  = (e₀ , floorY) ∷ []
+
+  -- the whole numbers from `a` to `b` (none when `b < a`)
+  decades : ℤ → ℤ → List ℤ
+  decades a b = if a ℤ.≤ᵇ b then map (λ i → a ℤ.+ + i) (upTo (suc ℤ.∣ b ℤ.- a ∣)) else []
+
+  _ : (decades (+ 0) (+ 3) ≡ + 0 ∷ + 1 ∷ + 2 ∷ + 3 ∷ []) × (decades (+ 1) (+ 0) ≡ [])
+  _ = refl , refl
+
+  -- the ticks of a log axis over the data range `from … to`, as (position, text): the whole decades,
+  -- or, when there are not two of them, nice values of the data placed at their logs
+  -- (helpers rather than `with`, which would normalise `log10` of the variables)
+  pickTicks : List ℤ → List (ℚ × String) → List (ℚ × String)
+  pickTicks ks@(_ ∷ _ ∷ _) _     = map (λ k → (k ℚ./ 1) , trimmed 4 (tenPow k)) ks
+  pickTicks _              other = other
+
+  logTicks : ℕ → ℚ → ℚ → List (ℚ × String)
+  logTicks n from to = pickTicks (decades (ℚ.ceiling (log10 from)) (ℚ.floor (log10 to)))
+                                 (map (λ v → log10 v , trimmed 4 v) (ticks n from to))
 
   module _ (g : Geo) where
     open Geo g
@@ -192,13 +227,10 @@ private
     xs : List ℚ
     xs = ticks 6 (Axis.lo ax) (Axis.hi ax)
 
-    -- y ticks as (position, text): the nice multiples, or on a log axis the whole decades
-    decades : ℤ → ℤ → List ℤ
-    decades a b = map (λ i → a ℤ.+ + i) (upTo (suc ℤ.∣ b ℤ.- a ∣))
-
+    -- y ticks as (position, text)
     yticks : List (ℚ × String)
     yticks = if ylog
-      then map (λ k → (k ℚ./ 1) , trimmed 4 (tenPow k)) (decades (ℚ.ceiling ylo) (ℚ.floor yhi))
+      then logTicks (bh / 30 ⊔ 2) yfrom yto
       else map (λ y → y , trimmed 3 y) (ticks (bh / 30 ⊔ 2) ylo yhi)
 
     ys : List ℚ

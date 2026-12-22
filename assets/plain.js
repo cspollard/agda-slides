@@ -55,7 +55,9 @@
   }
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') next();
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === ' ' && e.shiftKey) prev();
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') next();
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') prev();
     else if (e.key === 'Home') show(0, false);
     else if (e.key === 'End') show(slides.length - 1, true);

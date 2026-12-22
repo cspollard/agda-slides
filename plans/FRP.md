@@ -2,8 +2,8 @@
 
 A short map of the category theory behind functional reactive programming, as a reference point
 for our own semantics (`docs/Objects.md`, "How the objects relate").  Papers are in `lit/`
-(gitignored; file names below).  Next steps: the maps between our semantics and this one, and
-whether to implement any of it.
+(gitignored; file names below).  The map to §1 is built (§5); what remains is in
+`plans/TODO.md`.
 
 ## 1. The denotation (Elliott and Hudak)
 

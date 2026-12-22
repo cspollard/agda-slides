@@ -30,8 +30,10 @@ p = plot 640 400 (axisSpec lo hi "x") (axisSpec lo′ hi′ "y")
   `animate`; `morph n easing a b` is a flip book of `lerpPlot` between two plots of one shape.
   Needs `animation.js` next to the deck (the Makefile targets copy it).
 - **Data in** (`Slides.Plot.Csv`): `rows`, `xy`, `xye` turn the text of a CSV into exact ℚ (no
-  floats); header and blank lines are skipped.  The file is read in an executable's `Main`; the
-  deck is a pure function of the text (`Examples/PlotsData`).
+  floats); blank lines, `#` comments and a header line are skipped, and any other line that is not
+  all numbers is an error: `rows` answers with its line number.  Exponents are not read.  The file is
+  read and parsed in an executable's `Main`; the deck is a pure function of the rows
+  (`Examples/PlotsData`).
 - **Helpers** (`Slides.Plot.Data`): `decimal m k` is m / 10ᵏ, `linspace`, `graph f xs`, `inv`.
 
 ## Looks
@@ -57,3 +59,6 @@ palette in `--plot-1…8`).  Include it in the theme's `stylesheets` after `slid
 Text widths are approximate; the y label cannot be rotated; filled bands are flattened at the
 box edge rather than clipped; log axes have no minor ticks and labels below 10⁻⁴ round to 0;
 error bars on a log axis keep exact ends but their middle is not the data point.
+
+Only the y axis can be logarithmic: `logAxis` as the x axis is a type error.  A log range with
+fewer than two whole decades is labelled at round data values instead.

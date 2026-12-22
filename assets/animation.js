@@ -147,23 +147,39 @@ function SlidesAnimation(shown) {
     if (s.sw !== undefined) a['stroke-width'] = s.sw;
     return common(s, a);
   }
-  function segs(t) {
-    var out = [], acc = '', i = 0;
-    function flush() { if (acc) out.push(['f', acc]); acc = ''; }
-    function scripted(k) {
-      i++; var u = '';
-      if (t[i] === '{') { i++; while (i < t.length && t[i] !== '}') u += t[i++]; i++; } else if (i < t.length) u = t[i++];
-      out.push([k, u]);
-    }
-    while (i < t.length) {
-      var c = t[i];
-      if (c === '\\' && i + 1 < t.length) { acc += t[i + 1]; i += 2; }
-      else if (c === '_') { flush(); scripted('s'); }
-      else if (c === '^') { flush(); scripted('u'); }
-      else { acc += c; i++; }
-    }
-    flush();
-    return out;
+  // a label's text, as Slides.Diagram.Print writes it from the segments Agda ships
+  // ([script, math font, style, body]; script 0 plain, 1 sub, 2 sup)
+  function pad(t) { return t === '' ? ' ' : t.replace(/^ /, '\u00a0').replace(/ $/, '\u00a0'); }
+  function dy(n, prev, cur) {
+    var down = Math.floor(n / 4), up = Math.floor(n / 3);
+    return [[null, down, -up], [-down, null, -(down + up)], [up, up + down, null]][prev][cur];
+  }
+  function tspans(n, line, parent) {
+    var prev = 0;
+    line.forEach(function (g) {
+      var sc = g[0], st = g[2], t = el('tspan', {});
+      if (sc) t.setAttribute('font-size', Math.floor(n * 7 / 10));
+      var d = dy(n, prev, sc);
+      if (d !== null) t.setAttribute('dy', d);
+      if (g[1]) t.setAttribute('font-family', 'KaTeX_Main, STIX Two Text, Times New Roman, serif');
+      if (g[1] === 2) t.setAttribute('font-style', 'italic');
+      if (st.fill) t.setAttribute('fill', st.fill);
+      if (st.fw) t.setAttribute('font-weight', st.fw);
+      if (st.fs !== undefined) t.setAttribute('font-size', Math.floor(n * st.fs / 100));
+      t.textContent = pad(g[3]);
+      parent.appendChild(t);
+      prev = sc;
+    });
+  }
+  function writeLabel(e, n, x, t) {
+    if (t === null || typeof t === 'string') { e.textContent = t || ' '; return; }
+    if (t.length === 1) { tspans(n, t[0], e); return; }
+    var lh = Math.floor(n * 3 / 2), first = -Math.floor(Math.max(t.length - 1, 0) * lh / 2);
+    t.forEach(function (line, i) {
+      var row = el('tspan', { x: x, dy: i ? lh : (first || '-0') });
+      tspans(n, line, row);
+      e.appendChild(row);
+    });
   }
   function draw(d, name) {
     var s = d.s || {}, a;
@@ -181,15 +197,8 @@ function SlidesAnimation(shown) {
         a = common(s, { x: r3(d.x / 2), y: r3(d.y / 2), 'font-size': d.n, 'text-anchor': s.anchor || 'middle',
                         'dominant-baseline': 'central', fill: s.fill || 'currentColor' });
         if (s.rot) a.transform = 'rotate(' + s.rot + ' ' + r3(d.x / 2) + ' ' + r3(d.y / 2) + ')';
-        var sg = segs(d.t), e = el('text', a), pend = '';
-        sg.forEach(function (g) {
-          var t = document.createElementNS(SVGNS, 'tspan');
-          if (g[0] === 'f') { if (pend) t.setAttribute('dy', pend); pend = ''; }
-          else if (g[0] === 's') { t.setAttribute('font-size', Math.floor(d.n * 7 / 10)); t.setAttribute('dy', Math.floor(d.n / 4)); pend = '-' + Math.floor(d.n / 4); }
-          else { t.setAttribute('font-size', Math.floor(d.n * 7 / 10)); t.setAttribute('dy', '-' + Math.floor(d.n / 3)); pend = String(Math.floor(d.n / 3)); }
-          t.textContent = g[1] || ' ';
-          if (sg.length > 1 || g[0] !== 'f') e.appendChild(t); else e.textContent = g[1] || ' ';
-        });
+        var e = el('text', a);
+        writeLabel(e, d.n, r3(d.x / 2), d.t);
         return e;
       case 'path': a = shape(s, { transform: 'translate(' + r3(d.x / 2) + ' ' + r3(d.y / 2) + ')' }); a.d = d.d; return el('path', a);
     }

@@ -21,7 +21,7 @@ open import Relation.Nullary using (yes; no)
 
 open import Data.XML.AST using (XMLDoc)
 open import Data.XML.Print using (renderXML)
-open import Data.JSON.AST using (JSON; objectFromList; trueⱼ; boolⱼ; stringⱼ)
+open import Data.JSON.AST using (JSON; objectFromList; trueⱼ; boolⱼ; stringⱼ; arrayⱼ)
 open import Slides.Backend.Animation using (natⱼ)
 open import Data.JSON.Print using (renderJSON)
 
@@ -147,14 +147,21 @@ options m cfg = objectFromList
   ∷ ("slideNumber" , boolⱼ (RevealConfig.slideNumber cfg))
   ∷ ("controls" , boolⱼ (RevealConfig.controls cfg))
   ∷ ("progress" , boolⱼ (RevealConfig.progress cfg))
-  ∷ optKatex (RevealConfig.katex cfg)
+  ∷ ("katex" , objectFromList (optLocal (RevealConfig.katex cfg) ++ mathDelimiters))
+  ∷ []
   ++ optNat "width" (RevealConfig.width cfg)
   ++ optNat "height" (RevealConfig.height cfg)
   ++ optKeyboard (keyboard m (RevealConfig.binding cfg m)) )
   where
-    optKatex : Maybe String → List (String × JSON)
-    optKatex nothing  = []
-    optKatex (just p) = ("katex" , objectFromList (("local" , stringⱼ p) ∷ [])) ∷ []
+    optLocal : Maybe String → List (String × JSON)
+    optLocal nothing  = []
+    optLocal (just p) = ("local" , stringⱼ p) ∷ []
+    -- `\[…\]` and `\(…\)` only, as in `assets/plain.js`: reveal's defaults also read `$…$`, which
+    -- turns a price in prose into math
+    delimiter : String → String → Bool → JSON
+    delimiter l r d = objectFromList (("left" , stringⱼ l) ∷ ("right" , stringⱼ r) ∷ ("display" , boolⱼ d) ∷ [])
+    mathDelimiters : List (String × JSON)
+    mathDelimiters = ("delimiters" , arrayⱼ (delimiter "\\[" "\\]" true ∷ delimiter "\\(" "\\)" false ∷ [])) ∷ []
     optNat : String → Maybe ℕ → List (String × JSON)
     optNat k nothing  = []
     optNat k (just n) = (k , natⱼ n) ∷ []

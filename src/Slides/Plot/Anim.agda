@@ -48,7 +48,7 @@ lerpPlot t a b = record a
   { xaxis   = axis (Plot.xaxis a) (Plot.xaxis b)
   ; yaxis   = axis (Plot.yaxis a) (Plot.yaxis b)
   ; content = zipWith (λ x y → record x { mark = lerpMark t (Series.mark x) (Series.mark y) }) (Plot.content a) (Plot.content b) }
-  where axis : AxisSpec → AxisSpec → AxisSpec
+  where axis : ∀ {s t} → AxisSpec s → AxisSpec t → AxisSpec s
         axis u v = record u { lo = lerp t (AxisSpec.lo u) (AxisSpec.lo v) ; hi = lerp t (AxisSpec.hi u) (AxisSpec.hi v) }
 
 -- the series one at a time: one act (a reveal step) for each prefix of the content

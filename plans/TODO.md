@@ -1,7 +1,31 @@
 # TODO
 
 Living list for the library (design in `docs/Objects.md`, working rules in `docs/Contributing.md`,
-open legacy theorems in `docs/Dropped.md`).  Order: simplify first, then 3D, then features.
+open legacy theorems in `docs/Dropped.md`).  "Next" is the order of work; the sections after it are
+history and the longer-term backlog.
+
+## Next (audit of 2026-12-22; evidence in `plans/Audit.md`)
+1. Green, then automatic
+   - [x] `tests/golden/light.css` updated.
+   - [x] `make test` builds the decks it compares.
+   - [ ] CI on push and pull request: `.github/workflows/test.yml` is written but has not run yet.
+2. User-visible bugs, each with a test (done 2026-12-22)
+   - [x] `$` in prose is no longer math in reveal (`\\(…\\)`, `\\[…\\]` only; Collider ported).
+   - [x] Animation labels are shipped as segments; `anim-ref` compares their text.
+   - [x] Slide labels, `ref-KEY` and derived ids are in the duplicate check (a style's `ident` is not).
+   - [x] CSV keeps empty fields and reports a bad line.  Exponents are still not read.
+   - [x] A log x axis is a type error; a short log range is labelled inside itself.
+   - [x] `plain.js` leaves modified keys alone; Shift+Space goes back.
+   - [x] `pipeTable`: outer pipes, `|---|` line, `%` in a cell.
+   - [x] `hl` styled in `slides.css`.
+3. Honest coverage
+   - [ ] `Render/Shipped` lists every deck (missing: Collider, PlotsData, Nested, keys), with a script that checks it.
+   - [ ] `revealHash`/`plainHash` send a slide number to a step: fix and state the law, or delete.
+   - [ ] `figuresB`/`namesB`: no catch-all, so a new block must say what it holds.
+4. API
+   - [ ] One table API (decide before `tableFromRows` has users); `Mark` must not clash with `Plot.Mark`.
+   - [ ] A new deck without a hand-written Makefile recipe (assets copied and checked).
+5. Then: write a real talk before new theory or forms.  S2, FRP and image follow-ups wait for a user.
 
 ## Done
 - [x] Rebuild (steps 0–10): scalar theories, `Diagram`, `Scene`, `Program`, `Deck`, backends, all decks, goldens and browser tests.
@@ -35,12 +59,12 @@ open legacy theorems in `docs/Dropped.md`).  Order: simplify first, then 3D, the
 - [x] Figures read off the talk (`Deck.Resources`), checked by `Slides.Driver`; `make test-missing-figure`.
 - [x] A `column` separator inside one `Body` (`columns (do …; column; …)`): `Item` has a third constructor, `chunks` skips it; `columnList` keeps the list form.
 - [ ] Pauses in sibling columns in lockstep; or the "prefix in document order" rule (needs several wrappers per step; see `docs/Objects.md`).
-- [ ] List notation for `bullets`, `incremental`, `columns`, `animateActs` (no `∷ []`).
-- [ ] Style-free shapes (`rect w h`); `figureWidth` as an option; `lit` for ℕ variables.
-- [ ] `md`: a clearer error for a wrong hole count.
+- [ ] List notation (tried and not adopted, `SlidesAudit.md`) for `bullets`, `incremental`, `columns`, `animateActs` (no `∷ []`).
+- [x] Style-free `rect w h`.  `figureWidth` as an option and `lit` for ℕ variables: decided against.
+- Decided against: a clearer `md` error for a wrong hole count.
 - [ ] Math: a precedence-aware layer over `juxt`.
-- [ ] The small component wrappers, `plain`, `AnimSpec` record, `script`/`mount` in a `Raw` module (`SlidesAudit.md` #10).
-- [ ] `make test-negative` and `make test-missing-figure` in `make test`, or in CI with it.
+- [x] Small component wrappers and `plain` removed; `script`/`mount` in `Deck.Raw`; `AnimSpec` decided against.
+- [x] `make test-negative` and `make test-missing-figure` are part of `make test` (CI: see "Next").
 - [x] Easy gains (`SlidesAudit.md` Roadmap A, done): `revealLayers`/`diagramSteps`, `node`/`nodeAs`, `rect`, tests in `make test`.  Also done: thin wrappers removed, `script`/`mount` in `Deck.Raw`, `Percent`/`Millis`.  Decided against: `figureWidth` option, `AnimSpec`, `infoCard` defaults, a custom `md` error, `lit` coercion (reasons in `SlidesAudit.md`).
 - Investigated, not adopted (Roadmap B): a generic `Chunked X` (columns need a second marker kind, acts gain nothing, one user).
 - [x] Round 2 (`SlidesAudit.md`): `page "T" body`, driver duplicate-name check, `pipeTable`, curated Prelude export, `revealAt`.  [x] `make test-readme` typechecks the README's example (it went stale once); part of `make test`.
@@ -61,7 +85,7 @@ open legacy theorems in `docs/Dropped.md`).  Order: simplify first, then 3D, the
   - [ ] S2: models layer (theories as data, powers are models, Hudak laws for programs) and the read-at-start retraction law, only if the conditional laws stay small.
   - [ ] `sem-inject` generic in the signature (one instance today, from (b)).
   - [x] S3 remainder (Phase 12): `slide-shift`, `slide-shift-beh` (the deck's stream at `before ps + t` is the slide's, for `t < ticks`), `slideStream-sat`.
-  - [x] S3 (Phase 11): `Slides.Deck.Behaviour`: `stream`, `deckBeh` as a `reindex`, `deckM-beh`, `deckM-unique`, `slide-beh`.  Not done: the slide's stream as the deck's shifted to its start.
+  - [x] S3 (Phase 11): `Slides.Deck.Behaviour`: `stream`, `deckBeh` as a `reindex`, `deckM-beh`, `deckM-unique`, `slide-beh`.  (The shift to the deck's stream followed in Phase 12.)
   - [x] Clarity audit, closed in Phase 11: `Names/Soundness` stays a hand induction **[decided]** (`Draws` mentions the child's layout, so it is not a plain fold, and a catch-all handler clause is stuck on a variable operation, so `pfold-rel` moves the 17-way split into the hom and `clean` without removing it); `chunks-isMonoidHomomorphism` kept as the documented law (`render-glue` needs only its `homo` field, `chunks-++`).
   - [ ] `visible` below chunk granularity (a reveal operation on flows).
 

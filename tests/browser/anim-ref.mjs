@@ -27,6 +27,15 @@ await page.waitForTimeout(300);
 // the numbers of an element, in the order of Agda's reference (`Slides.Examples.AnimRef`)
 const NUMS = { rect: ['x', 'y', 'width', 'height'], circle: ['cx', 'cy', 'r'], ellipse: ['cx', 'cy', 'rx', 'ry'],
                line: ['x1', 'y1', 'x2', 'y2'], text: ['x', 'y'] };
+// a label as a tree: tag, attributes (the position is compared as numbers), children or text
+await page.evaluate(() => {
+  window.__tree = function tree(el) {
+    const attrs = [...el.attributes].filter(a => !(el.localName === 'text' && (a.name === 'x' || a.name === 'y')) && a.name !== 'xmlns')
+      .map(a => `${a.name}=${a.value}`).sort();
+    return [el.localName, attrs, el.children.length ? [...el.children].map(tree) : el.textContent];
+  };
+});
+let labels = 0;
 for (const [name, frames] of Object.entries(refs)) {
   const got = await page.evaluate(([name, ts]) => {
     const a = document.getElementById(name + '-frames');
@@ -35,7 +44,8 @@ for (const [name, frames] of Object.entries(refs)) {
       return [...a.querySelector(':scope > .frame svg').children].slice(1)
         .map(el => [el.localName, ['polyline', 'polygon'].includes(el.localName)
           ? el.getAttribute('points').trim().split(/[ ,]+/).map(Number)
-          : Object.fromEntries([...el.attributes].map(a => [a.name, +a.value]))]);
+          : Object.fromEntries([...el.attributes].map(a => [a.name, +a.value])),
+          el.localName === 'text' ? window.__tree(el) : null]);
     });
   }, [name, frames.map(f => rat(f.t))]);
   let bad = [], worst = 0;
@@ -43,7 +53,7 @@ for (const [name, frames] of Object.entries(refs)) {
     const want = f.ds, have = got[i];
     if (want === null) { if (have.length) bad.push(rat(f.t)); return; }
     if (want.length !== have.length) { bad.push(rat(f.t)); return; }
-    want.forEach(([tag, ns], j) => {
+    want.forEach(([tag, ns, xml], j) => {
       if (have[j][0] !== tag) { bad.push(rat(f.t)); return; }
       if (Array.isArray(have[j][1]) && have[j][1].length !== ns.length) { bad.push(rat(f.t)); return; }
       ns.forEach((v, m) => {
@@ -53,8 +63,18 @@ for (const [name, frames] of Object.entries(refs)) {
       });
     });
   });
+  for (let i = 0; i < frames.length; i++) {
+    const texts = (frames[i].ds ?? []).map((d, j) => [d[2], got[i][j]?.[2]]).filter(([xml]) => xml !== undefined);
+    for (const [xml, have] of texts) {
+      const want = await page.evaluate(x => window.__tree(new DOMParser()
+        .parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${x}</svg>`, 'image/svg+xml').documentElement.firstElementChild), xml);
+      labels++;
+      if (JSON.stringify(want) !== JSON.stringify(have)) { check(`${name}: label at t=${rat(frames[i].t)}`, false, `page ${JSON.stringify(have)}, Agda ${JSON.stringify(want)}`); i = frames.length; break; }
+    }
+  }
   check(`${name}: ${frames.length} times agree with Agda (worst error ${worst.toExponential(1)})`, bad.length === 0, bad.slice(0, 5).join(', '));
 }
+check(`labels compared (${labels})`, labels > 0);
 check('no page errors', errors.length === 0, errors.join('; '));
 await browser.close();
 process.exit(failures ? 1 : 0);
