@@ -76,8 +76,7 @@ mutual
   sane (displayMath _)                = true
   sane (figure _ _ _)                 = true
   sane (notes _)                      = true
-  sane (table _ _)                    = true
-  sane (gridTable _ _ _)              = true
+  sane (table _ _ _)                  = true
   sane (references _)                 = true
   sane (script _)                     = true
   sane (mount _)                      = true
@@ -156,19 +155,16 @@ add n ea ex = cong₂ _+_ ea ex
 add₀ : ∀ {a x y} → a ≡ 0 → x ≡ y → a + x ≡ y
 add₀ refl e = e
 
--- a table cell, row, ...: elements around text hold no fragment
-row-count : ∀ cell cs → fragCount (row cell cs) ≡ 0
-row-count cell cs = trans (hElement-count "tr" [] (map (rich cell []) cs)) (add₀ refl (forestCount-map₀ (rich cell []) cs (λ c → rich-count cell [] c)))
+-- a tinted row or column adds no fragment: `tintAttrs` has fixed classes
+tintHit : ∀ t → attrHit (tintAttrs t) ≡ 0
+tintHit untinted = refl
+tintHit hl       = refl
 
--- a marked row or column adds no fragment: `markAttrs` has fixed classes
-markHit : ∀ m → attrHit (markAttrs m) ≡ 0
-markHit unmarked = refl
-markHit hl       = refl
-
-gridRow-count : ∀ cell rm cs → fragCount (gridRow cell rm cs) ≡ 0
-gridRow-count cell rm cs =
-  trans (hElement-count "tr" (markAttrs rm) (map (gridCell cell) cs))
-        (add₀ (markHit rm) (forestCount-map₀ (gridCell cell) cs (λ p → trans (rich-count cell (markAttrs (proj₁ p)) (proj₂ p)) (markHit (proj₁ p)))))
+-- a table row: elements around text hold no fragment
+tableRow-count : ∀ cell rt cs → fragCount (tableRow cell rt cs) ≡ 0
+tableRow-count cell rt cs =
+  trans (hElement-count "tr" (tintAttrs rt) (map (tableCell cell) cs))
+        (add₀ (tintHit rt) (forestCount-map₀ (tableCell cell) cs (λ p → trans (rich-count cell (tintAttrs (proj₁ p)) (proj₂ p)) (tintHit (proj₁ p)))))
 
 -- an image has no class
 img-count : ∀ src alt w → fragCount (hElement "img" (("src" , src) ∷ ("alt" , alt) ∷ widthAttr w) []) ≡ 0
@@ -200,20 +196,13 @@ mutual
          (trans (hElement-count "figure" [] (hElement "img" (("src" , src) ∷ ("alt" , plainT cap) ∷ widthAttr w) [] ∷ rich "figcaption" [] cap ∷ []))
                 (add₀ refl (add₀ (img-count src (plainT cap) w) (trans (ℕP.+-identityʳ _) (rich-count "figcaption" [] cap)))))
   block-count (notes t)        _ = sing (rich "aside" (("class" , "notes") ∷ []) t) (rich-count "aside" (("class" , "notes") ∷ []) t)
-  block-count (table h rows)   _ =
-    sing (hElement "table" [] (hElement "thead" [] (row "th" h ∷ []) ∷ hElement "tbody" [] (map (row "td") rows) ∷ []))
-         (trans (hElement-count "table" [] (hElement "thead" [] (row "th" h ∷ []) ∷ hElement "tbody" [] (map (row "td") rows) ∷ []))
-                (add₀ refl (add₀ (trans (hElement-count "thead" [] (row "th" h ∷ [])) (add₀ refl (trans (ℕP.+-identityʳ _) (row-count "th" h))))
+  block-count (table h cts rows) _ =
+    sing (hElement "table" [] (hElement "thead" [] (tableRow "th" untinted (Vec.toList (Vec.zip cts h)) ∷ []) ∷ hElement "tbody" [] (tableBody cts rows) ∷ []))
+         (trans (hElement-count "table" [] (hElement "thead" [] (tableRow "th" untinted (Vec.toList (Vec.zip cts h)) ∷ []) ∷ hElement "tbody" [] (tableBody cts rows) ∷ []))
+                (add₀ refl (add₀ (trans (hElement-count "thead" [] (tableRow "th" untinted (Vec.toList (Vec.zip cts h)) ∷ [])) (add₀ refl (trans (ℕP.+-identityʳ _) (tableRow-count "th" untinted (Vec.toList (Vec.zip cts h))))))
                                  (trans (ℕP.+-identityʳ _)
-                                        (trans (hElement-count "tbody" [] (map (row "td") rows))
-                                               (add₀ refl (forestCount-map₀ (row "td") rows (row-count "td"))))))))
-  block-count (gridTable h cms rows) _ =
-    sing (hElement "table" [] (hElement "thead" [] (gridRow "th" unmarked (Vec.toList (Vec.zip cms h)) ∷ []) ∷ hElement "tbody" [] (gridBody cms rows) ∷ []))
-         (trans (hElement-count "table" [] (hElement "thead" [] (gridRow "th" unmarked (Vec.toList (Vec.zip cms h)) ∷ []) ∷ hElement "tbody" [] (gridBody cms rows) ∷ []))
-                (add₀ refl (add₀ (trans (hElement-count "thead" [] (gridRow "th" unmarked (Vec.toList (Vec.zip cms h)) ∷ [])) (add₀ refl (trans (ℕP.+-identityʳ _) (gridRow-count "th" unmarked (Vec.toList (Vec.zip cms h))))))
-                                 (trans (ℕP.+-identityʳ _)
-                                        (trans (hElement-count "tbody" [] (gridBody cms rows))
-                                               (add₀ refl (forestCount-map₀ (gridBodyRow cms) (Vec.toList rows) (λ r → gridRow-count "td" (proj₁ r) (Vec.toList (Vec.zip cms (proj₂ r)))))))))))
+                                        (trans (hElement-count "tbody" [] (tableBody cts rows))
+                                               (add₀ refl (forestCount-map₀ (tableBodyRow cts) (Vec.toList rows) (λ r → tableRow-count "td" (proj₁ r) (Vec.toList (Vec.zip cts (proj₂ r)))))))))))
   block-count (references rs)  _ =
     sing (hElement "ol" (("class" , "references") ∷ []) (map (λ r → rich "li" (("id" , "ref-" ++ˢ proj₁ r) ∷ []) (proj₂ r)) rs))
          (trans (hElement-count "ol" (("class" , "references") ∷ []) (map (λ r → rich "li" (("id" , "ref-" ++ˢ proj₁ r) ∷ []) (proj₂ r)) rs))

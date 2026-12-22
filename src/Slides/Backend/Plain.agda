@@ -37,6 +37,14 @@ record PlainConfig : Set where
 defaultConfig : PlainConfig
 defaultConfig = record { title = "Slides" ; stylesheets = "plain.css" ∷ "slides.css" ∷ [] ; katex = nothing }
 
+-- the scripts of the page, and with its stylesheets the files it links that must be next to it
+-- (KaTeX, a distribution, is not listed)
+ownScripts : List String
+ownScripts = "animation.js" ∷ "plain.js" ∷ []
+
+assets : PlainConfig → List String
+assets cfg = PlainConfig.stylesheets cfg ++ ownScripts
+
 page : PlainConfig → Forest → XMLDoc
 page cfg slides =
   hElement "html" (("lang" , "en") ∷ [])
@@ -49,7 +57,7 @@ page cfg slides =
         ( hElement "div" (("class" , "deck") ∷ []) slides
         ∷ hElement "div" (("class" , "progress") ∷ []) []
         ∷ katexJs (PlainConfig.katex cfg)
-        ++ scriptTag "animation.js" ∷ scriptTag "plain.js" ∷ [] )
+        ++ map scriptTag ownScripts )
     ∷ [] )
   where
     katexCss : Maybe String → List XMLDoc

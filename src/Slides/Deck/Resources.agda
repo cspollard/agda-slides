@@ -44,8 +44,7 @@ mutual
   figuresB (code _ _)           = []
   figuresB (displayMath _)      = []
   figuresB (notes _)            = []
-  figuresB (table _ _)          = []
-  figuresB (gridTable _ _ _)    = []
+  figuresB (table _ _ _)      = []
   figuresB (references _)       = []
   figuresB (diagram _ _ _)      = []
   figuresB (animation _ _ _ _)  = []
@@ -102,8 +101,7 @@ mutual
   namesB (displayMath _)            = []
   namesB (figure _ _ _)             = []
   namesB (notes _)                  = []
-  namesB (table _ _)                = []
-  namesB (gridTable _ _ _)          = []
+  namesB (table _ _ _)            = []
   namesB (script _)                 = []
 
   namesF : Flow → List String

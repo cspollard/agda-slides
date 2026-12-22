@@ -15,13 +15,15 @@ module Slides.Deck.DSL where
 
 open import Data.Bool.Base using (true; false; Bool; T)
 open import Data.Bool.ListAction using (any)
-open import Data.List.Base using (List; []; _∷_; _++_; map)
+open import Data.List.Base using (List; []; _∷_; _++_; map; length)
 open import Data.List.NonEmpty using (List⁺; _∷_; toList)
-open import Data.Maybe.Base using (Maybe; just; nothing)
-open import Data.Nat.Base using (ℕ)
+open import Data.Maybe.Base using (Maybe; just; nothing; is-just)
+open import Data.Maybe using (to-witness-T)
+import Data.Maybe.Base as Maybe
+open import Data.Nat.Base using (ℕ; zero; suc)
 import Data.Vec.Base as Vec
 open Vec using (Vec)
-open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
+open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
 open import Data.String using (String; _==_)
 open import Data.Unit.Base using (⊤)
 
@@ -31,7 +33,7 @@ open import Slides.Math using (Math)
 open import Slides.Deck.Content hiding (cite; plain; heading; paragraph; bullets; code; displayMath; figure; notes; table;
                                        references; diagram; script; mount; columns; box; fragment; classed; placed)
 open import Slides.Deck.Content using (Inline; Text; Flow; Block; ListKind; unordered; ordered; Bullet; bulletWith; bullet; orderedBullet; leaf;
-                                       text; codeSpan; emph; strong; inlineMath; link; Mark; unmarked; hl) public
+                                       text; codeSpan; emph; strong; inlineMath; link; Tint; untinted; hl) public
 import Slides.Deck.Content as C
 open import Slides.Deck.Syntax using (Item; Body; block; mkSlide; flowOf; columnsOf)
 open import Slides.Deck.Syntax using (Body) public
@@ -99,41 +101,51 @@ figureWidth : String → Percent → Text → Body
 figureWidth s w c = one (C.figure s (just w) c)
 notes : Text → Body
 notes t = one (C.notes t)
-table : List Text → List (List Text) → Body
-table h r = one (C.table h r)
--- Rectangular tables: the lengths are types (`Vec`), so a row or column of the wrong length is a
--- type error, and each row or column carries a mark (`hl` tints it,
--- in `assets/light.css` only).
---   tableFromRows ("a" ∷ "b" ∷ []) (hlRow ("1" ∷ "2" ∷ []) ∷ plainRow ("3" ∷ "4" ∷ []) ∷ [])
+-- Tables are rectangular: the lengths are types (`Vec`), so a row or column of the wrong length is a
+-- type error, and each row or column carries a tint (`hl`).
+--   table ("a" ∷ "b" ∷ []) (hlRow ("1" ∷ "2" ∷ []) ∷ plainRow ("3" ∷ "4" ∷ []) ∷ [])
 --   tableFromColumns (plainCol "a" ("1" ∷ "3" ∷ []) ∷ hlCol "b" ("2" ∷ "4" ∷ []) ∷ [])
--- (the list-based `table` above stays; a later release may drop it for these.)
 Row : ℕ → Set
-Row n = Mark × Vec Text n
+Row n = Tint × Vec Text n
 Column : ℕ → Set
-Column m = Mark × Text × Vec Text m
+Column m = Tint × Text × Vec Text m
 
 plainRow hlRow : ∀ {n} → Vec Text n → Row n
-plainRow cs = unmarked , cs
+plainRow cs = untinted , cs
 hlRow cs    = hl , cs
 plainCol hlCol : ∀ {m} → Text → Vec Text m → Column m
-plainCol h cs = unmarked , h , cs
+plainCol h cs = untinted , h , cs
 hlCol h cs    = hl , h , cs
 
-tableFromRows : ∀ {m n} → Vec Text n → Vec (Row n) m → Body
-tableFromRows h rows = one (C.gridTable h (Vec.replicate _ unmarked) rows)
+table : ∀ {m n} → Vec Text n → Vec (Row n) m → Body
+table h rows = one (C.table h (Vec.replicate _ untinted) rows)
 
 tableFromColumns : ∀ {m n} → Vec (Column m) n → Body
 tableFromColumns cols =
-  one (C.gridTable (Vec.map (λ c → proj₁ (proj₂ c)) cols) (Vec.map proj₁ cols)
-                   (Vec.map (λ cs → unmarked , cs) (Vec.transpose (Vec.map (λ c → proj₂ (proj₂ c)) cols))))
+  one (C.table (Vec.map (λ c → proj₁ (proj₂ c)) cols) (Vec.map proj₁ cols)
+               (Vec.map (λ cs → untinted , cs) (Vec.transpose (Vec.map (λ c → proj₂ (proj₂ c)) cols))))
+
+-- the header and rows of lines read as a table: nothing if a row's length differs from the header's
+private
+  sized : ∀ {A : Set} n → List A → Maybe (Vec A n)
+  sized zero    []       = just Vec.[]
+  sized (suc n) (x ∷ xs) = Maybe.map (x Vec.∷_) (sized n xs)
+  sized _       _        = nothing
+
+  sizedAll : ∀ n → List (List String) → Maybe (List (Vec String n))
+  sizedAll n []       = just []
+  sizedAll n (r ∷ rs) = Maybe.zipWith _∷_ (sized n r) (sizedAll n rs)
+
+  shape : List (List String) → Maybe (Σ[ n ∈ ℕ ] (Vec String n × List (Vec String n)))
+  shape []       = nothing
+  shape (h ∷ rs) = Maybe.map (λ rows → length h , Vec.fromList h , rows) (sizedAll (length h) rs)
 
 -- a table from lines of `|`-separated cells, the first the header: `pipeTable ("a | b" ∷ "1 | *2*" ∷ [])`;
--- a cell is read like `md` (without holes); outer bars and a `|---|` line are allowed (`Md.tableLines`)
-pipeTable : List String → Body
-pipeTable ls = build (tableLines ls)
-  where build : List (List String) → Body
-        build []       = table [] []
-        build (h ∷ rs) = table (map mdText h) (map (map mdText) rs)
+-- a cell is read like `md` (without holes); outer bars and a `|---|` line are allowed (`Md.tableLines`).
+-- A row with more or fewer cells than the header does not typecheck.
+pipeTable : (ls : List String) {rectangular : T (is-just (shape (tableLines ls)))} → Body
+pipeTable ls {rectangular} with to-witness-T (shape (tableLines ls)) rectangular
+... | n , h , rows = table (Vec.map mdText h) (Vec.map (λ r → plainRow (Vec.map mdText r)) (Vec.fromList rows))
 diagram : String → Percent → Dia ℕ → Body
 diagram n p d = one (C.diagram n p d)
 -- an animation of one act; `animateActs` has several, each reveal step playing the next

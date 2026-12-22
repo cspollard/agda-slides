@@ -79,8 +79,7 @@ mutual
   lowerBlock-id (displayMath _)    = refl
   lowerBlock-id (figure _ _ _)     = refl
   lowerBlock-id (notes _)          = refl
-  lowerBlock-id (table _ _)        = refl
-  lowerBlock-id (gridTable _ _ _)  = refl
+  lowerBlock-id (table _ _ _)  = refl
   lowerBlock-id (references _)     = refl
   lowerBlock-id (diagram _ _ _)    = refl
   lowerBlock-id (animation _ _ _ _) = refl
@@ -118,8 +117,7 @@ mutual
   lowerBlock-fuse l₁ l₂ (displayMath _) = refl
   lowerBlock-fuse l₁ l₂ (figure _ _ _) = refl
   lowerBlock-fuse l₁ l₂ (notes _) = refl
-  lowerBlock-fuse l₁ l₂ (table _ _) = refl
-  lowerBlock-fuse l₁ l₂ (gridTable _ _ _) = refl
+  lowerBlock-fuse l₁ l₂ (table _ _ _) = refl
   lowerBlock-fuse l₁ l₂ (references _) = refl
   lowerBlock-fuse l₁ l₂ (diagram _ _ _) = refl
   lowerBlock-fuse l₁ l₂ (animation _ _ _ _) = refl

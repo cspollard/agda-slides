@@ -20,6 +20,9 @@ that are not yet restated: `docs/Dropped.md`.
   no `|| true`); for visible changes also build the decks and run `make test`, with goldens
   byte-identical unless the change is about the output.  `make test` builds the decks it compares;
   CI (`.github/workflows/test.yml`) runs `make check` and `make test`, not the browser tests.
+  **Memory.**  Typechecking stays under 2 GB: the Makefile caps Agda's heap (`AGDA_RTS`, `-M2G`)
+  and `check` runs `BATCH` modules to a process.  Cap direct `agda` calls the same way.  A check too
+  big to typecheck moves to run time or a test, as the Collider's `saneTalk` did.
   Do not state facts about rendered ℚ values by `refl` (`log10` under `with` exhausted memory):
   test them by running (`make test-log-axis`).  A change under `assets/`
   updates its golden in the same commit.  A new deck is added to `Backend/Render/Shipped`

@@ -1,18 +1,21 @@
 # Targets: check/html (typecheck, docs), example..labels (build decks to out/), test-* (see each).
 # Written for BSD tools (sed -E, no `\?`).
-AGDA_RTS ?= +RTS -A1g -RTS
+# Agda's heap is capped at 2 GB (-M): it fails with "heap overflow" instead of swapping the machine.
+AGDA_RTS ?= +RTS -M2G -A128m -RTS
 AGDA_FLAGS ?=
 AGDA ?= agda $(AGDA_RTS) $(AGDA_FLAGS)
 
 .PHONY: check clean
 
-# Typecheck src/ in one Agda process; executables (`*Main.agda`, `Driver.agda`) need --guardedness
-# and are checked one by one.
+# Typecheck src/ a batch of modules to an Agda process (one process for all of them outgrows the
+# 2 GB heap); executables (`*Main.agda`, `Driver.agda`) need --guardedness and are checked one by one.
+BATCH ?= 10
 check:
 	@mkdir -p _build
-	@(echo "module Everything where"; for f in $$(find src \( -name '*.agda' -o -name '*.lagda.md' \) ! -name '*Main.agda' ! -name Driver.agda | sort); do \
-	    echo "import $$(echo $${f#src/} | sed -E 's#/#.#g; s#\.(agda|lagda\.md)$$##')"; done) > _build/Everything.agda
-	$(AGDA) -i _build _build/Everything.agda
+	@batches=$$(find src \( -name '*.agda' -o -name '*.lagda.md' \) ! -name '*Main.agda' ! -name Driver.agda | sort | \
+	  sed -E 's#^src/##; s#/#.#g; s#\.(agda|lagda\.md)$$##' | \
+	  awk '(NR - 1) % $(BATCH) == 0 { n++; f = "_build/Everything" n ".agda"; print "module Everything" n " where" > f; print f } { print "import " $$0 > f }'); \
+	for b in $$batches; do $(AGDA) -i _build $$b || exit 1; done
 	@for f in $$(find src -name '*Main.agda' -o -name Driver.agda); do $(AGDA) $$f || exit 1; done
 
 .PHONY: html
@@ -45,6 +48,26 @@ clean:
 REVEAL ?= $(CURDIR)/node_modules/reveal.js
 KATEX  ?= $(CURDIR)/node_modules/katex
 FIRA   ?= $(CURDIR)/node_modules/@fontsource/fira-code
+
+# A new deck needs no recipe of its own: its `Main` writes to out/NAME and
+#   make deck NAME=mytalk MAIN=src/Slides/Examples/MyTalkMain.agda FILES="my.css photo.jpg"
+# copies the standard assets and FILES there, links reveal.js and runs it.  The driver refuses to
+# write a deck whose figures, stylesheets or scripts are not there.
+ASSETS = assets/*.css assets/*.js assets/*.svg
+
+.PHONY: deck test-deck
+deck:
+	@[ -n "$(NAME)" ] && [ -n "$(MAIN)" ] || { echo "usage: make deck NAME=mytalk MAIN=path/to/MyTalkMain.agda [FILES=...]"; exit 1; }
+	mkdir -p out/$(NAME) $(BUILD_DIR)
+	ln -sfn $(REVEAL) out/$(NAME)/reveal
+	cp $(ASSETS) $(FILES) out/$(NAME)/
+	$(call run-main,$(MAIN))
+
+# The generic target builds a deck that has no golden.
+test-deck:
+	rm -f out/tensor/index.html
+	$(MAKE) deck NAME=tensor MAIN=src/Slides/Examples/TensorMain.agda
+	test -s out/tensor/index.html
 
 # Single-backend decks: Intro (out/intro), TextDemo (out/text), Talk (reveal: out/talk; plain: out/plain).
 .PHONY: example talk plain
@@ -198,7 +221,7 @@ test-numeric:
 GOLDEN_DECKS = example text talk plain showcase pairs plots
 
 .PHONY: test test-browser
-test: $(GOLDEN_DECKS) test-negative test-missing-figure test-duplicate-name test-log-axis test-readme
+test: $(GOLDEN_DECKS) test-negative test-missing-figure test-duplicate-name test-log-axis test-readme test-deck
 	python3 tests/check_closure.py
 	python3 tests/check_plain_keys.py
 	python3 tests/check_shipped.py
@@ -253,7 +276,7 @@ test-missing-figure:
 	@mkdir -p out/missing-figure _build/ghc
 	@$(COMPILE) -i tests/missing-figure tests/missing-figure/MissingFigureMain.agda >/dev/null
 	@if out=$$($(BUILD_DIR)/MissingFigureMain 2>&1); then echo "FAIL a missing figure was accepted"; exit 1; \
-	 elif echo "$$out" | grep -q "missing figure: out/missing-figure/plto.svg" && [ ! -e out/missing-figure/index.html ]; then echo "ok   missing figure stops the driver"; \
+	 elif echo "$$out" | grep -q "missing figure: out/missing-figure/plto.svg" && echo "$$out" | grep -q "missing asset: out/missing-figure/thmee.css" && echo "$$out" | grep -q "adds or hides a fragment" && [ ! -e out/missing-figure/index.html ]; then echo "ok   missing figure, stylesheet and stray fragment stop the driver"; \
 	 else echo "FAIL unexpected: $$out"; exit 1; fi
 
 # A log axis with no two whole decades is still labelled inside its range.
