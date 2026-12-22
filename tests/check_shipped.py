@@ -2,6 +2,7 @@
 """Every deck under src/Slides/Examples (a top-level definition whose type ends in `Talk`) is
 checked in Backend/Render/Shipped, as `Alias.name` for an `import Module as Alias` there.  A deck
 in an executable (`*Main.agda`) fails: Shipped cannot import it, so it belongs in its own module.
+RUNTIME_ONLY lists decks too big to check while typechecking (the driver still checks them).
 usage: tests/check_shipped.py"""
 import glob, os, re, sys
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -9,6 +10,8 @@ src = os.path.join(root, 'src')
 shipped = open(os.path.join(src, 'Slides/Backend/Render/Shipped.agda'), encoding='utf-8').read()
 alias = dict(re.findall(r'^import (\S+) as (\S+)$', shipped, re.M))
 code = re.sub(r'--.*', '', shipped)
+
+RUNTIME_ONLY = {'Slides.Examples.ColliderSlides.collider'}
 
 decks, missing = 0, []
 for path in sorted(glob.glob(os.path.join(src, 'Slides/Examples/**/*.*agda*'), recursive=True)):
@@ -21,6 +24,8 @@ for path in sorted(glob.glob(os.path.join(src, 'Slides/Examples/**/*.*agda*'), r
     # signatures at column 0: `a b : ... Talk`
     for names, _ in re.findall(r'^([^\s\-{(][^:\n]*?) : ([^\n]*\bTalk)[ \t]*(?:--.*)?$', text, re.M):
         for name in names.split():
+            if f'{module}.{name}' in RUNTIME_ONLY:
+                continue
             decks += 1
             a = alias.get(module)
             if a is None or not re.search(re.escape(f'{a}.{name}') + r'(?![\w\'])', code):

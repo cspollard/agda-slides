@@ -82,6 +82,12 @@ defaultConfig = record
 withSource : Source → RevealConfig → RevealConfig
 withSource s cfg = record cfg { base = sourceBase s }
 
+-- the scripts the deck provides (before the generated `init.js`), and with its stylesheets the files
+-- the page links that must be next to it; reveal.js's own are in `base` and not listed
+ownScripts assets : RevealConfig → List String
+ownScripts cfg = "animation.js" ∷ RevealConfig.scriptFiles cfg
+assets cfg = Theme.stylesheets (RevealConfig.theme cfg) ++ ownScripts cfg
+
 page : RevealConfig → Forest → XMLDoc
 page cfg slides =
   hElement "html" (("lang" , "en") ∷ [])
@@ -99,8 +105,7 @@ page cfg slides =
         ∷ scriptTag (dist ++ˢ "plugin/notes.js")
         ∷ scriptTag (dist ++ˢ "plugin/highlight.js")
         ∷ scriptTag (dist ++ˢ "plugin/math.js")
-        ∷ scriptTag "animation.js"
-        ∷ map scriptTag (RevealConfig.scriptFiles cfg)
+        ∷ map scriptTag (ownScripts cfg)
         ++ scriptTag "init.js" ∷ [] )
     ∷ [] )
   where

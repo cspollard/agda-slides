@@ -126,26 +126,23 @@ mutual
   bulletList inc []       = []
   bulletList inc (c ∷ cs) = bulletEl inc c ∷ bulletList inc cs
 
-row : String → List Text → XMLDoc
-row cell cs = hElement "tr" [] (map (rich cell []) cs)
+-- the attributes of a tinted row or column
+tintAttrs : Tint → List (String × String)
+tintAttrs untinted = []
+tintAttrs hl       = ("class" , "hl") ∷ []
 
--- the attributes of a marked row or column
-markAttrs : Mark → List (String × String)
-markAttrs unmarked = []
-markAttrs hl       = ("class" , "hl") ∷ []
+-- a table's rows: the row's tint on the `tr`, each column's tint on the cell
+tableCell : String → Tint × Text → XMLDoc
+tableCell cell p = rich cell (tintAttrs (proj₁ p)) (proj₂ p)
 
--- a row of a `gridTable`: its mark on the `tr`, each column's mark on the cell
-gridCell : String → Mark × Text → XMLDoc
-gridCell cell p = rich cell (markAttrs (proj₁ p)) (proj₂ p)
+tableRow : String → Tint → List (Tint × Text) → XMLDoc
+tableRow cell rt cs = hElement "tr" (tintAttrs rt) (map (tableCell cell) cs)
 
-gridRow : String → Mark → List (Mark × Text) → XMLDoc
-gridRow cell rm cs = hElement "tr" (markAttrs rm) (map (gridCell cell) cs)
+tableBodyRow : ∀ {n} → Vec Tint n → Tint × Vec Text n → XMLDoc
+tableBodyRow cts r = tableRow "td" (proj₁ r) (Vec.toList (Vec.zip cts (proj₂ r)))
 
-gridBodyRow : ∀ {n} → Vec Mark n → Mark × Vec Text n → XMLDoc
-gridBodyRow cms r = gridRow "td" (proj₁ r) (Vec.toList (Vec.zip cms (proj₂ r)))
-
-gridBody : ∀ {m n} → Vec Mark n → Vec (Mark × Vec Text n) m → List XMLDoc
-gridBody cms rows = map (gridBodyRow cms) (Vec.toList rows)
+tableBody : ∀ {m n} → Vec Tint n → Vec (Tint × Vec Text n) m → List XMLDoc
+tableBody cts rows = map (tableBodyRow cts) (Vec.toList rows)
 
 
 mutual
@@ -162,15 +159,10 @@ mutual
       ∷ rich "figcaption" [] cap ∷ [] )
     ∷ []
   renderBlock (notes t)        = rich "aside" (("class" , "notes") ∷ []) t ∷ []
-  renderBlock (table h rows)   =
+  renderBlock (table h cts rows) =
     hElement "table" []
-      ( hElement "thead" [] (row "th" h ∷ [])
-      ∷ hElement "tbody" [] (map (row "td") rows) ∷ [] )
-    ∷ []
-  renderBlock (gridTable h cms rows) =
-    hElement "table" []
-      ( hElement "thead" [] (gridRow "th" unmarked (Vec.toList (Vec.zip cms h)) ∷ [])
-      ∷ hElement "tbody" [] (gridBody cms rows) ∷ [] )
+      ( hElement "thead" [] (tableRow "th" untinted (Vec.toList (Vec.zip cts h)) ∷ [])
+      ∷ hElement "tbody" [] (tableBody cts rows) ∷ [] )
     ∷ []
   renderBlock (references rs)  =
     hElement "ol" (("class" , "references") ∷ [])

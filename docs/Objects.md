@@ -144,7 +144,9 @@ one (`inline-count`, by `pfold` over `InlineC`), the printed SVG holds none (`re
 shape against `Diagram.Print`'s own attribute builders), an animation holds one per rest
 (`animation-count`).  The check is not a theorem for all strings: the `String` lemmas it would need
 are not available under `--safe`.  `Backend/Render/Shipped` discharges it by `tt` for every deck
-under `Slides/Examples` (`tests/check_shipped.py` fails on an unlisted one), so `make check` fails if
+under `Slides/Examples` but the Collider, whose ATLAS projections need more memory to normalise than
+the 2 GB cap (`tests/check_shipped.py` fails on any other unlisted one).  `Slides.Driver` runs the
+same check, compiled, on every deck it writes.  `make check` fails if
 one of them breaks the count.  `visible`
 is chunk-granular **[decided]**: at a step it shows each chunk whose wrapper has appeared, whole;
 fragments inside a chunk are not modelled (that needs a reveal operation on flows).
@@ -155,7 +157,7 @@ fragments inside a chunk are not modelled (that needs a reveal operation on flow
 | Plot ⊂ Diagram (meanings) | sub-object: `W × H` drawings, closed under overlay | inclusion / none | holds for the frame: `size-render` (Plot/Laws.agda); `Framed W H` (Diagram/Framed.agda, any `Space`), `renderF`, `marks-hom` (Plot/Laws.agda); whole-plot `render` a homomorphism: does not hold (clipping, rounding; legend and axes read all series) |
 | Diagram ⊂ Animation | split mono | `pure` / `firstFrame`, `animationFinal` | holds pointwise: `diagram-const` (Scene/Animation.agda); the retraction law: planned, later (S2) |
 | Animation ⊂ Program | sub-bialgebra | `inject` / `hd` | holds: `inject-const` (Program/Sem.agda), `hd∘const` (Semantics/Behaviour.agda); generic in the signature: not done (one instance) |
-| Deck → Program | reindexing of the step stream along `pos` | none | holds: `deckBeh d = reindex (ticks⋆ ∘ pos d) (stream d)`, `deckM-beh`, `deckM-unique` (Deck/Behaviour.agda), from `feed-deckM` (Deck/Machine.agda); per slide: `slide-beh` (Deck/Behaviour.agda), from `pause-agree` (Deck/Program.agda); a slide's stream is the deck's shifted to the slide's start, on the slide's steps: `slide-shift`, `slide-shift-beh` (past its end the slide saturates, `slideStream-sat`, and the deck moves on); per deck: does not hold (needs preemption, **[decided]** out); steps = page fragments: `render-fragments` (Backend/Render/Properties.agda), given `saneSlide`, which the decks in `Render/Shipped` pass |
+| Deck → Program | reindexing of the step stream along `pos` | none | holds: `deckBeh d = reindex (ticks⋆ ∘ pos d) (stream d)`, `deckM-beh`, `deckM-unique` (Deck/Behaviour.agda), from `feed-deckM` (Deck/Machine.agda); per slide: `slide-beh` (Deck/Behaviour.agda), from `pause-agree` (Deck/Program.agda); a slide's stream is the deck's shifted to the slide's start, on the slide's steps: `slide-shift`, `slide-shift-beh` (past its end the slide saturates, `slideStream-sat`, and the deck moves on); per deck: does not hold (needs preemption, **[decided]** out); steps = page fragments: `render-fragments` (Backend/Render/Properties.agda), given `saneSlide`, which `Slides.Driver` checks of every deck it writes (and `Render/Shipped` of the examples) |
 | Backend support → Program | reindexing along `mapMaybe dec` | none | holds: `lower-sound` (Program/Supports.agda) |
 | Dia ⊂ Dia⁺ (syntax) | extension | `inject` / `lowerDia` (`lowerCurve`) | holds: `lower-inject` (Diagram/Curve/Properties.agda) |
 | Scene ⊂ Program (syntax) | extension | `inject` / `skip` (`skipOp`) | holds: `skip-inject` (Program/Syntax.agda) |
@@ -259,9 +261,10 @@ type that already exists; none is a new core object (`SlidesAudit.md` has the re
   (`Slides.Deck.Literals`, the one place instances live).  `keyframes e x₀ keys leaf` is `tween`s in
   `sequence`, so one key is the tween and the sampling laws are `tween`'s.  `animate` takes one act,
   `animateActs` several (a reveal step plays the next act).
-- *Tables.*  `table` takes lists of `Text`; `pipeTable` lowers lines of `|`-separated cells to it (`Md.tableLines`; `%m` and the other holes are literal there);
-  `tableFromRows`/`tableFromColumns` are rectangular by type (`Vec`) with a closed `Mark` per row or
-  column, and are their own block (`gridTable`).  Two table blocks is one too many (`plans/TODO.md`).
+- *Tables.*  One block, rectangular by type: `table` (rows) and `tableFromColumns` take `Vec`s, with a
+  closed `Tint` per row or column.  `pipeTable` reads lines of `|`-separated cells into the same block
+  (`Md.tableLines`; `%m` and the other holes are literal there); a ragged row leaves its implicit
+  `rectangular` proof unsolved, which Agda reports as an unsolved meta at the call.
 - *Resources are read off the talk.*  `figuresOf` collects the figure sources and `namesOf` every
   element id the talk makes (slide labels, diagram, animation and mount names with the ids derived
   from them, `ref-KEY`; not a style's `ident`) (`figuresOf-++`, `namesOf-++`: monoid homomorphisms

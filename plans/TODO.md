@@ -19,12 +19,14 @@ history and the longer-term backlog.
    - [x] `pipeTable`: outer pipes, `|---|` line, `%` in a cell.
    - [x] `hl` styled in `slides.css`.
 3. Honest coverage (done 2026-12-22)
-   - [x] `Render/Shipped` lists every deck; `tests/check_shipped.py` checks it.
+   - [x] `Render/Shipped` lists every deck; `tests/check_shipped.py` checks it
+     (the Collider is checked by the driver only: too big to normalise under the memory cap).
    - [x] `revealHash`/`plainHash` deleted, with the `Hash` type; the browser tests cover the pages' hashes.
    - [x] `figuresB`/`namesB` have a case for every `Block`.
 4. API
-   - [ ] One table API (decide before `tableFromRows` has users); `Mark` must not clash with `Plot.Mark`.
-   - [ ] A new deck without a hand-written Makefile recipe (assets copied and checked).
+   - [x] One table API: `table` (was `tableFromRows`), rectangular by type; `pipeTable` checked; `Mark` is now `Tint`.
+   - [x] `make deck NAME=… MAIN=… FILES=…`; the driver checks the deck's stylesheets and scripts.
+   - [x] Agda capped at 2 GB; `check` in batches; the driver checks `saneTalk` (2026-12-22).
 5. Then: write a real talk before new theory or forms.  S2, FRP and image follow-ups wait for a user.
 
 ## Done
@@ -121,6 +123,13 @@ history and the longer-term backlog.
 - [ ] Program → FRP, left: a `Sorted` event predicate (then `lastFrom` is the latest time) and `switch` as a homomorphism of the scene operations (`Par`, `Hold`, `Delay`, `Seq`; real-time `Seq` restarts local time).
 - [ ] Animations as `Image^T` (`plans/Image.md` §5): `⟦_⟧` pointwise in time; Diagram ⊂ Animation to constant images.
 
+## Output at type-checking time (possible)
+- [ ] Emit a deck's files while it is type-checked, with no GHC compile and run.  Routes to try:
+  a reflection macro calling `execTC` (needs `--allow-exec`, so not `--safe`, and a writer program listed in `~/.agda/executables`);
+  or a script that asks `agda --interaction-json` to normalise the page strings and writes them itself.
+  To settle first: whether the type checker can normalise a whole deck under the 2 GB cap (the Collider is too big today),
+  and where `Slides.Driver`'s checks (missing figures and assets, duplicate names) then run.
+
 ## Theory
 - [ ] Setoid equality throughout the scalar theories (laws up to a carried equivalence; non-canonical models such as an unnormalised ℚ): planned, wanted for the mathematics, not a speed-up (`plans/Rationals.md`).  Until then raw `ℚᵘ` arithmetic is usable as is.
 - [x] Plots: axes, marks, log axes, ratio panel, reveal/morph, CSV in (`docs/Plots.md`, history and follow-ups in `plans/Plots.md`; merged to main).
@@ -137,4 +146,4 @@ history and the longer-term backlog.
 
 ## Possible API break (cleaner tables)
 - [x] `tableFromRows` / `tableFromColumns`: rectangular by type (`Vec`), each row or column marked (`Mark`: `unmarked`, `hl`; closed, so a mark cannot add a fragment and `Sane` stays a computation).  Added beside the list-based `table` and `pipeTable`, which are unchanged.
-- [ ] Possible break, later: make the `Vec` forms the only table (`table` becomes `tableFromRows` with no marks, `Block.table` goes), for one way to write a table.  Needs a checked `pipeTable` (its lengths are known only at run time: a decidable check, or keep a list-based convenience).  Also open: per-cell marks, column alignment (a closed `Align`, as for `Mark`), and more marks than `hl`.  Not done because it breaks every deck's `table` calls.
+- [x] The `Vec` forms are the only table (`table`, `tableFromColumns`); `pipeTable` checks its rows.  Open: per-cell tints, column alignment (a closed `Align`, as for `Tint`), and more tints than `hl`.
