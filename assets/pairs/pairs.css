@@ -5,15 +5,62 @@
 .reveal .slides section > .hero-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .reveal .hero-bg .diagram, .reveal .hero-bg svg { width: 100% !important; height: 100% !important; display: block; }
 .reveal .hero-title { opacity: .45; }
-.reveal .hero-end { opacity: .3; }
 .reveal svg .hero-link { stroke: #888; stroke-width: 1.5; opacity: .5; marker-end: none; marker-start: none; }
 .reveal svg .hero-b { fill: hsl(212, 48%, 40%); }
 .reveal svg .hero-r { fill: hsl(350, 48%, 40%); }
 .reveal .title-copy { position: relative; z-index: 1; }
-.reveal .title-copy ul li { font-size: 1.1em; margin: .45em 0; }
 
-/* The live histogram */
-#bump { margin: 0 auto; }
-#bump text:not(.dim) { fill: var(--ink); }
-#bump + p { font-size: .58em; color: var(--muted); margin-top: .2em; }
-#bump svg { width: 100%; height: auto; display: block; }
+/* The talk: long titles, one headline per slide */
+.reveal h2 { font-size: 1.3em; }
+.reveal .headline { margin-top: 5.2em; }
+.reveal .headline .math { font-size: 2em; margin: 0; }
+.reveal .headline.tight { margin-top: 1em; }
+.reveal .headline.tight .math { font-size: 1.15em; }
+.reveal .headline.then { margin-top: 1.2em; }
+.reveal .headline.then .math { font-size: 1.7em; }
+.reveal .lower { margin-top: 2.6em; }
+.reveal .hero-title + .title-copy { margin-top: 5em; }
+.reveal .under { text-align: center; color: var(--muted); margin-top: 1.6em; }
+.reveal .under p { text-align: center; }
+.reveal .statement { margin: 4em auto 0; width: 80%; }
+.reveal .statement p { font-size: 1.45em; line-height: 1.5; }
+.reveal .source p { text-align: center; margin: .2em 0 0; }
+.reveal .map { margin-top: 3em; }
+.reveal .map table { width: 92%; font-size: 1.05em; }
+.reveal .map td, .reveal .map th { padding: .9em .7em; }
+.reveal .compact table { width: 100%; font-size: .72em; }
+.reveal .compact.dense table { font-size: .54em; }
+.reveal .compact td, .reveal .compact th { padding: .5em .7em; }
+.reveal .compact.dense td, .reveal .compact.dense th { padding: .3em .7em; }
+.reveal .discussion li { margin: .75em 0; }
+.reveal .column > p { text-align: center; font-size: .75em; color: var(--muted); margin: 0; }
+.reveal .four .columns { gap: .4rem; }
+
+/* Plots in the deck's colours; s11 to s15 are one hue, light to dark */
+.reveal {
+  --plot-1: var(--blue); --plot-2: var(--crimson); --plot-3: #8a8a8a; --plot-4: var(--rust); --plot-5: var(--plum);
+}
+.reveal svg .plot-s11 { --c: #a9c3dd; } .reveal svg .plot-s12 { --c: #7fa3c7; }
+.reveal svg .plot-s13 { --c: #a02a3c; } .reveal svg .plot-s14 { --c: #2c5a8a; } .reveal svg .plot-s15 { --c: #15304d; }
+.reveal svg .plot-line { stroke-width: 3; }
+/* the dots of a series are one path of radius 3: a stroke makes them larger */
+.reveal svg .plot-dot { stroke: var(--c); stroke-width: 4; }
+
+/* Diagrams */
+.reveal svg .axis-head { fill: var(--muted); stroke: none; }
+.reveal svg .region { stroke: none; }
+.reveal svg .region.plum { fill: var(--plum-t); }
+.reveal svg .region.blue { fill: var(--blue-t); }
+.reveal svg .region.crimson { fill: var(--crimson-t); }
+.reveal svg .region.open { fill: none; stroke: var(--crimson); stroke-width: 2.5; stroke-dasharray: 10 8; }
+.reveal svg .point { fill: var(--ink); stroke: none; }
+.reveal svg .point.blue { fill: var(--blue); }
+.reveal svg .point.crimson { fill: var(--crimson); }
+.reveal svg .trend { fill: none; stroke: var(--blue); stroke-width: 4; }
+.reveal svg .trend.crimson { stroke: var(--crimson); }
+.reveal svg .trend.dashed { stroke-dasharray: 10 8; }
+.reveal svg .limit { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.reveal svg .gridline { fill: none; stroke: var(--rule); stroke-width: 1; }
+/* the points these two slides are about */
+.reveal :is(#d-likelihoods, #d-cube) svg .plot-dot { stroke-width: 11; }
+.reveal #d-likelihoods svg .plot-dot { --c: var(--ink); }

@@ -161,7 +161,7 @@ showcase:
 
 # The Pairs deck: `pairs` loads reveal.js and KaTeX from a CDN (needs network in the browser);
 # `pairs-local REVEAL=...` links a local reveal.js.
-PAIRS_FILES = assets/slides.css assets/animation.js assets/light.css assets/pairs/pairs.css
+PAIRS_FILES = assets/slides.css assets/plots.css assets/animation.js assets/light.css assets/pairs/pairs.css
 
 .PHONY: pairs pairs-local test-pairs
 pairs:

@@ -28,7 +28,10 @@ history and the longer-term backlog.
    - [x] `make deck NAME=… MAIN=… FILES=…`; the driver checks the deck's stylesheets and scripts.
    - [x] Agda capped at 2 GB; `check` in batches; the driver checks `saneTalk` (2026-12-22).
 5. Authoring in `do` form (Phase 13): done, the marker `•` included.
-6. Then: write a real talk before new theory or forms.  S2, FRP and image follow-ups wait for a user.
+6. A real talk before new theory or forms: `Examples/Pairs` is now the 45-minute seminar outlined in
+   `plans/PairsTalk.md` (figures in `PairsFigures`, numbers in `PairsData`).  What it wanted and did not find:
+   a logarithmic x axis (it plots log₁₀ N), a legend outside a plot, dot size, and `~` and brackets in
+   `Slides.Math`.  S2, FRP and image follow-ups wait for a user.
 
 ## Done
 - [x] Rebuild (steps 0–10): scalar theories, `Diagram`, `Scene`, `Program`, `Deck`, backends, all decks, goldens and browser tests.
