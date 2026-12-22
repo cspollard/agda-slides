@@ -143,9 +143,9 @@ each block renders exactly its `blockSteps` (`block-count`, Sane.agda): inline t
 one (`inline-count`, by `pfold` over `InlineC`), the printed SVG holds none (`renderSVG-count`, per
 shape against `Diagram.Print`'s own attribute builders), an animation holds one per rest
 (`animation-count`).  The check is not a theorem for all strings: the `String` lemmas it would need
-are not available under `--safe`.  `Backend/Render/Shipped` discharges it by `tt` for the decks it
-lists, so `make check` fails if one of them breaks the count (not yet listed: the Collider,
-`PlotsData`, `Nested` and keys decks).  `visible`
+are not available under `--safe`.  `Backend/Render/Shipped` discharges it by `tt` for every deck
+under `Slides/Examples` (`tests/check_shipped.py` fails on an unlisted one), so `make check` fails if
+one of them breaks the count.  `visible`
 is chunk-granular **[decided]**: at a step it shows each chunk whose wrapper has appeared, whole;
 fragments inside a chunk are not modelled (that needs a reveal operation on flows).
 

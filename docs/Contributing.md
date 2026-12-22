@@ -22,7 +22,9 @@ that are not yet restated: `docs/Dropped.md`.
   CI (`.github/workflows/test.yml`) runs `make check` and `make test`, not the browser tests.
   Do not state facts about rendered ℚ values by `refl` (`log10` under `with` exhausted memory):
   test them by running (`make test-log-axis`).  A change under `assets/`
-  updates its golden in the same commit.  A new deck is added to `Backend/Render/Shipped`.  A change to the authoring vocabulary
+  updates its golden in the same commit.  A new deck is added to `Backend/Render/Shipped`
+  (`tests/check_shipped.py`, in `make test`).  A new `Block` gets its own case in `figuresB` and `namesB`
+  (`Deck/Resources.agda`), which have no catch-all.  A change to the authoring vocabulary
   (`Slides.Prelude`, `Deck.DSL`, `Anim`, `Text.Md`) also runs `make test-negative` (its tests use
   the vocabulary and break when a name moves), `make test-missing-figure`,
   `make test-duplicate-name`, `make test-log-axis`, `make test-readme` (all in `make test`) and

@@ -18,10 +18,10 @@ history and the longer-term backlog.
    - [x] `plain.js` leaves modified keys alone; Shift+Space goes back.
    - [x] `pipeTable`: outer pipes, `|---|` line, `%` in a cell.
    - [x] `hl` styled in `slides.css`.
-3. Honest coverage
-   - [ ] `Render/Shipped` lists every deck (missing: Collider, PlotsData, Nested, keys), with a script that checks it.
-   - [ ] `revealHash`/`plainHash` send a slide number to a step: fix and state the law, or delete.
-   - [ ] `figuresB`/`namesB`: no catch-all, so a new block must say what it holds.
+3. Honest coverage (done 2026-12-22)
+   - [x] `Render/Shipped` lists every deck; `tests/check_shipped.py` checks it.
+   - [x] `revealHash`/`plainHash` deleted, with the `Hash` type; the browser tests cover the pages' hashes.
+   - [x] `figuresB`/`namesB` have a case for every `Block`.
 4. API
    - [ ] One table API (decide before `tableFromRows` has users); `Mark` must not clash with `Plot.Mark`.
    - [ ] A new deck without a hand-written Makefile recipe (assets copied and checked).

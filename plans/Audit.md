@@ -3,7 +3,7 @@
 At `6514b0f` (about 18 800 lines in `src/`).  Open items and their order are in `plans/TODO.md`,
 "Next"; this file holds the evidence.  "Run" means reproduced here; "read" means found by reading
 the source and not reproduced.  It describes the code before proposed changes 1 and 2, which were
-made the same day (`plans/TODO.md`), CI not yet run.
+made the same day (`plans/TODO.md`), and before change 3 (coverage), made after them.
 
 ## State of the gate
 | Target | Result |

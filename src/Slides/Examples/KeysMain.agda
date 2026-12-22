@@ -13,8 +13,8 @@ open import IO using (Main; run)
 import Slides.Backend.Reveal as Reveal
 open import Slides.Backend.Input
 open import Slides.Program.Navigation using (next; prev)
-open import Slides.Deck.Talk using (Talk; Mode)
-open import Slides.Deck.DSL
+open import Slides.Deck.Talk using (Mode)
+open import Slides.Examples.Keys using (keysDeck)
 open import Slides.Driver
 
 -- `q` and right arrow advance, left arrow goes back, the common keys stay; h j k l and up/down are dropped.
@@ -23,14 +23,6 @@ binding _ = decode
   ( (⟨ keyQ ⟩ ∷ ⟨ arrowRight ⟩ ∷ [] , nav next)
   ∷ (⟨ arrowLeft ⟩ ∷ [] , nav prev)
   ∷ commonKinds )
-
-keysDeck : Talk
-keysDeck = do
-  page "Keys" (do
-    paragraph "first"
-    pause
-    paragraph "second")
-  slide (heading 2 "Two")
 
 main : Main
 main = run (writeRevealDeck "out/keys" (record Reveal.defaultConfig { binding = binding }) keysDeck)

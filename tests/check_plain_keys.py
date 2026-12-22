@@ -20,7 +20,7 @@ for m in re.finditer(r"if \(((?:e\.key === '[^']*'(?: \|\| )?)+)\) ([^;]+);", ha
         table_js[agda_name(k)] = cmd
 
 # plainKinds: `(⟨ a ⟩ ∷ ⟨ b ⟩ ∷ [] , cmd)`
-kinds = ag[ag.index('plainKinds :'):ag.index('plainHash :')]
+kinds = ag[ag.index('plainKinds :'):]   # the last table of the module
 table_ag = {}
 for m in re.finditer(r"\(((?:(?:⟨ \w+ ⟩|⇧ \w+) ∷ )+)\[\] , (\w+)\)", kinds):
     for k, shifted in re.findall(r"⟨ (\w+) ⟩|⇧ (\w+)", m.group(1)):
