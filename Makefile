@@ -118,6 +118,11 @@ emit-intro:
 test-emit: emit-intro
 	diff -u tests/golden/intro.index.html out/emit-intro/index.html
 	diff -u tests/golden/intro.init.js out/emit-intro/init.js
+	mkdir -p out/emit-plain
+	cp $(PLAIN_FILES) out/emit-plain/
+	rm -f out/emit-plain/index.html _build/*/agda/tests/emit/PlainEmit.agdai
+	$(AGDA) -i tests/emit tests/emit/PlainEmit.agda
+	diff -u tests/golden/plain.index.html out/emit-plain/index.html
 	@for t in "MissingFigure emit-missing missing figure: out/emit-missing/plto.svg" \
 	          "DuplicateName emit-duplicate duplicate name: same"; do \
 	  set -- $$t; name=$$1; dir=out/$$2; shift 2; mkdir -p $$dir; rm -f $$dir/index.html; \
