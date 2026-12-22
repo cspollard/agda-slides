@@ -80,10 +80,17 @@ make example                build out/intro/ (also: talk plain showcase pairs te
 make test                   build the golden decks and diff them, closure check, negative and driver tests
 make test-negative          programs that must be rejected, and their valid controls
 make test-missing-figure    the driver refuses a deck with a missing figure or stylesheet
+make emit-intro             build Intro into out/emit-intro while typechecking, with no GHC (see below)
 make deck NAME=t MAIN=…     build your own deck into out/t (FILES="my.css photo.jpg" copied too)
 make test-browser-all       browser tests (needs Playwright)
 make html                   rendered module documentation in html/
 ```
+
+The default route compiles a deck's `Main` with GHC.  A small deck can instead be written while it is
+typechecked (`Slides.Emit`: `emitReveal`, `emitPlain`, with the same checks and messages; see
+`emit/IntroEmit.agda`).  It needs the paths of `tee` and `test` in `~/.agda/executables`, the deck's
+assets already in the output directory, and `--allow-exec` in the emitting module only.  Large decks
+and animations do not fit the 2 GB cap.
 
 `docs/Contributing.md` has the working rules; `plans/TODO.md` lists what is open, including known
 bugs (`plans/Audit.md`);

@@ -103,6 +103,30 @@ plain:
 	cp $(PLAIN_FILES) out/plain/
 	$(call run-main,src/Slides/Examples/PlainMain.agda)
 
+# Intro again, written by the typechecker (`Slides.Emit`), with no GHC: out/emit-intro.  Needs `tee` and
+# `test` in ~/.agda/executables.  The interface is deleted so that every run emits and checks again.
+# The emitting modules are outside src/, so `check` and `html` never run them.
+.PHONY: emit-intro test-emit
+emit-intro:
+	mkdir -p out/emit-intro
+	ln -sfn $(REVEAL) out/emit-intro/reveal
+	cp assets/slides.css assets/animation.js out/emit-intro/
+	rm -f _build/*/agda/emit/IntroEmit.agdai
+	$(AGDA) -i emit emit/IntroEmit.agda
+
+# The emitted files are the driver's, and a failed check is a type error that writes no page.
+test-emit: emit-intro
+	diff -u tests/golden/intro.index.html out/emit-intro/index.html
+	diff -u tests/golden/intro.init.js out/emit-intro/init.js
+	@for t in "MissingFigure emit-missing missing figure: out/emit-missing/plto.svg" \
+	          "DuplicateName emit-duplicate duplicate name: same"; do \
+	  set -- $$t; name=$$1; dir=out/$$2; shift 2; mkdir -p $$dir; rm -f $$dir/index.html; \
+	  if out=$$($(AGDA) -i tests/emit -i tests/missing-figure tests/emit/$${name}Emit.agda 2>&1); then \
+	    echo "FAIL $$name was emitted"; exit 1; \
+	  elif echo "$$out" | grep -q "$$*" && [ ! -e $$dir/index.html ]; then echo "ok   $$name stops the emitter"; \
+	  else echo "FAIL unexpected: $$out"; exit 1; fi; \
+	done
+
 # Plots (Slides.Plot): out/plots.
 .PHONY: plots
 plots:
@@ -221,7 +245,7 @@ test-numeric:
 GOLDEN_DECKS = example text talk plain showcase pairs plots
 
 .PHONY: test test-browser
-test: $(GOLDEN_DECKS) test-negative test-missing-figure test-duplicate-name test-log-axis test-readme test-deck
+test: $(GOLDEN_DECKS) test-negative test-missing-figure test-duplicate-name test-log-axis test-readme test-deck test-emit
 	python3 tests/check_closure.py
 	python3 tests/check_plain_keys.py
 	python3 tests/check_shipped.py

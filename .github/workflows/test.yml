@@ -50,6 +50,10 @@ jobs:
             echo ~/agda-categories/agda-categories.agda-lib
           } > ~/.agda/libraries
 
+      # `make test-emit` writes pages from the typechecker with these two.
+      - name: Trust tee and test
+        run: printf '/usr/bin/tee\n/usr/bin/test\n' > ~/.agda/executables
+
       - name: Typecheck
         run: make check
 
