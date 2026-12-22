@@ -193,10 +193,12 @@ test-numeric:
 	$(AGDA) -i tests/numeric tests/numeric/TrigCheck.agda
 	$(AGDA) -i tests/numeric tests/numeric/ThreeCheck.agda
 
-# Golden-file diffs (needs `make example text talk plain showcase pairs`), the programs that must be
-# rejected, and the driver refusing a missing figure; test-browser: headless-Chrome checks.
+# Build the golden decks, diff them, and run the programs that must be rejected, including the driver
+# refusing a missing figure or a duplicate name.  test-browser: headless-Chrome checks.
+GOLDEN_DECKS = example text talk plain showcase pairs plots
+
 .PHONY: test test-browser
-test: test-negative test-missing-figure test-duplicate-name test-readme
+test: $(GOLDEN_DECKS) test-negative test-missing-figure test-duplicate-name test-log-axis test-readme
 	python3 tests/check_closure.py
 	python3 tests/check_plain_keys.py
 	diff -u tests/golden/intro.index.html out/intro/index.html
@@ -253,6 +255,15 @@ test-missing-figure:
 	 elif echo "$$out" | grep -q "missing figure: out/missing-figure/plto.svg" && [ ! -e out/missing-figure/index.html ]; then echo "ok   missing figure stops the driver"; \
 	 else echo "FAIL unexpected: $$out"; exit 1; fi
 
+# A log axis with no two whole decades is still labelled inside its range.
+.PHONY: test-log-axis
+test-log-axis:
+	@mkdir -p _build/ghc
+	@$(COMPILE) -i tests/output tests/output/LogAxisMain.agda >/dev/null
+	@out=$$($(BUILD_DIR)/LogAxisMain); \
+	 if echo "$$out" | grep -q '>2</text>' && echo "$$out" | grep -q '>8</text>' && ! echo "$$out" | grep -q '>10</text>'; \
+	 then echo "ok   log axis 2..8 is labelled in range"; else echo "FAIL log axis labels"; exit 1; fi
+
 # The example in README.md must typecheck.
 .PHONY: test-readme
 test-readme:
@@ -264,7 +275,8 @@ test-duplicate-name:
 	@mkdir -p out/duplicate-name _build/ghc
 	@$(COMPILE) -i tests/missing-figure tests/missing-figure/DuplicateNameMain.agda >/dev/null
 	@if out=$$($(BUILD_DIR)/DuplicateNameMain 2>&1); then echo "FAIL a duplicate name was accepted"; exit 1; \
-	 elif echo "$$out" | grep -q "duplicate name: same" && [ ! -e out/duplicate-name/index.html ]; then echo "ok   duplicate name stops the driver"; \
+	 elif echo "$$out" | grep -q "duplicate name: same" && echo "$$out" | grep -q "duplicate name: twice" && \
+	   echo "$$out" | grep -q "duplicate name: d-arrow" && [ ! -e out/duplicate-name/index.html ]; then echo "ok   duplicate names and ids stop the driver"; \
 	 else echo "FAIL unexpected: $$out"; exit 1; fi
 
 # Playwright tests on rendered decks: test-playwright (showcase: keys, fragments, config), test-anim

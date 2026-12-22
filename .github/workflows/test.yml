@@ -1,0 +1,57 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # setup-agda ships a prebuilt Agda 2.7.0.1 binary for 22.04 only (as in pages.yml).
+    runs-on: ubuntu-22.04
+    steps:
+      # .gitmodules uses an ssh URL; CI has no ssh key.
+      - run: git config --global url."https://github.com/".insteadOf "git@github.com:"
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # The decks are compiled with GHC; the generated code needs only packages GHC ships.
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: 9.4.8
+
+      - uses: wenkokke/setup-agda@v2
+        with:
+          agda-version: 2.7.0.1
+          agda-stdlib-version: none
+
+      # Keep the library pins in step with pages.yml.
+      - name: Install libraries
+        run: |
+          git clone --depth 1 --branch v2.3 https://github.com/agda/agda-stdlib.git ~/agda-stdlib
+          git clone https://github.com/agda/agda-categories.git ~/agda-categories
+          git -C ~/agda-categories checkout c2e7c13edfeb3536244777f760265f4cfe960960
+          sed -i 's/^name: standard-library.*/name: standard-library/' ~/agda-stdlib/standard-library.agda-lib
+          sed -i 's/^depend: standard-library.*/depend: standard-library/' ~/agda-categories/agda-categories.agda-lib
+          mkdir -p ~/.agda
+          printf 'standard-library\nagda-categories\n' > ~/.agda/defaults
+          {
+            echo ~/agda-stdlib/standard-library.agda-lib
+            echo ~/agda-categories/agda-categories.agda-lib
+          } > ~/.agda/libraries
+
+      - name: Typecheck
+        run: make check
+
+      - name: Goldens and rejected programs
+        run: make test

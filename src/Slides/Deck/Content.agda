@@ -49,7 +49,7 @@ leaf t = bullet t []
 
 -- how a table row or column is marked: a closed type (not a CSS class string), so that rendering
 -- one cannot add a fragment (`Slides.Backend.Render.Sane`); `hl` is the class `hl` on the row's `tr`
--- or on every cell of the column (`assets/slides.css`)
+-- or on every cell of the column (`assets/light.css`)
 data Mark : Set where
   unmarked hl : Mark
 

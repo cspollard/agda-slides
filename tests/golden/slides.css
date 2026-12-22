@@ -9,3 +9,6 @@
 .reveal .placed { position: fixed; overflow: hidden; box-sizing: border-box; }
 .reveal .diagram { margin: 0.5rem 0; }
 .reveal .diagram svg { display: block; margin: 0 auto; }
+
+/* table rows and columns marked `hl` (tableFromRows / tableFromColumns) */
+tr.hl, td.hl, th.hl { background: rgba(214, 40, 57, 0.2); }

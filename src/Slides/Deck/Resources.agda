@@ -5,8 +5,10 @@
 --
 --   `figuresOf`      the `src` of every `figure` block, in document order, containers included;
 --                    each must be a file next to the rendered deck
---   `namesOf`        the name of every diagram, animation and mount, in document order; the name is the
---                    element id, so each must be unique (`duplicates` lists the repeats)
+--   `namesOf`        every element id the talk makes, in document order: slide labels, diagram,
+--                    animation and mount names (with the ids derived from them) and `ref-KEY`; each
+--                    must be unique (`duplicates` lists the repeats).  A style's `ident` inside a
+--                    diagram is not read
 --   `figuresOf-++`, `namesOf-++`   `f (xs ++ ys) ≡ f xs ++ f ys`: monoid homomorphisms from talks under
 --                    `++` to lists
 
@@ -16,7 +18,9 @@ open import Data.List.Base using (List; []; _∷_; _++_; concatMap; map)
 open import Data.List.NonEmpty using (List⁺; _∷_; toList)
 open import Data.Bool.Base using (if_then_else_)
 open import Data.Bool.ListAction using (any)
-open import Data.String.Base using (String)
+open import Data.String.Base using (String) renaming (_++_ to _++ˢ_)
+open import Data.Maybe.Base using (maybe′)
+open import Data.Product.Base using (proj₁)
 open import Data.String using (_==_)
 import Data.List.Properties as ListP
 
@@ -54,14 +58,22 @@ figuresOf-++ xs ys = trans (cong (concatMap figuresSlide) (slides-++ xs ys)) (Li
 
 -- Names
 
+-- the ids a drawing is written with: its own and its arrowhead marker's (`Diagram.Print`), and
+-- for an animation that of the element around it
+private
+  drawn animated : String → List String
+  drawn n    = n ∷ (n ++ˢ "-arrow") ∷ []
+  animated n = (n ++ˢ "-frames") ∷ drawn n
+
 mutual
   namesB : Block → List String
-  namesB (diagram n _ _)            = n ∷ []
-  namesB (animation n _ _ _)        = n ∷ []
-  namesB (animationLoop n _ _ _)    = n ∷ []
-  namesB (animationBoth n _ _ _ _ _) = n ∷ []
-  namesB (still n _ _)              = n ∷ []
+  namesB (diagram n _ _)            = drawn n
+  namesB (animation n _ _ _)        = animated n
+  namesB (animationLoop n _ _ _)    = animated n
+  namesB (animationBoth n _ _ _ _ _) = animated n
+  namesB (still n _ _)              = drawn n
   namesB (mount i)                  = i ∷ []
+  namesB (references rs)            = map (λ r → "ref-" ++ˢ proj₁ r) rs
   namesB (columns cs)               = namesCols cs
   namesB (box _ f)                  = namesF f
   namesB (fragment _ f)             = namesF f
@@ -78,7 +90,7 @@ mutual
   namesCols (f ∷ fs) = namesF f ++ namesCols fs
 
 namesSlide : Slide → List String
-namesSlide s = concatMap namesF (toList (Slide.chunkL s))
+namesSlide s = maybe′ (λ l → l ∷ []) [] (Slide.label s) ++ concatMap namesF (toList (Slide.chunkL s))
 
 namesOf : Talk → List String
 namesOf t = concatMap namesSlide (slides t)

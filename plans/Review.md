@@ -1,5 +1,8 @@
 # Review: categorical semantics, containers over Setoids, consolidation
 
+**History.**  Sections 1 to 8 describe `e457b30`; §9 records what was done.  Its "left" and
+"planned" notes are as of each phase: open work is in `plans/TODO.md`.
+
 Reviewed on 2026-10-31 at `e457b30` (about 15 700 lines in `src/`).  The `Container.*` layer was
 read in full.  The other layers were read with module-level evidence, and the findings that
 matter most were spot-checked.  Line references are to that commit.  Deletion estimates are rough.

@@ -16,6 +16,7 @@ import Data.Rational as ℚ
 open import Data.String using (String)
 open import Data.JSON.AST using (JSON; objectFromList; stringⱼ; arrayⱼ; nullⱼ)
 open import Data.JSON.Print using (renderJSON)
+open import Data.XML.Print using (renderXML)
 
 open import Slides.Scalar.Model.Rat using (ratTime; ι)
 open import Slides.Scalar.Time using (Time)
@@ -25,7 +26,9 @@ open import Slides.Deck.Anim
 import Slides.Diagram.Syntax as D
 open import Slides.Diagram.Geometry using (east; west)
 open import Slides.Diagram.Draw using (Draw; rect; circle; ellipse; poly; line; arrow; label; path; Layout)
-open import Slides.Backend.Animation using (qⱼ; natⱼ)
+open import Slides.Backend.Animation using (qⱼ; natⱼ; qPrint)
+open import Slides.Diagram.Print using (labelEl; classify)
+open import Slides.Text using (lines)
 open import Slides.Examples.Intro using (mover; counter)
 
 slider : Anim
@@ -54,6 +57,13 @@ layered = sequence (revealAt 120 60
   ∷ (10 , 45 , D.text (λ n → n) 100 12 "built up" defaultStyle)
   ∷ [] ))
 
+-- labels the page writes itself: inline math, scripts, a line break, a line of one plain run
+labels : Anim
+labels = sequence (revealAt 200 80
+  ( (0 , 0 , D.framed 200 40 defaultStyle (D.text (λ n → n) 100 16 "$\\alpha_i$ and x^{2n}\nsecond line " defaultStyle))
+  ∷ (0 , 50 , D.framed 200 20 defaultStyle (D.text (λ n → n) 100 16 "plain" defaultStyle))
+  ∷ [] ))
+
 linked : Anim
 linked = frame′ 2 (D.connect "a" east "b" west defaultStyle
            (D.beside (D.named "a" (D.rectangle (lit 20) (lit 20) defaultStyle))
@@ -68,7 +78,7 @@ shapes = tween Linear (ι 0) (ι 20) (ι 4)
 
 named-anims : List (String × Anim)
 named-anims =
-    ("shapes" , shapes) ∷ ("mover" , mover ∥ₛ counter) ∷ ("slider" , slider) ∷ ("eased" , eased) ∷ ("keys" , keys) ∷ ("layered" , layered) ∷ ("stepper" , stepper) ∷ ("linked" , linked) ∷ []
+    ("shapes" , shapes) ∷ ("mover" , mover ∥ₛ counter) ∷ ("slider" , slider) ∷ ("eased" , eased) ∷ ("keys" , keys) ∷ ("layered" , layered) ∷ ("stepper" , stepper) ∷ ("linked" , linked) ∷ ("labels" , labels) ∷ []
 
 animations : Talk
 animations = do
@@ -80,6 +90,7 @@ animations = do
   page "layered" (animate "layered" 60 100 layered)
   page "stepper" (animate "stepper" 60 100 stepper)
   page "linked" ( animate "linked" 60 100 linked)
+  page "labels" ( animate "labels" 60 100 labels)
 
 ------------------------------------------------------------------------
 -- The reference frames
@@ -105,7 +116,9 @@ private
   drawⱼ (poly c ps _)       = cmd (if c then "polygon" else "polyline") (pointsⱼ ps) ∷ []
   drawⱼ (line a b c d _)    = cmd "line" (half a ∷ half b ∷ half c ∷ half d ∷ []) ∷ []
   drawⱼ (arrow a b c d _)   = cmd "line" (half a ∷ half b ∷ half c ∷ half d ∷ []) ∷ []
-  drawⱼ (label x y _ _ _)   = cmd "text" (half x ∷ half y ∷ []) ∷ []
+  drawⱼ (label x y n t s)   =
+    arrayⱼ (stringⱼ "text" ∷ nums (half x ∷ half y ∷ [])
+            ∷ stringⱼ (renderXML (labelEl qPrint x y n s (classify (lines t)))) ∷ []) ∷ []
   drawⱼ (path _ _ _ _)      = []
 
 

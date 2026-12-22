@@ -171,7 +171,7 @@ revealHash (named l)        = just (gotoLabel l)
 plainKinds : List (Kind Nav)
 plainKinds =
     (⟨ arrowRight ⟩ ∷ ⟨ arrowDown ⟩ ∷ ⟨ space ⟩ ∷ ⟨ pageDown ⟩ ∷ [] , next)
-  ∷ (⟨ arrowLeft ⟩ ∷ ⟨ arrowUp ⟩ ∷ ⟨ pageUp ⟩ ∷ [] , prev)
+  ∷ (⟨ arrowLeft ⟩ ∷ ⟨ arrowUp ⟩ ∷ ⟨ pageUp ⟩ ∷ ⇧ space ∷ [] , prev)
   ∷ (⟨ home ⟩ ∷ [] , first)
   ∷ (⟨ end ⟩ ∷ [] , last)
   ∷ []

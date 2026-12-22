@@ -3,6 +3,7 @@
 -- A map of the library, bottom to top.  A layer depends only on those listed before it.
 --
 --   Container.*          free monads over containers, handlers, sums, lowering; the algebra shared by all
+--   Semantics.*          meanings that depend on no syntax: behaviours, images, FRP
 --   Slides.Scalar.*      theories of space, time and coupling, and their models (ℕ, ℚ)
 --   Slides.Trig, .Trig.* sine and cosine of rational turns, exactly folded then approximated (stdlib only)
 --   Slides.Math          formulas: a free monad with identifiers as variables, printed to LaTeX

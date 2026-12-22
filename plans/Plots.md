@@ -17,6 +17,8 @@ Phase 3b deferred: the spike and the examples show no quantisation problem at sl
 Error bars on a log axis keep exact ends; the dot is a separate scatter.  Monotonicity of `log10` not proved.  Design context in `docs/Objects.md`, rules in `docs/Contributing.md`.
 Branch `plots` (worktree `../agda-slides-plots`).
 
+**History.**  Built and merged; user documentation is `docs/Plots.md`, open work `plans/TODO.md`.
+
 ## Goal
 A deck author writes data and a few mark declarations, and gets an inline SVG plot that restyles
 with the deck (CSS classes), prints on every backend, and can sit in an animation.  "Basic" means:

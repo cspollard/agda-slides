@@ -18,10 +18,16 @@ that are not yet restated: `docs/Dropped.md`.
   deletes, stops and reports before continuing.
 - **Gate.**  `make check` clean (no postulates, no unsolved metas, no instance search in core,
   no `|| true`); for visible changes also build the decks and run `make test`, with goldens
-  byte-identical unless the change is about the output.  A change to the authoring vocabulary
+  byte-identical unless the change is about the output.  `make test` builds the decks it compares;
+  CI (`.github/workflows/test.yml`) runs `make check` and `make test`, not the browser tests.
+  Do not state facts about rendered ℚ values by `refl` (`log10` under `with` exhausted memory):
+  test them by running (`make test-log-axis`).  A change under `assets/`
+  updates its golden in the same commit.  A new deck is added to `Backend/Render/Shipped`.  A change to the authoring vocabulary
   (`Slides.Prelude`, `Deck.DSL`, `Anim`, `Text.Md`) also runs `make test-negative` (its tests use
-  the vocabulary and break when a name moves), `make test-missing-figure` and
+  the vocabulary and break when a name moves), `make test-missing-figure`,
+  `make test-duplicate-name`, `make test-log-axis`, `make test-readme` (all in `make test`) and
   `make test-browser-all`.
+- **Docs.**  Cite a definition by file and name, never by line number.
 - **Report.**  Lines added and deleted per module, check time, the laws proved with their
   statements, anything postulated or deferred.
 

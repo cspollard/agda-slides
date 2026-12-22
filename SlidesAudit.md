@@ -1,5 +1,9 @@
 # Slides DSL audit: making authoring simpler
 
+**History.**  The authoring-ergonomics audit and what was done about it, in order; its file and
+branch names are those of the time (`devbranch` is merged).  Open work is in `plans/TODO.md`; the
+whole-repository audit is `plans/Audit.md`.
+
 Scope: the authoring surface, meaning `Slides.Deck.DSL`, `Content`, `Talk`, `Anim`, `Diagram.Convenience`,
 `Slides.Math`, and how the example decks (`Intro`, `Showcase`, `Pairs`, `TitleAnim`, `Plots`) use them.
 The internals (containers, scenes, proofs) are out of scope except where they leak into what an author
@@ -287,36 +291,6 @@ green, since none of this changes output.
   and math.
 - Are slides meant for authors who know Agda well, or for people who only learn the DSL?  If the latter,
   the prelude, string literals and keyframes matter more than any operator tidy-up.
-
-## Not done (as of `devbranch`, after step 5 and the `animate` change)
-
-Done: steps 1-7 (resource discovery by driver check), and the `animate` half of #9.  Open, by area:
-
-**Verification**
-- After step 7 the whole suite was run: `make check`, `make test`, `make test-negative`, `make test-missing-figure` and `make test-browser-all` (Playwright) all pass.  Steps 1-6 were checked individually only by `make check` and `make test`; `make test-negative` was not run until step 7, and it had been broken since step 1 (`txt` renamed `txtL` in two negative tests): fixed.
-- `make test-negative` and `make test-missing-figure` are separate targets, not part of `make test`.
-- The Collider deck was ported (`ColliderSlides`) and typechecks; its output has no golden.
-
-**Step 2 leftovers**
-- Shapes still take a style argument; there is no style-free form (`rect w h`).
-- A ℕ variable in an animation term still needs `lit x` (only numerals are overloaded).
-- `fill`, `stroke`, `cls`, ... are now in scope in every deck (names can clash with local ones; ATLAS's `fill` field was renamed).
-
-**Step 3 leftovers**
-- `figureWidth` is still a separate command, not a width option.
-
-**Step 4 leftovers**
-- `pause` in a container is container-local, not "prefix in document order"; there is no lockstep rule for pauses in sibling columns.
-- No `column` separator: `columns` still takes `List Body` (needs a new `Item` constructor in the core).
-
-**Step 5 / #9 leftovers**
-- `md`: a wrong hole count is an error on a computed type; no friendlier message.  The format must be a literal.
-- `bullets`, `incremental`, `columns` and `animateActs` lists still end in `∷ []`.
-
-**Not started**
-- #7 option 3, a precedence-aware layer over `juxt`.
-- Step 7: resource discovery (#4).
-- #10 small things: the nine component wrappers, `plain`, `AnimSpec` record in place of positional naturals, `script`/`mount` in a `Raw` module.
 
 ## Documentation (done)
 `README` (a checked example and a "Writing a deck" table), `docs/Objects.md` ("Authoring forms" and the

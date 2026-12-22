@@ -8,8 +8,8 @@
 --
 -- Both are lists, so `_>>_` is list append and `do` needs no instances; the monoid laws are
 -- `Data.List.Properties`, the pause convention across `_>>_` is `chunks-++`.  Containers hold
--- bodies, so `pause` works inside a column or a box.  `Checked R` makes `figure` and `cite` fail to typecheck
--- (an unsolved meta naming the resource) unless declared in `Resources`.
+-- bodies, so `pause` works inside a column or a box.  `Checked R` makes `cite` fail to typecheck
+-- (an unsolved meta naming the key) unless declared in `Resources`; figures are checked by `Driver`.
 
 module Slides.Deck.DSL where
 
@@ -26,7 +26,7 @@ open import Data.String using (String; _==_)
 open import Data.Unit.Base using (⊤)
 
 open import Slides.Deck.Literals public
-open import Slides.Text.Md using (md; mdText; cells) public
+open import Slides.Text.Md using (md; mdText; tableLines) public
 open import Slides.Math using (Math)
 open import Slides.Deck.Content hiding (cite; plain; heading; paragraph; bullets; code; displayMath; figure; notes; table;
                                        references; diagram; script; mount; columns; box; fragment; classed; placed)
@@ -102,7 +102,8 @@ notes t = one (C.notes t)
 table : List Text → List (List Text) → Body
 table h r = one (C.table h r)
 -- Rectangular tables: the lengths are types (`Vec`), so a row or column of the wrong length is a
--- type error, and each row or column carries a mark (`hl` tints it).
+-- type error, and each row or column carries a mark (`hl` tints it,
+-- in `assets/light.css` only).
 --   tableFromRows ("a" ∷ "b" ∷ []) (hlRow ("1" ∷ "2" ∷ []) ∷ plainRow ("3" ∷ "4" ∷ []) ∷ [])
 --   tableFromColumns (plainCol "a" ("1" ∷ "3" ∷ []) ∷ hlCol "b" ("2" ∷ "4" ∷ []) ∷ [])
 -- (the list-based `table` above stays; a later release may drop it for these.)
@@ -127,11 +128,12 @@ tableFromColumns cols =
                    (Vec.map (λ cs → unmarked , cs) (Vec.transpose (Vec.map (λ c → proj₂ (proj₂ c)) cols))))
 
 -- a table from lines of `|`-separated cells, the first the header: `pipeTable ("a | b" ∷ "1 | *2*" ∷ [])`;
--- a cell is read like `md` (without holes)
+-- a cell is read like `md` (without holes); outer bars and a `|---|` line are allowed (`Md.tableLines`)
 pipeTable : List String → Body
-pipeTable []       = table [] []
-pipeTable (h ∷ rs) = table (row h) (map row rs)
-  where row = λ l → map mdText (cells l)
+pipeTable ls = build (tableLines ls)
+  where build : List (List String) → Body
+        build []       = table [] []
+        build (h ∷ rs) = table (map mdText h) (map (map mdText) rs)
 diagram : String → Percent → Dia ℕ → Body
 diagram n p d = one (C.diagram n p d)
 -- an animation of one act; `animateActs` has several, each reveal step playing the next

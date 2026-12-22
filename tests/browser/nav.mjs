@@ -240,11 +240,10 @@ let plainTrace;
   await key('Home'); eq('Home from the middle of a slide: first slide, nothing shown', await st(), [0, 0]);
   eq('Home hides the fragments again on the slide it jumps to (and re-entering resets)',
      (await key('ArrowRight'), await st()), [1, 0]);
-  await key('Control+ArrowRight');
-  eq('Control+ArrowRight is next in plain (plain.js checks no modifiers)', await st(), [1, 1]);
-  await key('Control+ArrowLeft');
-  // plain.js ignores modifiers: Shift+Space is `next` here, but `prev` in reveal (pinned divergence)
-  eq('Shift+Space is next in plain (reveal: prev)', (await key('Shift+Space'), await st()), [1, 1]);
+  eq('modified keys are left to the browser', (await key('Control+ArrowRight'), await key('Alt+ArrowLeft'), await st()), [1, 0]);
+  await key('ArrowRight');
+  eq('Shift+Space is prev in plain, as in reveal', (await key('Shift+Space'), await st()), [1, 0]);
+  await key('Space');
   eq('letter keys are not bound in plain', (await key('o'), await key('n'), await st()), [1, 1]);
 
   // hashchange is NOT handled by plain.js (it reads the hash once, on load): pinned as it is today

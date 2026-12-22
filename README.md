@@ -42,7 +42,7 @@ demo = do
 | math | `Slides.Math` terms; Greek letters from `Slides.Math.Names`; `raw "\\hbar"` is LaTeX verbatim |
 | a style | `fill "#69c" ⋄ stroke "#000"`, `cls "node"`: later wins |
 | a diagram built up | `diagramSteps "name" 60 w h ((0 , 0 , layer1) ∷ (x , y , layer2) ∷ [])`: one reveal step per layer, each placed at `(x , y)` |
-| a table | `pipeTable ("method | error" ∷ "ours | 0.1" ∷ [])`, cells read like `md`; `table` takes `Text` lists |
+| a table | `pipeTable ("method | error" ∷ "ours | 0.1" ∷ [])` (outer pipes and a `\|---\|` line are optional), cells read like `md`; `table` takes `Text` lists; `tableFromRows`/`tableFromColumns` check the shape by type and tint `hl` rows or columns |
 | a diagram node | `node "id" w h content`, `nodeAs "blue" "id" w h content` (class `node blue`), `rect w h` |
 | an animation | `animate "name" 60 400 act`; several acts `animateActs`; a value through keys: `keyframes Linear 0 ((6 , 120) ∷ []) leaf` |
 | a figure | `figure "plot.svg" "caption"`: the driver stops, naming it, if the file is not next to the deck; likewise a diagram, animation or mount name used twice |
@@ -76,14 +76,15 @@ Needs Agda 2.7, the standard library 2.3, agda-categories, the `parsnip` submodu
 
 ```
 make check                  typecheck src/
-make example                build out/intro/ (also: talk plain showcase pairs text collider)
-make test                   golden outputs, closure check (build the decks first)
+make example                build out/intro/ (also: talk plain showcase pairs text plots collider)
+make test                   build the golden decks and diff them, closure check, negative and driver tests
 make test-negative          programs that must be rejected, and their valid controls
 make test-missing-figure    the driver refuses a deck with a missing figure
 make test-browser-all       browser tests (needs Playwright)
 make html                   rendered module documentation in html/
 ```
 
-`docs/Contributing.md` has the working rules; `plans/TODO.md` lists what is open;
+`docs/Contributing.md` has the working rules; `plans/TODO.md` lists what is open, including known
+bugs (`plans/Audit.md`);
 `docs/Dropped.md` lists the theorems of the previous implementation (git tag `legacy`) not yet
 restated.

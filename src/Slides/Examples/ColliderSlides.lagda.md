@@ -79,7 +79,7 @@ collider = do
     columns (do
       classed "callout" (paragraph "LHC bunches cross 40 million times per second")
       column
-      classed "callout" (paragraph "about 65 $pp$ collisions per bunch crossing (→ 200 after upgrade)"))
+      classed "callout" (paragraph "about 65 \\(pp\\) collisions per bunch crossing (→ 200 after upgrade)"))
     pause
     columns (do
       classed "callout" (paragraph "~1 billion collisions per second (!)")
@@ -112,18 +112,18 @@ collider = do
   page "statistics with socks" $ do
     diagram "d-socks" 40 socksDia
     incremental
-      $ "what fraction of the 🧦 in your drawer are black $f_\\blacksquare$?"
+      $ "what fraction of the 🧦 in your drawer are black \\(f_\\blacksquare\\)?"
       ∷ "you pull out one sock: black"
       ∷ "you pull out another: blue"
-      ∷ "what is your best guess of $f_\\blacksquare$?"
+      ∷ "what is your best guess of \\(f_\\blacksquare\\)?"
       ∷ "what did you \"store\" in your head to get a number?"
-      ∷ "what would you \"store\" in your head if you had a $\\textcolor{#d62839}{\\text{billion}}$ socks?"
+      ∷ "what would you \"store\" in your head if you had a \\(\\textcolor{#d62839}{\\text{billion}}\\) socks?"
       ∷ []
 
   page "estimating a parameter: slide the template" $ do
     animate "d-scan" 90 120 (scan scanSteps 0)
-    fragment $ classed "callout" (paragraph "the best choice of $\\mu$ is the one that describes the data best")
-    fragment $ classed "callout" (paragraph "how well each $\\mu$ describes the data compared to best determines the uncertainty on $\\mu$")
+    fragment $ classed "callout" (paragraph "the best choice of \\(\\mu\\) is the one that describes the data best")
+    fragment $ classed "callout" (paragraph "how well each \\(\\mu\\) describes the data compared to best determines the uncertainty on \\(\\mu\\)")
 
   page "more data, a tighter likelihood" $ do
     animate "d-grow" 75 150 (grow 0 stages)

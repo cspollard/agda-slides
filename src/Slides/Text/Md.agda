@@ -20,7 +20,8 @@
 
 module Slides.Text.Md where
 
-open import Data.Bool.Base using (Bool; true; false; if_then_else_)
+open import Data.Bool.Base using (Bool; true; false; if_then_else_; _∧_; _∨_)
+open import Data.Bool.ListAction using (all; any)
 open import Data.Char.Base using (Char)
 open import Data.Char using (_≟_)
 open import Data.List.Base using (List; []; _∷_; _++_; reverse; length; [_]; map)
@@ -140,14 +141,19 @@ build (span mk ks ∷ ns)   k = build ks (λ x → build ns (λ t → k (mk x �
 md : (s : String) → Fn (kinds (template s) [])
 md s = build (template s) (λ t → t)
 
--- Without holes, for text that is not a literal (the cells of a table): a hole is dropped, so that
--- `mdText` is total on any string.  On a hole-free string it is `md`.
+-- Without holes, for text that is not a literal (the cells of a table): `%m`, `%i` and `%t` are
+-- themselves, so `mdText` is total on any string.  On a hole-free string it is `md`.
+written : Kind → String
+written mathK   = "%m"
+written inlineK = "%i"
+written textK   = "%t"
+
 textOf : List Node → Text
 textOf []              = []
 textOf (run s ∷ ns)    = text s ∷ textOf ns
 textOf (brk ∷ ns)      = br ∷ textOf ns
 textOf (code s ∷ ns)   = codeSpan s ∷ textOf ns
-textOf (hole _ ∷ ns)   = textOf ns
+textOf (hole k ∷ ns)   = text (written k) ∷ textOf ns
 textOf (span mk ks ∷ ns) = mk (textOf ks) ∷ textOf ns
 
 mdText : String → Text
@@ -167,6 +173,30 @@ private
 
 cells : String → List String
 cells s = map (λ cs → fromList (reverse (trimL (reverse (trimL cs))))) (split [] (toList s))
+
+-- The rows of a table written one per line, the first the header.  As in markdown the bars around a
+-- line are optional (they are read as such only when it has both, so " | b" keeps its empty first
+-- cell) and a `|---|:--:|` line under the header is not a row.
+private
+  unbar : List String → List String
+  unbar ("" ∷ c ∷ cs) with reverse (c ∷ cs)
+  ... | "" ∷ r = reverse r
+  ... | _      = "" ∷ c ∷ cs
+  unbar cs = cs
+
+  -- at least three of `-` and `:`, one of them a `-` (so a lone "-" in a cell stays data)
+  dashes : List Char → Bool
+  dashes cs@(_ ∷ _ ∷ _ ∷ _) = any (λ c → ⌊ c ≟ '-' ⌋) cs ∧ all (λ c → ⌊ c ≟ '-' ⌋ ∨ ⌊ c ≟ ':' ⌋) cs
+  dashes _                  = false
+
+  rule : List String → Bool
+  rule []       = false
+  rule (c ∷ cs) = all (λ x → dashes (toList x)) (c ∷ cs)
+
+tableLines : List String → List (List String)
+tableLines []           = []
+tableLines (h ∷ [])     = unbar (cells h) ∷ []
+tableLines (h ∷ r ∷ rs) = unbar (cells h) ∷ map (λ l → unbar (cells l)) (if rule (unbar (cells r)) then rs else r ∷ rs)
 
 -- Checks
 private
@@ -197,5 +227,14 @@ private
   _ : cells "ab | c d|\\| e" ≡ "ab" ∷ "c d" ∷ "| e" ∷ []
   _ = refl
 
-  _ : mdText "x *y* %m" ≡ text "x " ∷ emph [ text "y" ] ∷ text " " ∷ []
+  _ : mdText "x *y* %m" ≡ text "x " ∷ emph [ text "y" ] ∷ text " " ∷ text "%m" ∷ []
+  _ = refl
+
+  _ : plainT (mdText "50 %time") ≡ "50 %time"
+  _ = refl
+
+  _ : tableLines ("| a | b |" ∷ "|---|:--:|" ∷ "| 1 | |" ∷ []) ≡ ("a" ∷ "b" ∷ []) ∷ ("1" ∷ "" ∷ []) ∷ []
+  _ = refl
+
+  _ : tableLines (" | b" ∷ "- | 2" ∷ []) ≡ ("" ∷ "b" ∷ []) ∷ ("-" ∷ "2" ∷ []) ∷ []
   _ = refl

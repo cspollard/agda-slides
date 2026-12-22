@@ -7,8 +7,7 @@
 -- The directory must already hold the assets; only generated files are written.  Before writing,
 -- every figure the talk uses (`Slides.Deck.Resources`) must be a file in it, or the run stops with
 -- the list of missing ones and a failing exit code.  A source with a `:` in it (a URL) is not checked.
--- Likewise a name used twice (`namesOf`: a diagram, animation or mount) stops the run, since it is an
--- element id.
+-- Likewise an element id made twice (`namesOf`: labels, names, bibliography keys) stops the run.
 
 module Slides.Driver where
 
