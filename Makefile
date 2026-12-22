@@ -1,9 +1,11 @@
 # Targets: check/html (typecheck, docs), example..labels (build decks to out/), test-* (see each).
 # Written for BSD tools (sed -E, no `\?`).
-# Agda's heap is capped at 2 GB (-M): it fails with "heap overflow" instead of swapping the machine.
+# Agda's heap is capped at 2 GB (-M): it fails with "Heap exhausted" instead of swapping the machine.
+# `tools/resume.py` then checks the module it was on by itself and goes on (a fresh clone, or CI,
+# checks the library modules too, and long import chains of those do not fit one process).
 AGDA_RTS ?= +RTS -M2G -A128m -RTS
 AGDA_FLAGS ?=
-AGDA ?= agda $(AGDA_RTS) $(AGDA_FLAGS)
+AGDA ?= python3 $(CURDIR)/tools/resume.py agda $(AGDA_RTS) $(AGDA_FLAGS)
 
 .PHONY: check clean
 
@@ -19,6 +21,8 @@ check:
 	@for f in $$(find src -name '*Main.agda' -o -name Driver.agda); do $(AGDA) $$f || exit 1; done
 
 .PHONY: html
+# One process for all modules (each page is written once), so a smaller allocation area to fit the cap.
+html: AGDA_RTS = +RTS -M2G -A16m -RTS
 html:
 	@mkdir -p build
 	@(echo "{-# OPTIONS --guardedness #-}"; echo "module Everything where"; for f in $$(find src -name '*.agda' | sort); do \
@@ -251,6 +255,7 @@ GOLDEN_DECKS = example text talk plain showcase pairs plots
 
 .PHONY: test test-browser
 test: $(GOLDEN_DECKS) test-negative test-missing-figure test-duplicate-name test-log-axis test-readme test-authoring test-deck test-emit
+	python3 tests/check_resume.py
 	python3 tests/check_closure.py
 	python3 tests/check_plain_keys.py
 	python3 tests/check_shipped.py

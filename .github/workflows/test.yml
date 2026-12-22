@@ -54,10 +54,9 @@ jobs:
       - name: Trust tee and test
         run: printf '/usr/bin/tee\n/usr/bin/test\n' > ~/.agda/executables
 
-      # One module to a process: from scratch each also checks the library modules it needs, and a
-      # batch of those outgrows the 2 GB heap.  Finished interfaces are kept for the next process.
+      # From scratch this outgrows the 2 GB heap; the Makefile's `tools/resume.py` goes on after it.
       - name: Typecheck
-        run: make check BATCH=1
+        run: make check
 
       - name: Goldens and rejected programs
         run: make test
