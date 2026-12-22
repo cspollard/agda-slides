@@ -123,12 +123,12 @@ history and the longer-term backlog.
 - [ ] Program → FRP, left: a `Sorted` event predicate (then `lastFrom` is the latest time) and `switch` as a homomorphism of the scene operations (`Par`, `Hold`, `Delay`, `Seq`; real-time `Seq` restarts local time).
 - [ ] Animations as `Image^T` (`plans/Image.md` §5): `⟦_⟧` pointwise in time; Diagram ⊂ Animation to constant images.
 
-## Output at type-checking time (possible)
-- [ ] Emit a deck's files while it is type-checked, with no GHC compile and run.  Routes to try:
-  a reflection macro calling `execTC` (needs `--allow-exec`, so not `--safe`, and a writer program listed in `~/.agda/executables`);
-  or a script that asks `agda --interaction-json` to normalise the page strings and writes them itself.
-  To settle first: whether the type checker can normalise a whole deck under the 2 GB cap (the Collider is too big today),
-  and where `Slides.Driver`'s checks (missing figures and assets, duplicate names) then run.
+## Output at type-checking time
+- [x] Opt-in route through `Reflection.External`: `Slides.Emit` (`emitReveal`, `emitPlain`), with the checks
+  and messages of `Slides.Driver` shared in `Slides.Backend.Checks`; `make emit-intro`, `make test-emit`
+  (in `make test`).  Intro's `index.html` and `init.js` match the goldens.  The GHC driver stays the default.
+- [ ] Large decks and animations do not fit the 2 GB cap: Plots exhausts it, Pairs was unfinished at 65 s,
+  one animated Plots slide unfinished at 60 s (the Collider is not expected to fit).  Next: profile them.
 
 ## Theory
 - [ ] Setoid equality throughout the scalar theories (laws up to a carried equivalence; non-canonical models such as an unnormalised ℚ): planned, wanted for the mathematics, not a speed-up (`plans/Rationals.md`).  Until then raw `ℚᵘ` arithmetic is usable as is.

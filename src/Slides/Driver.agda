@@ -12,19 +12,17 @@
 -- (`Slides.Backend.Render.Sane`: the page would step through other fragments than the model counts),
 -- so `render-fragments` and `ticks-fragments` hold of every deck written.
 -- Likewise an element id made twice (`namesOf`: labels, names, bibliography keys) stops the run.
+-- The checks and their messages are `Slides.Backend.Checks`, shared with `Slides.Emit`.
 
 module Slides.Driver where
 
-open import Data.Bool.Base using (Bool; true; false; if_then_else_)
-open import Data.Bool.ListAction using (any)
-open import Data.Char using (_≟_)
-open import Data.List.Base using (List; []; _∷_; map) renaming (_++_ to _++ˡ_)
-open import Data.String using (String; _++_; toList; unlines)
+open import Data.Bool.Base using (if_then_else_)
+open import Data.List.Base using (List; []; _∷_) renaming (_++_ to _++ˡ_)
+open import Data.Product.Base using (_×_; _,_)
+open import Data.String using (String; _++_; unlines)
 open import IO using (IO; writeFile; putStrLn; _>>_; _>>=_; pure)
-open import Function.Base using (case_of_)
 open import Level using (0ℓ)
 open import Data.Unit.Polymorphic.Base using (⊤)
-open import Relation.Nullary.Decidable using (⌊_⌋)
 open import System.Directory using (doesFileExist)
 open import System.Exit using (exitFailure)
 open import System.FilePath.Posix using (mkFilePath)
@@ -32,36 +30,27 @@ open import System.FilePath.Posix using (mkFilePath)
 open import Slides.Deck.Talk using (Talk)
 import Slides.Backend.Reveal as Reveal
 import Slides.Backend.Plain as Plain
-open import Slides.Deck.Resources using (figuresOf; namesOf; duplicates)
-open import Slides.Backend.Render.Sane using (saneTalk)
+open import Slides.Backend.Checks using (required; insaneErrors; nameErrors)
 
 private
-  remote? : String → Bool
-  remote? s = any (λ c → ⌊ c ≟ ':' ⌋) (toList s)
+  missing : List (String × String) → IO (List String)
+  missing []             = pure []
+  missing ((f , m) ∷ fs) =
+    doesFileExist (mkFilePath f) >>= λ found →
+    missing fs >>= λ rest →
+    pure (if found then rest else m ∷ rest)
 
-  missing : String → List String → IO (List String)
-  missing dir []       = pure []
-  missing dir (f ∷ fs) =
-    (if remote? f then pure true else doesFileExist (mkFilePath (dir ++ "/" ++ f))) >>= λ found →
-    missing dir fs >>= λ rest →
-    pure (if found then rest else f ∷ rest)
+  report : List String → IO (⊤ {0ℓ})
+  report []  = pure _
+  report ms  = putStrLn (unlines ms) >> exitFailure
 
 -- stop, saying which figures and assets are missing from `dir`, and if the deck is not sane
 checkDeck : String → Talk → (assets : List String) → IO (⊤ {0ℓ})
-checkDeck dir t assets =
-  missing dir (figuresOf t) >>= λ fs → missing dir assets >>= λ as →
-  report (map (λ f → "missing figure: " ++ dir ++ "/" ++ f) fs ++ˡ map (λ a → "missing asset: " ++ dir ++ "/" ++ a) as
-          ++ˡ (if saneTalk t then [] else "a class string of the deck adds or hides a fragment" ∷ []))
-  where
-    report : List String → IO (⊤ {0ℓ})
-    report []  = pure _
-    report ms  = putStrLn (unlines ms) >> exitFailure
+checkDeck dir t assets = missing (required dir t assets) >>= λ ms → report (ms ++ˡ insaneErrors t)
 
 -- stop, saying which names are used twice
 checkNames : Talk → IO (⊤ {0ℓ})
-checkNames t = case duplicates (namesOf t) of λ where
-  [] → pure _
-  ds → putStrLn (unlines (map (λ d → "duplicate name: " ++ d) ds)) >> exitFailure
+checkNames t = report (nameErrors t)
 
 writeRevealDeck : String → Reveal.RevealConfig → Talk → IO (⊤ {0ℓ})
 writeRevealDeck dir cfg t =

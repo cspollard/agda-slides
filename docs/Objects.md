@@ -204,7 +204,8 @@ fragments inside a chunk are not modelled (that needs a reveal operation on flow
 - Backends: `Slides.Backend.Render` (the shared core; `.Sane`, `.Inline`, `.Svg`, `.Properties`,
   `.Shipped`: the fragment count), `.Fragments` (counting `.fragment` in HTML trees), `.Reveal`, `.Plain`, `.HTML`, `.Animation`
   (shipped events, `firstFrame`), `.Share` (sharing), `.Input` (bindings); the IO edge
-  `Slides.Driver`.
+  `Slides.Driver` (compiled) and, opt-in, `Slides.Emit` (files written while typechecking, by a
+  macro running `test` and `tee`), with `.Checks` the pure checks both make.
 
 ## The objects
 **Space, Time, Coupling** (three small theories; ℕ and ℚ are models; `ι : ℕ → ℚ` a model
