@@ -201,6 +201,7 @@ GOLDEN_DECKS = example text talk plain showcase pairs plots
 test: $(GOLDEN_DECKS) test-negative test-missing-figure test-duplicate-name test-log-axis test-readme
 	python3 tests/check_closure.py
 	python3 tests/check_plain_keys.py
+	python3 tests/check_shipped.py
 	diff -u tests/golden/intro.index.html out/intro/index.html
 	diff -u tests/golden/intro.init.js out/intro/init.js
 	diff -u tests/golden/slides.css out/intro/slides.css

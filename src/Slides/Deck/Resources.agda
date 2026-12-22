@@ -1,7 +1,8 @@
 {-# OPTIONS --safe --without-K #-}
 
 -- What a talk uses, found by reading it, so that an author never lists it: the IO edge
--- (`Slides.Driver`) checks it before writing anything.
+-- (`Slides.Driver`) checks it before writing anything.  `figuresB` and `namesB` have a case for every
+-- `Block`, with no catch-all: a new block must say what it holds.
 --
 --   `figuresOf`      the `src` of every `figure` block, in document order, containers included;
 --                    each must be a file next to the rendered deck
@@ -37,7 +38,22 @@ mutual
   figuresB (fragment _ f)       = figuresF f
   figuresB (classed _ f)        = figuresF f
   figuresB (placed _ _ _ _ f)   = figuresF f
-  figuresB _                    = []
+  figuresB (heading _ _)        = []
+  figuresB (paragraph _)        = []
+  figuresB (bulletTree _ _ _)   = []
+  figuresB (code _ _)           = []
+  figuresB (displayMath _)      = []
+  figuresB (notes _)            = []
+  figuresB (table _ _)          = []
+  figuresB (gridTable _ _ _)    = []
+  figuresB (references _)       = []
+  figuresB (diagram _ _ _)      = []
+  figuresB (animation _ _ _ _)  = []
+  figuresB (animationLoop _ _ _ _) = []
+  figuresB (animationBoth _ _ _ _ _ _) = []
+  figuresB (still _ _ _)        = []
+  figuresB (script _)           = []
+  figuresB (mount _)            = []
 
   figuresF : Flow → List String
   figuresF []       = []
@@ -79,7 +95,16 @@ mutual
   namesB (fragment _ f)             = namesF f
   namesB (classed _ f)              = namesF f
   namesB (placed _ _ _ _ f)         = namesF f
-  namesB _                          = []
+  namesB (heading _ _)              = []
+  namesB (paragraph _)              = []
+  namesB (bulletTree _ _ _)         = []
+  namesB (code _ _)                 = []
+  namesB (displayMath _)            = []
+  namesB (figure _ _ _)             = []
+  namesB (notes _)                  = []
+  namesB (table _ _)                = []
+  namesB (gridTable _ _ _)          = []
+  namesB (script _)                 = []
 
   namesF : Flow → List String
   namesF []       = []

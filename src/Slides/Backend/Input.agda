@@ -2,7 +2,8 @@
 
 -- What a backend binds: physical browser input and the program commands it sends.
 --
--- A key is a DOM key code and a modifier; `#n`, `#/h/v`, `#/id` are the hashes a page reads.
+-- A key is a DOM key code and a modifier.  The hashes a page reads (`#n`, `#/h/v`, `#/id`) are not
+-- modelled; the browser tests check them.
 -- A binding is a list of `Kind`s (keys sending one command), read first match; `clash-free`
 -- decides that no key is in two kinds (the tables below are checked by `refl`).
 --   `revealSupports`  all of `Nav` plus reveal's own commands (`Aux`, grid moves, overview)
@@ -21,8 +22,6 @@ open import Data.Nat.Base using (ℕ; zero; suc)
 open import Data.Nat.Properties using (_≟_)
 open import Data.Product.Base using (_×_; _,_; Σ-syntax; proj₂)
 open import Data.Product.Properties using (≡-dec)
-open import Data.String.Base using (String) renaming (_++_ to _++ˢ_)
-open import Data.Nat.Show using () renaming (show to showℕ)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Data.Sum.Properties using () renaming (≡-dec to ⊎-dec)
 open import Data.Empty using (⊥)
@@ -35,9 +34,9 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong; tran
 open import Data.Container.FreeMonad using (pure; impure)
 
 open import Slides.Deck.Talk using (Mode; linear; stacked)
-open import Slides.Program.Navigation using (Nav; next; prev; first; last; goto; gotoLabel; _≟N_)
+open import Slides.Program.Navigation using (Nav; next; prev; first; last; _≟N_)
 
--- Keys and hashes
+-- Keys
 
 KeyCode : Set
 KeyCode = ℕ
@@ -70,18 +69,6 @@ _≟Key_ = ≡-dec _≟_ _≟M_
 ⟨_⟩ ⇧_ : KeyCode → Key
 ⟨ n ⟩ = n , bare
 ⇧ n = n , shift
-
--- `#n` is `flat n`; `#/h/v` is `grid h v` (`#/h` is `grid h 0`); `#/id` is `named id`
-data Hash : Set where
-  flat  : ℕ → Hash
-  grid  : ℕ → ℕ → Hash
-  named : String → Hash
-
--- the URL fragment of a hash (how the page names it): `#n`, `#/h/v`, `#/id`
-showHash : Hash → String
-showHash (flat n)   = "#" ++ˢ showℕ n
-showHash (grid h v) = "#/" ++ˢ showℕ h ++ˢ "/" ++ˢ showℕ v
-showHash (named l)  = "#/" ++ˢ l
 
 -- Bindings
 
@@ -160,12 +147,6 @@ revealKinds stacked =
 revealKeys : Mode → Key → Maybe RCmd
 revealKeys m = decode (revealKinds m)
 
--- `#n` and `#/h` are slide numbers (zero-based), `#/h/v` a vertical slide, `#/id` a label
-revealHash : Hash → Maybe Nav
-revealHash (flat n)         = just (goto n)
-revealHash (grid h _)       = just (goto h)
-revealHash (named l)        = just (gotoLabel l)
-
 -- The standalone backend (`assets/plain.js`)
 
 plainKinds : List (Kind Nav)
@@ -175,9 +156,3 @@ plainKinds =
   ∷ (⟨ home ⟩ ∷ [] , first)
   ∷ (⟨ end ⟩ ∷ [] , last)
   ∷ []
-
--- `#n` is one-based and flat, read once on load (`#0` is the first slide)
-plainHash : Hash → Maybe Nav
-plainHash (flat zero)    = just (goto zero)
-plainHash (flat (suc n)) = just (goto n)
-plainHash _              = nothing
