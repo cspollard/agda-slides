@@ -2,11 +2,14 @@
 
 -- The authoring vocabulary: smart constructors over the free monoids `Body` and `Talk`.
 --
---   demo = slide (do heading 1 "Title"
---                    pause
---                    bullets ("and" ∷ "more" ∷ []))
+--   demo = page "Title" do
+--     "a paragraph"
+--     pause
+--     bullets do
+--       "and"
+--       md "*more*"
 --
--- Both are lists, so `_>>_` is list append and `do` needs no instances; the monoid laws are
+-- Both are lists, and so are the items of `bullets`, so `_>>_` is list append and `do` needs no instances; the monoid laws are
 -- `Data.List.Properties`, the pause convention across `_>>_` is `chunks-++`.  Containers hold
 -- bodies, so `pause` works inside a column or a box.  `Checked R` makes `cite` fail to typecheck
 -- (an unsolved meta naming the key) unless declared in `Resources`; figures are checked by `Driver`.
@@ -28,7 +31,8 @@ open import Data.String using (String; _==_)
 open import Data.Unit.Base using (⊤)
 
 open import Slides.Deck.Literals public
-open import Slides.Text.Md using (md; mdText; tableLines) public
+open import Slides.Text.Md using (mdText; tableLines) public
+open import Slides.Text.Md using (mdWith; Fn; kinds; template)
 open import Slides.Math using (Math)
 open import Slides.Deck.Content hiding (cite; plain; heading; paragraph; bullets; code; displayMath; figure; notes; table;
                                        references; diagram; script; mount; columns; box; fragment; classed; placed)
@@ -55,6 +59,11 @@ _>>_ = _++_
 infixl 5 _⊕_
 _⊕_ : Text → Inline → Text
 t ⊕ i = t ++ i ∷ []
+
+-- markup from one string, as whatever stands there (`Prose`): a `Text`, a paragraph of a body or an
+-- item of `bullets`; one argument per `%` hole
+md : ∀ {R} {{_ : Prose R}} (s : String) → Fn R (kinds (template s) [])
+md = mdWith prose
 
 data Missing (kind name : String) : Set where
 

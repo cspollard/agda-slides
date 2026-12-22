@@ -11,32 +11,35 @@ open import Slides.Math using (_≡_; _*_; _^_)
 
 demo : Talk
 demo = do
-  slide (do
+  slide do
     heading 1 "Slides in Agda"
-    paragraph (md "a *free-monad* DSL, checked by `agda`")
+    md "a *free-monad* DSL, checked by `agda`"
     pause
-    bullets ("typed decks" ∷ "verified laws" ∷ []))
-  background "#1b3a4b" ⊳ page "Pauses work inside columns" (do
-    columns (do
-      paragraph "left, at once"
+    bullets do
+      "typed decks"
+      "verified laws"
+  background "#1b3a4b" ⊳ page "Pauses work inside columns" do
+    columns do
+      "left, at once"
       pause
-      paragraph "left, a step later"
+      "left, a step later"
       column
-      paragraph (md "math: %m" ("E" ≡ "m" * "c" ^ 2))))
+      md "math: %m" ("E" ≡ "m" * "c" ^ 2)
 ```
 
 ## Writing a deck
 
 `open import Slides.Prelude` is the one import.  A deck is a `Talk`, a list of slides, and a slide a
-`Body`, a list of blocks and `pause`s, so `do` is list append and needs no instances.
+`Body`, a list of blocks and `pause`s, so `do` is list append and needs no instances.  A string literal
+or an `md` alone on a line is a paragraph (in `bullets do`, an item).
 
 | to write | form |
 |---|---|
 | a slide, a titled slide, a vertical stack | `slide body`, `page "Title" body` (opens with a level-2 heading), `stack body (more ∷ [])` |
 | options for a slide, a section | `background "#222" & transition "zoom" ⊳ slide body`; `⊳` applies to a whole talk, a slide's own options win |
 | reveal step by step | `pause` (also inside `columns`, `box`, `fragment`; there it hides the rest of that body) |
-| lists | `bullets`, `incremental` (one item per step), `numbered`, `numberedIncremental`; nested trees with `nested`/`nestedWith` |
-| columns | `columns (do …left…; column; …right…)`; `columnList [a, b]` for columns computed from data |
+| lists | `bullets do` one item per line; also `incremental` (one item per step), `numbered`, `numberedIncremental`; nested trees with `nested`/`nestedWith` |
+| columns | `columns do …left…; column; …right…`; `columnList [a, b]` for columns computed from data |
 | prose with markup | `md "a *b*, **c**, `d`, x_i^2"`, typed holes `%m` (math) `%i` (inline) `%t` (text): `md "see %m" formula` |
 | inline pieces by hand | `"a " ⊕ emph "b" ⊕ cite "Key"` |
 | math | `Slides.Math` terms; Greek letters from `Slides.Math.Names`; `raw "\\hbar"` is LaTeX verbatim |

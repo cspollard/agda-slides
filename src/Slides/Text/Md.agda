@@ -12,7 +12,7 @@
 --   \c    the character c      (an unmatched `*`, `**` or backtick is itself)
 --
 -- Spans nest (`**a *b* c**`).  The string is read once into a template of nodes; the type of `md s`
--- is computed from its holes, in document order, as in `Text.Printf`: `Fn` of the kinds.  A hole-free
+-- is computed from its holes, in document order, as in `Text.Printf`: `Fn Text` of the kinds.  A hole-free
 -- string is a `Text`.  The string must be a literal (known when the type is checked).
 --
 -- Laws (by `refl`, below): `md` reads the markup of `Slides.Text.parse` the same way, and a hole is
@@ -60,10 +60,10 @@ kinds (code _ ∷ ns)   r = kinds ns r
 kinds (hole k ∷ ns)   r = k ∷ kinds ns r
 kinds (span _ ks ∷ ns) r = kinds ks (kinds ns r)
 
--- a function from one value per hole to a text
-Fn : List Kind → Set
-Fn []       = Text
-Fn (k ∷ ks) = ⟦ k ⟧ → Fn ks
+-- a function from one value per hole to an `R`
+Fn : Set → List Kind → Set
+Fn R []       = R
+Fn R (k ∷ ks) = ⟦ k ⟧ → Fn R ks
 
 -- Reading the string.  `go fuel acc input`: `acc` the pending run, reversed; the fuel is the length
 -- of the input, and each step consumes a character, so it is never short.
@@ -127,8 +127,8 @@ template s = go (length cs) [] cs
   where cs = toList s
 
 -- the text of a template: each hole takes the next argument; written with a continuation so that the
--- type of the function is `Fn (kinds ns rest)`, with no `++` on the kinds to reassociate
-build : (ns : List Node) {rest : List Kind} → (Text → Fn rest) → Fn (kinds ns rest)
+-- type of the function is `Fn R (kinds ns rest)`, with no `++` on the kinds to reassociate
+build : ∀ {R} (ns : List Node) {rest : List Kind} → (Text → Fn R rest) → Fn R (kinds ns rest)
 build []                  k = k []
 build (run s ∷ ns)        k = build ns (λ t → k (text s ∷ t))
 build (brk ∷ ns)          k = build ns (λ t → k (br ∷ t))
@@ -138,8 +138,12 @@ build (hole inlineK ∷ ns) k = λ i → build ns (λ t → k (i ∷ t))
 build (hole textK ∷ ns)   k = λ x → build ns (λ t → k (x ++ t))
 build (span mk ks ∷ ns)   k = build ks (λ x → build ns (λ t → k (mk x ∷ t)))
 
-md : (s : String) → Fn (kinds (template s) [])
-md s = build (template s) (λ t → t)
+-- the text, handed to `f` once its holes are filled; `md` is the case `f = id`
+mdWith : ∀ {R} → (Text → R) → (s : String) → Fn R (kinds (template s) [])
+mdWith f s = build (template s) f
+
+md : (s : String) → Fn Text (kinds (template s) [])
+md = mdWith (λ t → t)
 
 -- Without holes, for text that is not a literal (the cells of a table): `%m`, `%i` and `%t` are
 -- themselves, so `mdText` is total on any string.  On a hole-free string it is `md`.

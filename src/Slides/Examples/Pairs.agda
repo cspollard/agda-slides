@@ -323,127 +323,119 @@ objective = M.juxt (M.idx (M.bb "E") (M.tuple (θ ∷ X ∷ []))) (M.fn M.log po
 memory : M.Math
 memory = M.call "O" (M.juxt "B" (M.idx "N" (M.text "max")) ∷ [])
 
+-- the takeaway boxes (`callout`, and `callout blue`) and the small print
+callout calloutBlue small : Body → Body
+callout     = classed "callout"
+calloutBlue = classed "callout blue"
+small       = classed "small"
+
 pairs : Talk
 pairs = do
 
-  slide (do
+  slide do
     classed "hero-bg hero-title" (animateLoop "hero-title" 100 100 (heroLoop 26 7))
-    classed "title-copy tag" (paragraph "Neural posterior estimation · Deep Sets")
+    classed "title-copy tag" "Neural posterior estimation · Deep Sets"
     classed "title-copy" (heading 1 "It Just Takes Two")
-    classed "title-copy subtitle" (paragraph "Scaling Amortized Inference to Large Sets")
-    classed "title-copy authors" (paragraph "Antoine Wehenkel · Michael Kagan · Lukas Heinrich · Chris Pollard")
+    classed "title-copy subtitle" "Scaling Amortized Inference to Large Sets"
+    classed "title-copy authors" "Antoine Wehenkel · Michael Kagan · Lukas Heinrich · Chris Pollard"
     classed "title-copy small" (paragraph ("arXiv:2605.07972 · " ⊕ link "https://arxiv.org/abs/2605.07972" "abstract"))
-    notes "The paper in one line: train a mean-pool Deep Set on sets of at most two elements, then finetune the inference head on cached aggregates.")
+    notes "The paper in one line: train a mean-pool Deep Set on sets of at most two elements, then finetune the inference head on cached aggregates."
 
-  page "Inference from a set of observations" (do
-    columns (do
+  page "Inference from a set of observations" do
+    columns do
       problem
       column
-      bullets
-        ( md "a target %m, say a signal fraction" θ
-        ∷ md "a nuisance %m shared by every observation" ψ
-        ∷ md "marginalising %m couples the *xᵢ*" ψ
-        ∷ [])
-      displayMath joint)
-    classed "callout blue"
-      (paragraph (md "Goal: one amortized %m for any set size %m" (M.call "q" (M.rel M.mid θ X ∷ [])) N))
-    notes "The posterior does not factorise over observations because they share the nuisance parameter.")
+      bullets do
+        md "a target %m, say a signal fraction" θ
+        md "a nuisance %m shared by every observation" ψ
+        md "marginalising %m couples the *xᵢ*" ψ
+      displayMath joint
+    calloutBlue do
+      md "Goal: one amortized %m for any set size %m" (M.call "q" (M.rel M.mid θ X ∷ [])) N
+    notes "The posterior does not factorise over observations because they share the nuisance parameter."
 
-  page "A bump hunt, event by event" (do
-    columns (do
+  page "A bump hunt, event by event" do
+    columns do
       bump
-      paragraph "simulated events: background gray, signal crimson"
+      "simulated events: background gray, signal crimson"
       column
-      bullets
-        ( md "signal fraction %m in [0, 1]" θ
-        ∷ md "signal location %m unknown" ψ
-        ∷ "background fills the whole range"
-        ∷ md "only the *whole set* pins down %m" θ
-        ∷ []))
-    classed "callout"
-      (paragraph "At N = 100 the PAIRS posterior width tracks MCMC on the full set; the naive product of per-event posteriors is underconfident."))
+      bullets do
+        md "signal fraction %m in [0, 1]" θ
+        md "signal location %m unknown" ψ
+        "background fills the whole range"
+        md "only the *whole set* pins down %m" θ
+    callout "At N = 100 the PAIRS posterior width tracks MCMC on the full set; the naive product of per-event posteriors is underconfident."
 
-  page "Two ways to scale, both costly" (do
-    classed "card plum"
-      (do heading 3 "Combine per-observation posteriors"
-          paragraph "✓ scales to any set size"
-          paragraph (md "✗ misses what the observations share through %m" ψ))
-    classed "card crimson"
-      (do heading 3 "Encode the whole set at deployment size"
-          paragraph "✓ principled: the set is seen jointly"
-          paragraph (md "✗ per step, memory grows as %m and compute with the mean set size" memory))
+  page "Two ways to scale, both costly" do
+    classed "card plum" do
+      heading 3 "Combine per-observation posteriors"
+      "✓ scales to any set size"
+      md "✗ misses what the observations share through %m" ψ
+    classed "card crimson" do
+      heading 3 "Encode the whole set at deployment size"
+      "✓ principled: the set is seen jointly"
+      md "✗ per step, memory grows as %m and compute with the mean set size" memory
     pause
-    classed "callout blue"
-      (paragraph "Can we train small, and still deploy on sets of thousands?"))
+    calloutBlue "Can we train small, and still deploy on sets of thousands?"
 
-  page "Building blocks: NPE with a Deep Set" (do
+  page "Building blocks: NPE with a Deep Set" do
     pipeline
     displayMath meanPool
     displayMath objective
-    notes "t_omega is applied to each element; the mean-pooled embedding and N go to the head, a normalising flow or flow-matching model.")
+    notes "t_omega is applied to each element; the mean-pooled embedding and N go to the head, a normalising flow or flow-matching model."
 
-  page "PAIRS: train on pairs, finetune on aggregates" (do
-    classed "small" (paragraph "Pretraining Aggregators for Inference at aRbitrary Set-sizes")
+  page "PAIRS: train on pairs, finetune on aggregates" do
+    small "Pretraining Aggregators for Inference at aRbitrary Set-sizes"
     animateBoth "d-stages" 100 90 8 stageActs
-    classed "callout"
-      (paragraph "Training memory and compute no longer depend on the largest set size."))
+    callout "Training memory and compute no longer depend on the largest set size."
 
-  page "Why two is enough" (do
-    classed "card wide"
-      (do heading 3 "Theorem (informally)"
-          paragraph (md "If a mean-pooled statistic is sufficient at every %m, a network trained to be sufficient at %m is sufficient at every %m, and the two statistics differ by an affine map."
-                        N (M.rel M.elem N (M.raw "\\{1, 2\\}")) N))
+  page "Why two is enough" do
+    classed "card wide" do
+      heading 3 "Theorem (informally)"
+      md "If a mean-pooled statistic is sufficient at every %m, a network trained to be sufficient at %m is sufficient at every %m, and the two statistics differ by an affine map."
+        N (M.rel M.elem N (M.raw "\\{1, 2\\}")) N
     animateBoth "d-chain" 100 90 8 chainActs
-    classed "small"
-      (paragraph (md "At N = 2 the constraint is the additive equation %m. Mean-pool sufficiency holds exactly when the marginals are an exponential family; errors in pair training degrade gracefully." cauchy)))
+    small do
+      md "At N = 2 the constraint is the additive equation %m. Mean-pool sufficiency holds exactly when the marginals are an exponential family; errors in pair training degrade gracefully." cauchy
 
-  page "Does it work? Five test beds" (do
-    classed "callout blue"
-      (paragraph "Bivariate Gaussian: trained at N ≤ 2, PAIRS tracks the analytic posterior up to N = 10⁵.")
-    classed "card plum"
-      (do heading 3 "Circle Radius"
-          paragraph "Radius of a circle in 64×64 images with distractors; N up to 1000.")
-    classed "card"
-      (do heading 3 "Digit Expectation"
-          paragraph "Expected digit from rotated MNIST images sharing one angle; N up to 1000.")
-    classed "card crimson"
-      (do heading 3 "3D Object Properties"
-          paragraph "Volume and aspect ratio from partial ModelNet40 views.")
-    classed "card rust"
-      (do heading 3 "Molecular Lipophilicity"
-          paragraph "logP from sets of GEOM 3D conformers.")
-    classed "small"
-      (paragraph "Baselines: N = 1, N = 1–10, a Gaussian head, and end-to-end at N = 1000 (synthetic tasks). Three seeds."))
+  page "Does it work? Five test beds" do
+    calloutBlue "Bivariate Gaussian: trained at N ≤ 2, PAIRS tracks the analytic posterior up to N = 10⁵."
+    classed "card plum" do
+      heading 3 "Circle Radius"
+      "Radius of a circle in 64×64 images with distractors; N up to 1000."
+    classed "card" do
+      heading 3 "Digit Expectation"
+      "Expected digit from rotated MNIST images sharing one angle; N up to 1000."
+    classed "card crimson" do
+      heading 3 "3D Object Properties"
+      "Volume and aspect ratio from partial ModelNet40 views."
+    classed "card rust" do
+      heading 3 "Molecular Lipophilicity"
+      "logP from sets of GEOM 3D conformers."
+    small "Baselines: N = 1, N = 1–10, a Gaussian head, and end-to-end at N = 1000 (synthetic tasks). Three seeds."
 
-  page "Results" (do
-    columns (do
+  page "Results" do
+    columns do
       results
       column
-      bullets
-        ( md "PAIRS **matches or beats** every baseline on nearly all tasks"
-        ∷ "improves monotonically with N, though pretrained only at N ≤ 2"
-        ∷ "pretraining at N = 1–10 wins on Circle Radius, at 3–4× the cost"
-        ∷ "N = 1 falls behind where nuisance coupling matters"
-        ∷ []))
-    )
+      bullets do
+        md "PAIRS **matches or beats** every baseline on nearly all tasks"
+        "improves monotonically with N, though pretrained only at N ≤ 2"
+        "pretraining at N = 1–10 wins on Circle Radius, at 3–4× the cost"
+        "N = 1 falls behind where nuisance coupling matters"
 
-  page "Cost and scale" (do
+  page "Cost and scale" do
     tiles
-    classed "callout"
-      (paragraph "Novel-view synthesis: three coloured spheres, a flow-matching head, one model for N from 1 to 100.")
-    )
+    callout "Novel-view synthesis: three coloured spheres, a flow-matching head, one model for N from 1 to 100."
 
-  slide (do
+  slide do
     classed "hero-bg hero-end" (animateLoop "hero-end" 100 100 (heroLoop 26 13))
-    classed "title-copy"
-      (do heading 2 "Take-aways"
-          bullets
-            ( md "train small, *deploy large*"
-            ∷ "pairs recover the pooled representation, up to an affine map"
-            ∷ "training cost decouples from the deployment set size"
-            ∷ "open: max and attention pooling; the exponential-family idealisation"
-            ∷ []))
-    classed "title-copy closing" (paragraph "It just takes two.")
-    classed "title-copy small"
-      (paragraph ("Wehenkel, Kagan, Heinrich, Pollard · " ⊕ link "https://arxiv.org/abs/2605.07972" "arXiv:2605.07972"))
-    )
+    classed "title-copy" do
+      heading 2 "Take-aways"
+      bullets do
+        md "train small, *deploy large*"
+        "pairs recover the pooled representation, up to an affine map"
+        "training cost decouples from the deployment set size"
+        "open: max and attention pooling; the exponential-family idealisation"
+    classed "title-copy closing" "It just takes two."
+    classed "title-copy small" (paragraph ("Wehenkel, Kagan, Heinrich, Pollard · " ⊕ link "https://arxiv.org/abs/2605.07972" "arXiv:2605.07972"))

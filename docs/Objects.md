@@ -238,7 +238,7 @@ Item, ++, [])`.  `Slides.Deck.Clock` instantiates events and sampling once for d
 **Authoring forms.**  What a deck author writes is a thin layer of forms, each one a map into a
 type that already exists; none is a new core object (`SlidesAudit.md` has the reasoning).
 - *One command vocabulary, nested.*  `Body` (blocks and `pause`) is the one authoring type, also
-  inside containers: `columns : List Body → Body`, `box`, `fragment`, `classed`, `placed`.  A nested
+  inside containers: `columns` (`columnList : List Body → Body` is its list form), `box`, `fragment`, `classed`, `placed`.  A nested
   body is elaborated to a `Flow` by `flowOf`: each later chunk that shows something becomes a nested
   `fragment` holding it and what follows.  **[decided]** A `pause` is *local to its container*: it hides
   the rest of that body only, steps being the page's fragments in document order.  The alternative,
@@ -249,14 +249,19 @@ type that already exists; none is a new core object (`SlidesAudit.md` has the re
   `columnsOf b` the bodies between them (`length-columnsOf`: one more than there are markers), `columns b` the
   block of their `flowOf`s; a `column` outside `columns` is inert (`chunks` skips it: no content is lost).  Not
   done: pauses in sibling columns in lockstep.
+- *A text standing alone is what its place expects.*  A string literal or an `md "…" args` alone on a
+  line of a `do` block is a paragraph in a `Body` and one item where a `List Text` is expected (`bullets`,
+  `incremental`, `numbered`, `numberedIncremental`), so `bullets do` needs no `∷`.  The class `Prose` says
+  what the text becomes; its instances, and `IsString` at `Body` and `List Text`, are in
+  `Slides.Deck.Literals`.  `tests/authoring/DoForms.agda` checks the forms against the list forms by `refl`.
 - *Options are monoids.*  `Look` (background, transition, label) and `Style` (stroke, fill, class, ...)
   each have a `_&_` / `_⋄_` where the later one wins, with the unit proved.  `Look` *acts* on talks:
   `l ⊳ t` applies `l` to every part, a part's own options win (`⊳-id`, `⊳-&`, `⊳-++`: a monoid action
   that applies part by part).  So `slide` and `stack` take only a body, and
   `background "#222" & transition "zoom" ⊳ slide body` replaces a family of constructors.
 - *Prose is a lowering to `Text`.*  `t ⊕ i` appends an inline.  `md` reads a string once into a
-  template (runs, breaks, spans, typed holes) and builds a `Text`; the type of `md s` is computed from
-  its holes (`Fn`, as in `Text.Printf`), by continuation so no `++` on kinds is reassociated.  The
+  template (runs, breaks, spans, typed holes) and builds a `Text` (`Md.md`; the DSL's `md` hands it to
+  `Prose`); the type of `md s` is computed from its holes (`Fn R`, `R` the result, as in `Text.Printf`), by continuation so no `++` on kinds is reassociated.  The
   markup agrees with `Slides.Text.parse` (checked by `refl`).  The format must be a literal.
 - *Animation numerals and keyframes.*  A numeral at an animation term `Sc` is `lit` of it
   (`Slides.Deck.Literals`, the one place instances live).  `keyframes e x₀ keys leaf` is `tween`s in

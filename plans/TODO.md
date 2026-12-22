@@ -61,7 +61,9 @@ history and the longer-term backlog.
 - [x] Figures read off the talk (`Deck.Resources`), checked by `Slides.Driver`; `make test-missing-figure`.
 - [x] A `column` separator inside one `Body` (`columns (do …; column; …)`): `Item` has a third constructor, `chunks` skips it; `columnList` keeps the list form.
 - [ ] Pauses in sibling columns in lockstep; or the "prefix in document order" rule (needs several wrappers per step; see `docs/Objects.md`).
-- [ ] List notation (tried and not adopted, `SlidesAudit.md`) for `bullets`, `incremental`, `columns`, `animateActs` (no `∷ []`).
+- [x] `do` items for `bullets`, `incremental`, `numbered`: a string literal or `md` alone on a line is a paragraph in a `Body` and an item in a list of texts (`Prose`, `Deck/Literals.agda`); `make test-authoring`.  Pairs, Intro and the README use it; the other decks are not ported.
+- [ ] Nested bullets and `animateActs` in `do` form.
+- [ ] Diagram rows and columns without `∷ []` (`⟨ … ∷ [] ⟩ₕ`).
 - [x] Style-free `rect w h`.  `figureWidth` as an option and `lit` for ℕ variables: decided against.
 - Decided against: a clearer `md` error for a wrong hole count.
 - [ ] Math: a precedence-aware layer over `juxt`.
