@@ -6,10 +6,12 @@ module DoForms where
 
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 
+open import Data.List.Base using (map)
+
 open import Slides.Prelude
 open import Slides.Math.Names using (θ)
 
--- a string or `md` alone on a line is a paragraph in a body, an item in `bullets`
+-- a string or `md` alone on a line is a paragraph in a body, a bullet in `bullets`
 _ : (do "left"; md "a *b* %m" θ) ≡ (do paragraph "left"; paragraph (md "a *b* %m" θ))
 _ = refl
 
@@ -23,6 +25,33 @@ _ : numbered (do "a"; "b") ≡ numbered ("a" ∷ "b" ∷ [])
 _ = refl
 
 _ : (bullets do "one") ≡ bullets ("one" ∷ [])
+_ = refl
+
+-- the list forms still take `∷`, and each line is a `leaf`
+_ : (bullets do "a"; "b") ≡ bullets (map leaf (("a" ∷ []) ∷ ("b" ∷ []) ∷ []))
+_ = refl
+
+-- sub-bullets, at one and two levels
+_ : (bullets do item "a" do "b"; "c") ≡ bullets (bullet "a" ("b" ∷ "c" ∷ []) ∷ [])
+_ = refl
+
+_ : (bullets do
+       item "a" do
+         "b"
+         item (md "c %m" θ) do
+           "d"
+       "e")
+  ≡ bullets (bullet "a" ("b" ∷ bullet (md "c %m" θ) ("d" ∷ []) ∷ []) ∷ "e" ∷ [])
+_ = refl
+
+_ : (numbered do itemNumbered "a" do "b") ≡ numbered (orderedBullet "a" ("b" ∷ []) ∷ [])
+_ = refl
+
+-- an act per line
+_ : ∀ a b → (do act a; act b) ≡ a ∷ b ∷ []
+_ = λ a b → refl
+
+_ : (bullets do md "see [here](u)") ≡ bullets (leaf (text "see " ∷ link "u" "here" ∷ []) ∷ [])
 _ = refl
 
 -- nested in layout, with no parentheses

@@ -27,7 +27,7 @@ talk = do
   titleSlide "Verified slides" "free monads over containers" "A. Speaker"
   sectionSlide "Motivation"
   slide (withNotes "Say why." (do heading 2 "Why Agda?"
-                                  incremental ("types for structure" ∷ "proofs for export" ∷ [])))
+                                  incremental do "types for structure"; "proofs for export"))
   page "Monads" (do
     paragraph ("Effects as monads " ⊕ cite "Moggi91" ⊕ ", typeset with " ⊕ cite "Knuth84"))
   page "Results" (do

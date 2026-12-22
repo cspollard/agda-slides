@@ -166,7 +166,9 @@ for `columns` is a separator inside one `Body` (`columns (do …left…; column;
 `Item` constructor in the core (`chunks` and its laws match on `Item`), so it is a separate decision.
 
 **Status (do-authoring):** `do` items are adopted (`bullets do "a"; md "b %m" θ`).  The objection above, a
-wrapper for every non-literal item, is gone: `md` is overloaded on its result (`Prose`).
+wrapper for every non-literal item, is gone: `md` is overloaded on its result (`Prose`).  Nested bullets
+(`item t do …`, replacing `nested`/`nestedWith`), acts and links in `md` followed.  Next is the general
+marker `•` for lines that are not text (`plans/TODO.md`, Phase 13).
 
 ### 10. Small things
 - `bulletBody`, `incrementalBody`, `twoColumn`, `resultsTable`, `sectionSlide`, `titleSlide`, `titled`,

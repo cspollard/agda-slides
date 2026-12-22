@@ -338,7 +338,7 @@ pairs = do
     classed "title-copy" (heading 1 "It Just Takes Two")
     classed "title-copy subtitle" "Scaling Amortized Inference to Large Sets"
     classed "title-copy authors" "Antoine Wehenkel · Michael Kagan · Lukas Heinrich · Chris Pollard"
-    classed "title-copy small" (paragraph ("arXiv:2605.07972 · " ⊕ link "https://arxiv.org/abs/2605.07972" "abstract"))
+    classed "title-copy small" (md "arXiv:2605.07972 · [abstract](https://arxiv.org/abs/2605.07972)")
     notes "The paper in one line: train a mean-pool Deep Set on sets of at most two elements, then finetune the inference head on cached aggregates."
 
   page "Inference from a set of observations" do
@@ -438,4 +438,4 @@ pairs = do
         "training cost decouples from the deployment set size"
         "open: max and attention pooling; the exponential-family idealisation"
     classed "title-copy closing" "It just takes two."
-    classed "title-copy small" (paragraph ("Wehenkel, Kagan, Heinrich, Pollard · " ⊕ link "https://arxiv.org/abs/2605.07972" "arXiv:2605.07972"))
+    classed "title-copy small" (md "Wehenkel, Kagan, Heinrich, Pollard · [arXiv:2605.07972](https://arxiv.org/abs/2605.07972)")

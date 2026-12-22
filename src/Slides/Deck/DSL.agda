@@ -9,8 +9,8 @@
 --       "and"
 --       md "*more*"
 --
--- Both are lists, and so are the items of `bullets`, so `_>>_` is list append and `do` needs no instances; the monoid laws are
--- `Data.List.Properties`, the pause convention across `_>>_` is `chunks-++`.  Containers hold
+-- Both are lists, and so are the items of `bullets` and the acts of `animateActs`, so `_>>_` is list
+-- append and `do` needs no instances; the monoid laws are `Data.List.Properties`, the pause convention across `_>>_` is `chunks-++`.  Containers hold
 -- bodies, so `pause` works inside a column or a box.  `Checked R` makes `cite` fail to typecheck
 -- (an unsolved meta naming the key) unless declared in `Resources`; figures are checked by `Driver`.
 
@@ -34,7 +34,7 @@ open import Slides.Deck.Literals public
 open import Slides.Text.Md using (mdText; tableLines) public
 open import Slides.Text.Md using (mdWith; Fn; kinds; template)
 open import Slides.Math using (Math)
-open import Slides.Deck.Content hiding (cite; plain; heading; paragraph; bullets; code; displayMath; figure; notes; table;
+open import Slides.Deck.Content hiding (cite; plain; heading; paragraph; code; displayMath; figure; notes; table;
                                        references; diagram; script; mount; columns; box; fragment; classed; placed)
 open import Slides.Deck.Content using (Inline; Text; Flow; Block; ListKind; unordered; ordered; Bullet; bulletWith; bullet; orderedBullet; leaf;
                                        text; codeSpan; emph; strong; inlineMath; link; Tint; untinted; hl) public
@@ -60,8 +60,8 @@ infixl 5 _⊕_
 _⊕_ : Text → Inline → Text
 t ⊕ i = t ++ i ∷ []
 
--- markup from one string, as whatever stands there (`Prose`): a `Text`, a paragraph of a body or an
--- item of `bullets`; one argument per `%` hole
+-- markup from one string, as whatever stands there (`Prose`): a `Text`, a paragraph of a body or a
+-- bullet; one argument per `%` hole
 md : ∀ {R} {{_ : Prose R}} (s : String) → Fn R (kinds (template s) [])
 md = mdWith prose
 
@@ -89,15 +89,16 @@ heading : ℕ → Text → Body
 heading n t = one (C.heading n t)
 paragraph : Text → Body
 paragraph t = one (C.paragraph t)
-bullets incremental numbered numberedIncremental : List Text → Body
-bullets xs = one (C.bullets false xs)
-incremental xs = one (C.bullets true xs)
-numbered xs = one (C.orderedBullets false xs)
-numberedIncremental xs = one (C.orderedBullets true xs)
-nested : Bool → List C.Bullet → Body
-nested b is = one (C.bulletTree b C.unordered is)
-nestedWith : Bool → C.ListKind → List C.Bullet → Body
-nestedWith b k is = one (C.bulletTree b k is)
+-- lists: one bullet per line of a `do` block (a string, an `md`, or an `item` with its own block)
+bullets incremental numbered numberedIncremental : List Bullet → Body
+bullets is = one (C.bulletTree false unordered is)
+incremental is = one (C.bulletTree true unordered is)
+numbered is = one (C.bulletTree false ordered is)
+numberedIncremental is = one (C.bulletTree true ordered is)
+-- a bullet with sub-bullets, unordered or numbered: `item "text" do …`
+item itemNumbered : Text → List Bullet → List Bullet
+item t cs = bullet t cs ∷ []
+itemNumbered t cs = orderedBullet t cs ∷ []
 code : (language source : String) → Body
 code l s = one (C.code l s)
 displayMath : Math → Body
@@ -157,7 +158,10 @@ pipeTable ls {rectangular} with to-witness-T (shape (tableLines ls)) rectangular
 ... | n , h , rows = table (Vec.map mdText h) (Vec.map (λ r → plainRow (Vec.map mdText r)) (Vec.fromList rows))
 diagram : String → Percent → Dia ℕ → Body
 diagram n p d = one (C.diagram n p d)
--- an animation of one act; `animateActs` has several, each reveal step playing the next
+-- an animation of one act; `animateActs` has several, each reveal step playing the next:
+-- `animateActs "name" 40 100 do` with one `act …` per line, or a list of them
+act : Anim → List Anim
+act a = a ∷ []
 animate : String → Percent → Millis → Anim → Body
 animate n p ms a = one (C.animation n p ms (a ∷ []))
 animateActs : String → Percent → Millis → List Anim → Body

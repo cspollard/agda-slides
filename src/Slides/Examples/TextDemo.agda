@@ -5,7 +5,6 @@
 
 module Slides.Examples.TextDemo where
 
-open import Data.Bool using (false)
 open import Data.List using (_∷_; [])
 open import Data.Maybe using (just; nothing)
 
@@ -14,7 +13,6 @@ open import Slides.Deck.DSL
 open import Slides.Diagram.Style using (defaultStyle)
 open import Slides.Diagram.Syntax using (textI; framed)
 open import Slides.Text using (TextStyle; style; sub; sup; styled; br)
-open import Slides.Deck.Content using (bullet; leaf)
 
 red : TextStyle
 red = style (just "#c33") (just "bold") nothing
@@ -22,9 +20,11 @@ red = style (just "#c33") (just "bold") nothing
 demo : Talk
 demo = page "One text tree" (do
   paragraph (md "H_2O, E = mc^2, " ⊕ styled red ("styled" ∷ []) ⊕ br ⊕ "and a second line")
-  nested false
-    ( bullet ("first" ∷ []) (leaf ("nested" ∷ []) ∷ bullet ("deeper" ∷ []) (leaf ("down here" ∷ []) ∷ []) ∷ [])
-    ∷ leaf ("second" ∷ [])
-    ∷ [])
+  bullets do
+    item "first" do
+      "nested"
+      item "deeper" do
+        "down here"
+    "second"
   diagram "label" 40 (framed 160 80 defaultStyle (textI (λ n → n) 100 16
     ("x" ∷ sub ("i" ∷ []) ∷ br ∷ styled red ("styled" ∷ []) ∷ []) defaultStyle)))

@@ -55,7 +55,7 @@ showcase = do
     paragraph "visible from the start"
     pause
     paragraph "appears on the first step"
-    bullets ("and" ∷ "so" ∷ "do" ∷ "these" ∷ [])
+    bullets do "and"; "so"; "do"; "these"
     columns (do
       paragraph "left column"
       column
@@ -63,7 +63,7 @@ showcase = do
     notes "Speaker notes stay out of the fragments.")
 
   page "Explicit fragments" (do
-    incremental ("one" ∷ "two" ∷ "three" ∷ [])
+    incremental do "one"; "two"; "three"
     fragmentWith "fade-up" (paragraph "and a styled one"))
 
   page "Typed math" (do
@@ -72,8 +72,7 @@ showcase = do
     paragraph (md "inline: %m and %m" (M.frac "a" "b") (M.sqrt 2)))
 
   page "Marked-up text" (do
-    paragraph ("plain, " ⊕ emph "emphasis" ⊕ ", " ⊕ strong "strong" ⊕ ", " ⊕ codeSpan "code"
-               ⊕ " and a " ⊕ link "https://reveal.js" "link"))
+    md "plain, *emphasis*, **strong**, `code` and a [link](https://reveal.js)")
 
   page "Checked resources" (do
     figure "plot.svg" "A declared figure"
@@ -104,7 +103,9 @@ showcase = do
     diagram "result" 40 twoCircles)
 
   page "Animations" (do
-    animateActs "steps" 40 100 ((word "one" ⨾ word "two") ∷ word "three" ∷ [])
+    animateActs "steps" 40 100 do
+      act (word "one" ⨾ word "two")
+      act (word "three")
     animateLoop "blink" 20 200 (word "tick" ⨾ word "tock"))
 
   page "Scripting" (do

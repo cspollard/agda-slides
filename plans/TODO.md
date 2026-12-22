@@ -27,7 +27,8 @@ history and the longer-term backlog.
    - [x] One table API: `table` (was `tableFromRows`), rectangular by type; `pipeTable` checked; `Mark` is now `Tint`.
    - [x] `make deck NAME=… MAIN=… FILES=…`; the driver checks the deck's stylesheets and scripts.
    - [x] Agda capped at 2 GB; `check` in batches; the driver checks `saneTalk` (2026-12-22).
-5. Then: write a real talk before new theory or forms.  S2, FRP and image follow-ups wait for a user.
+5. Authoring in `do` form (Phase 13): text, bullets, links and acts done; diagrams next.
+6. Then: write a real talk before new theory or forms.  S2, FRP and image follow-ups wait for a user.
 
 ## Done
 - [x] Rebuild (steps 0–10): scalar theories, `Diagram`, `Scene`, `Program`, `Deck`, backends, all decks, goldens and browser tests.
@@ -61,9 +62,13 @@ history and the longer-term backlog.
 - [x] Figures read off the talk (`Deck.Resources`), checked by `Slides.Driver`; `make test-missing-figure`.
 - [x] A `column` separator inside one `Body` (`columns (do …; column; …)`): `Item` has a third constructor, `chunks` skips it; `columnList` keeps the list form.
 - [ ] Pauses in sibling columns in lockstep; or the "prefix in document order" rule (needs several wrappers per step; see `docs/Objects.md`).
-- [x] `do` items for `bullets`, `incremental`, `numbered`: a string literal or `md` alone on a line is a paragraph in a `Body` and an item in a list of texts (`Prose`, `Deck/Literals.agda`); `make test-authoring`.  Pairs, Intro and the README use it; the other decks are not ported.
-- [ ] Nested bullets and `animateActs` in `do` form.
-- [ ] Diagram rows and columns without `∷ []` (`⟨ … ∷ [] ⟩ₕ`).
+- [x] `do` items for `bullets`, `incremental`, `numbered`: a string literal or `md` alone on a line is a paragraph in a `Body` and a bullet in a list (`Prose`, `Deck/Literals.agda`); `make test-authoring`.  Every deck with lists uses it; most still write `page "T" (do …)`.
+- [x] Nested bullets (`item … do`), `animateActs` (`act` per line) and links (`[label](url)` in `md`) in `do` form.
+- [ ] Lists of things that are not text in `do` form (diagram rows, columns and edges, acts, layers, keys, table
+  lines, stacks): one marker `•_ : A → List A`, of low precedence, so a line needs no parentheses:
+  `hcat 45 do` with `• node …` per line, `d ▹[ s ] do` with `• "a" ⟶ "b"`.  No instances, and the terms are the
+  same (prototype checked by `refl`).  It replaces `act`; `⟨_⟩ₕ`/`⟨_⟩ᵥ` go once unused (`hcat`/`vcat` say it).
+- [ ] Port the remaining `page "T" (do …)` to layout `do`.
 - [x] Style-free `rect w h`.  `figureWidth` as an option and `lit` for ℕ variables: decided against.
 - Decided against: a clearer `md` error for a wrong hole count.
 - [ ] Math: a precedence-aware layer over `juxt`.

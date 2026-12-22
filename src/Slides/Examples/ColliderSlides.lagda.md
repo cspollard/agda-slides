@@ -93,11 +93,7 @@ collider = do
       classed "callout" (paragraph "computers are not fast enough → custom hardware solutions"))
     pause
     columns (do
-      classed "callout" (paragraph ("now running sophisticated ML algorithms on FPGAs: very fast ("
-        ∷ link "https://fastmachinelearning.org/hls4ml/" ("hls4ml" ∷ [])
-        ∷ ", "
-        ∷ link "https://fastmachinelearning.org" ("FastML" ∷ [])
-        ∷ ")" ∷ []))
+      classed "callout" (md "now running sophisticated ML algorithms on FPGAs: very fast ([hls4ml](https://fastmachinelearning.org/hls4ml/), [FastML](https://fastmachinelearning.org))")
       column
       classed "callout" (paragraph "industry adoption is following"))
     pause
@@ -111,14 +107,13 @@ collider = do
 
   page "statistics with socks" $ do
     diagram "d-socks" 40 socksDia
-    incremental
-      $ "what fraction of the 🧦 in your drawer are black \\(f_\\blacksquare\\)?"
-      ∷ "you pull out one sock: black"
-      ∷ "you pull out another: blue"
-      ∷ "what is your best guess of \\(f_\\blacksquare\\)?"
-      ∷ "what did you \"store\" in your head to get a number?"
-      ∷ "what would you \"store\" in your head if you had a \\(\\textcolor{#d62839}{\\text{billion}}\\) socks?"
-      ∷ []
+    incremental do
+      "what fraction of the 🧦 in your drawer are black \\(f_\\blacksquare\\)?"
+      "you pull out one sock: black"
+      "you pull out another: blue"
+      "what is your best guess of \\(f_\\blacksquare\\)?"
+      "what did you \"store\" in your head to get a number?"
+      "what would you \"store\" in your head if you had a \\(\\textcolor{#d62839}{\\text{billion}}\\) socks?"
 
   page "estimating a parameter: slide the template" $ do
     animate "d-scan" 90 120 (scan scanSteps 0)
@@ -158,14 +153,13 @@ collider = do
 
   slide $ do
     classed "closing" (paragraph "bigger questions → better tools")
-    classed "closing" $ incremental
-      $ "collider physics poses unique challenges: fast, hard-hitting data"
-      ∷ "overcoming these with clever data engineering enables top-notch science..."
-      ∷ "...and it's loads of fun"
-      ∷ "many of these problems are not unique to collider physics"
-      ∷ "percolation to non-scientific activities ongoing"
-      ∷ "happy to take questions!"
-      ∷ []
+    classed "closing" $ incremental do
+      "collider physics poses unique challenges: fast, hard-hitting data"
+      "overcoming these with clever data engineering enables top-notch science..."
+      "...and it's loads of fun"
+      "many of these problems are not unique to collider physics"
+      "percolation to non-scientific activities ongoing"
+      "happy to take questions!"
     -- TODO
     -- include nice animation from the title slide.
 

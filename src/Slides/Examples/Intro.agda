@@ -28,7 +28,7 @@ compare : Body
 compare = do
   heading 2 "Two columns"
   columns do
-    heading 3 "Left"; paragraph ("see " ⊕ link "https://reveal.js" "reveal.js")
+    heading 3 "Left"; md "see [reveal.js](https://reveal.js)"
     column
     heading 3 "Right"; md "inline %m math" ("a" ^ 2 + "b" ^ 2)
   box "Remark" "Boxes hold content programs, too."
@@ -61,10 +61,9 @@ eased = do
 acts : Body
 acts = do
   heading 2 "Two acts"
-  animateActs "acts" 40 100
-    ( (frame′ 2 (txtL 24 "a" defaultStyle) ⨾ frame′ 1 (txtL 24 "b" defaultStyle))
-    ∷ frame′ 2 (txtL 24 "c" defaultStyle)
-    ∷ [] )
+  animateActs "acts" 40 100 do
+    act (frame′ 2 (txtL 24 "a" defaultStyle) ⨾ frame′ 1 (txtL 24 "b" defaultStyle))
+    act (frame′ 2 (txtL 24 "c" defaultStyle))
 
 demo : Talk
 demo = do

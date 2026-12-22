@@ -1,8 +1,8 @@
 {-# OPTIONS --safe --without-K #-}
 
 -- Overloaded literals for authoring: a string at `Text` or `Inline` is plain text, at `Math` an
--- identifier, at `Body` a paragraph and at `List Text` one item; a number at `Math` is `num`, at an
--- animation term `Sc` a constant (`lit`).  The one place instances appear (Agda's literal
+-- identifier, at `Body` a paragraph and at `Bullet` or `List Bullet` one bullet; a number at `Math` is
+-- `num`, at an animation term `Sc` a constant (`lit`).  The one place instances appear (Agda's literal
 -- overloading is instance resolution); the core never uses them.  Import it, or `Slides.Deck.DSL`,
 -- once per module, and not with `Data.String.Literals` or `Data.Nat.Literals`.
 
@@ -17,14 +17,14 @@ import Data.String.Literals
 import Data.Nat.Literals
 open import Data.Nat.Base using (ℕ)
 
-open import Slides.Deck.Content using (Inline; Text; text; paragraph)
+open import Slides.Deck.Content using (Inline; Text; text; paragraph; Bullet; leaf)
 open import Slides.Deck.Syntax using (Body; block)
 open import Slides.Math using (Math; var; num)
 open import Slides.Deck.Anim using (Sc; lit)
 
--- What a text is where it stands alone: itself, a paragraph of a body, an item of a list of texts.
+-- What a text is where it stands alone: itself, a paragraph of a body, a bullet (alone or in a list).
 -- With it a line of a `do` block is a string literal or an `md` (`Slides.Deck.DSL`), in a slide and
--- in `bullets` alike.  The expected type picks the instance; the three types do not overlap.
+-- in `bullets` alike.  The expected type picks the instance; these types do not overlap.
 record Prose (R : Set) : Set where
   field prose : Text → R
 
@@ -37,14 +37,20 @@ instance
   proseBody : Prose Body
   proseBody = record { prose = λ t → block (paragraph t) ∷ [] }
 
-  proseItems : Prose (List Text)
-  proseItems = record { prose = λ t → t ∷ [] }
+  proseBullet : Prose Bullet
+  proseBullet = record { prose = leaf }
+
+  proseBullets : Prose (List Bullet)
+  proseBullets = record { prose = λ t → leaf t ∷ [] }
 
   isStringBody : IsString Body
   isStringBody = record { Constraint = λ _ → ⊤ ; fromString = λ s → prose (text s ∷ []) }
 
-  isStringItems : IsString (List Text)
-  isStringItems = record { Constraint = λ _ → ⊤ ; fromString = λ s → prose (text s ∷ []) }
+  isStringBullet : IsString Bullet
+  isStringBullet = record { Constraint = λ _ → ⊤ ; fromString = λ s → prose (text s ∷ []) }
+
+  isStringBullets : IsString (List Bullet)
+  isStringBullets = record { Constraint = λ _ → ⊤ ; fromString = λ s → prose (text s ∷ []) }
 
   isStringString : IsString String
   isStringString = Data.String.Literals.isString
