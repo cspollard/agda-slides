@@ -91,16 +91,14 @@ problemDia ph =
   margin 30 0 30 0 (body ▹[ flow ph "cy" ] fan "th" 40 targets ▹[ flow ph "am" ] fan "psi" 60 targets)
   where
     targets = "o1" ∷ "o2" ∷ "o3" ∷ "oN" ∷ []
-    params =
-      ⟨ (dim 16 "parameter of interest" ⌃[ 6 ] ("th" ⦂ disc 36 (cls "node blue") ⊙ big 30 "θ"))
-      ∷ (dim 16 "shared nuisance"       ⌃[ 6 ] ("psi" ⦂ disc 36 (cls "node crimson") ⊙ big 30 "ψ"))
-      ∷ [] ⟩ₕ 85
-    observed =
-      ⟨ node "o1" 100 54 (txt 22 "x₁")
-      ∷ node "o2" 100 54 (txt 22 "x₂")
-      ∷ node "o3" 100 54 (txt 22 "x₃")
-      ∷ node "oN" 100 54 (txt 22 "x_N")
-      ∷ [] ⟩ₕ 20
+    params = hcat 85 do
+      • dim 16 "parameter of interest" ⌃[ 6 ] ("th" ⦂ disc 36 (cls "node blue") ⊙ big 30 "θ")
+      • dim 16 "shared nuisance"       ⌃[ 6 ] ("psi" ⦂ disc 36 (cls "node crimson") ⊙ big 30 "ψ")
+    observed = hcat 20 do
+      • node "o1" 100 54 (txt 22 "x₁")
+      • node "o2" 100 54 (txt 22 "x₂")
+      • node "o3" 100 54 (txt 22 "x₃")
+      • node "oN" 100 54 (txt 22 "x_N")
     body = (params ═ ↕ 142 ═ observed) ═ ↕ 30 ═ dim 18 "one set X = {x₁, …, x_N} sharing the same ψ"
 
 problem : Body
@@ -112,20 +110,21 @@ problem = animateLoop "d-problem" 100 90 (marching problemDia)
 pipelineDia : ℕ → Dia ℕ
 pipelineDia ph =
   margin 10 0 10 0
-    (body ▹[ flow ph "cy" ] ( "p1" ⟶ "t1" ∷ "p2" ⟶ "t2" ∷ "pn" ⟶ "tn"
-                         ∷ "t1" ⊢ side east ⇒ "mean" ⊢ at west 38
-                         ∷ "t2" ⊢ side east ⇒ "mean" ⊢ side west
-                         ∷ "tn" ⊢ side east ⇒ "mean" ⊢ at west 62 ∷ [] )
+    (body ▹[ flow ph "cy" ] (do
+              • "p1" ⟶ "t1"; • "p2" ⟶ "t2"; • "pn" ⟶ "tn"
+              • "t1" ⊢ side east ⇒ "mean" ⊢ at west 38
+              • "t2" ⊢ side east ⇒ "mean" ⊢ side west
+              • "tn" ⊢ side east ⇒ "mean" ⊢ at west 62)
           ▹[ flow ph "am" ] ( "mean" ⟶ "T" ∷ "T" ⟶ "q" ∷ "N" ⟱ "q" ∷ [] ))
   where
-    elements =
-      ⟨ node "p1" 80 50 (txt 20 "x₁")
-      ∷ node "p2" 80 50 (txt 20 "x₂")
-      ∷ node "pn" 80 50 (txt 20 "x_N") ∷ [] ⟩ᵥ 40
-    networks =
-      ⟨ nodeAs "blue" "t1" 100 50 (txt 20 "t_ω")
-      ∷ nodeAs "blue" "t2" 100 50 (txt 20 "t_ω")
-      ∷ nodeAs "blue" "tn" 100 50 (txt 20 "t_ω") ∷ [] ⟩ᵥ 40
+    elements = vcat 40 do
+      • node "p1" 80 50 (txt 20 "x₁")
+      • node "p2" 80 50 (txt 20 "x₂")
+      • node "pn" 80 50 (txt 20 "x_N")
+    networks = vcat 40 do
+      • nodeAs "blue" "t1" 100 50 (txt 20 "t_ω")
+      • nodeAs "blue" "t2" 100 50 (txt 20 "t_ω")
+      • nodeAs "blue" "tn" 100 50 (txt 20 "t_ω")
     pool = "mean" ⦂ (disc 42 (cls "node crimson") ⊙ big 20 "mean")
     posterior = nodeAs "plum" "q" 190 66 (txt 22 "q_φ" ═ dim 15 "posterior over θ")
     body =
@@ -147,20 +146,20 @@ infoCard : Bool → (id : String) → ℕ → ℕ → ℕ → ℕ → String →
 infoCard on i w h tsize bsize title body note =
   named i (framed w h (rounded 18 (cls (if on then "node on" else "node")))
     (topAligned (h ∸ 50)
-      (vcat 6 ( text tsize title (cls "big")
-              ∷ lines bsize body defaultStyle
-              ∷ lines 17 note (cls "dim")
-              ∷ []))))
+      (vcat 6 do
+        • text tsize title (cls "big")
+        • lines bsize body defaultStyle
+        • lines 17 note (cls "dim"))))
 
 
 -- the diagram with the stages `lit` shown highlighted
 stagesDia : (ℕ → Bool) → ℕ → Dia ℕ
 stagesDia lit ph =
   margin 10 20 10 30
-    (⟨ infoCard (lit 1) "st1" 330 200 28 22 "1  Pretrain" ("train (ω, φ) jointly" ∷ "on sets of size 1 and 2" ∷ []) ("cheap: tiny sets" ∷ [])
-     ∷ infoCard (lit 2) "st2" 330 200 28 22 "2  Cache" ("freeze t_ω, embed every set" ∷ "store the mean T̄ once" ∷ []) ("one pass, parallel" ∷ [])
-     ∷ infoCard (lit 3) "st3" 330 200 28 22 "3  Finetune" ("update the head φ only" ∷ "on cached T̄, any N" ∷ []) ("cost ≈ independent of N" ∷ [])
-     ∷ [] ⟩ₕ 45
+    (hcat 45 (do
+        • infoCard (lit 1) "st1" 330 200 28 22 "1  Pretrain" ("train (ω, φ) jointly" ∷ "on sets of size 1 and 2" ∷ []) ("cheap: tiny sets" ∷ [])
+        • infoCard (lit 2) "st2" 330 200 28 22 "2  Cache" ("freeze t_ω, embed every set" ∷ "store the mean T̄ once" ∷ []) ("one pass, parallel" ∷ [])
+        • infoCard (lit 3) "st3" 330 200 28 22 "3  Finetune" ("update the head φ only" ∷ "on cached T̄, any N" ∷ []) ("cost ≈ independent of N" ∷ []))
      ▹[ flow ph "am" ] ("st1" ⟶ "st2" ∷ "st2" ⟶ "st3" ∷ []))
 
 -- one reveal step lights up the next stage (the first also shows the unlit diagram)
@@ -168,10 +167,10 @@ still′ : Dia ℕ → Anim
 still′ d = frame′ 1 (liftDia d)
 
 stageActs : ℕ → List Anim
-stageActs ph = (still′ (stagesDia (λ _ → false) ph) ⨾ still′ (stagesDia (_≡ᵇ 1) ph))
-             ∷ still′ (stagesDia (_≡ᵇ 2) ph)
-             ∷ still′ (stagesDia (_≡ᵇ 3) ph)
-             ∷ []
+stageActs ph = do
+  • still′ (stagesDia (λ _ → false) ph) ⨾ still′ (stagesDia (_≡ᵇ 1) ph)
+  • still′ (stagesDia (_≡ᵇ 2) ph)
+  • still′ (stagesDia (_≡ᵇ 3) ph)
 
 ------------------------------------------------------------------------
 -- Why pairs are enough
@@ -180,20 +179,20 @@ stageActs ph = (still′ (stagesDia (λ _ → false) ph) ⨾ still′ (stagesDia
 chainDia : ℕ → ℕ → Dia ℕ
 chainDia k ph =
   margin 10 20 15 20
-    (⟨ infoCard (1 ≤ᵇ k) "c1" 235 150 24 21 "N = 1" ("t* = g ∘ t_ω" ∷ []) []
-     ∷ infoCard (2 ≤ᵇ k) "c2" 235 150 24 19 "N = 2" ("g(y₁) + g(y₂)" ∷ "= h(y₁ + y₂)" ∷ []) []
-     ∷ infoCard (3 ≤ᵇ k) "c3" 235 150 24 21 "Cauchy" ("g is affine" ∷ []) []
-     ∷ infoCard (4 ≤ᵇ k) "c4" 235 150 24 19 "every N" ("mean-pool is" ∷ "sufficient" ∷ []) []
-     ∷ [] ⟩ₕ 45
+    (hcat 45 (do
+        • infoCard (1 ≤ᵇ k) "c1" 235 150 24 21 "N = 1" ("t* = g ∘ t_ω" ∷ []) []
+        • infoCard (2 ≤ᵇ k) "c2" 235 150 24 19 "N = 2" ("g(y₁) + g(y₂)" ∷ "= h(y₁ + y₂)" ∷ []) []
+        • infoCard (3 ≤ᵇ k) "c3" 235 150 24 21 "Cauchy" ("g is affine" ∷ []) []
+        • infoCard (4 ≤ᵇ k) "c4" 235 150 24 19 "every N" ("mean-pool is" ∷ "sufficient" ∷ []) [])
      ▹[ flow ph "am" ] ("c1" ⟶ "c2" ∷ "c2" ⟶ "c3" ∷ "c3" ⟶ "c4" ∷ []))
 
 -- one reveal step lights one more link; earlier ones stay lit
 chainActs : ℕ → List Anim
-chainActs ph = (still′ (chainDia 0 ph) ⨾ still′ (chainDia 1 ph))
-             ∷ still′ (chainDia 2 ph)
-             ∷ still′ (chainDia 3 ph)
-             ∷ still′ (chainDia 4 ph)
-             ∷ []
+chainActs ph = do
+  • still′ (chainDia 0 ph) ⨾ still′ (chainDia 1 ph)
+  • still′ (chainDia 2 ph)
+  • still′ (chainDia 3 ph)
+  • still′ (chainDia 4 ph)
 
 ------------------------------------------------------------------------
 -- Growing: a parameter `q` runs from 0 to 1 along an ease-out curve (a cubic Bézier), and the
@@ -255,16 +254,14 @@ resultsDia q =
     colBox : Dia ℕ → Dia ℕ
     colBox = boxWidth 160
     bars =
-      hcatA bottom 0
-        ( colBox (text 24 (fixed2 (part q 117)) (cls "stat plum") ═ ↕ 2 ═ rectangle 120 (part q 234) (cls "b1"))
-        ∷ colBox (text 24 (fixed2 (part q 35)) (cls "stat") ═ ↕ 2 ═ rectangle 120 (part q 70) (cls "b2"))
-        ∷ colBox (text 24 (fixed2 (part q 5)) (cls "stat rust") ═ ↕ 2 ═ rectangle 120 (part q 10) (cls "b3"))
-        ∷ [])
-    captions =
-      ⟨ colBox (big 19 "N = 1" ═ ↕ 4 ═ dim 14 "per observation")
-      ∷ colBox (big 19 "PAIRS" ═ ↕ 4 ═ dim 14 "pretrained at N ≤ 2")
-      ∷ colBox (big 19 "N = 1–10" ═ ↕ 4 ═ dim 14 "3–4× the pretraining")
-      ∷ [] ⟩ₕ 0
+      hcatA bottom 0 do
+        • colBox (text 24 (fixed2 (part q 117)) (cls "stat plum") ═ ↕ 2 ═ rectangle 120 (part q 234) (cls "b1"))
+        • colBox (text 24 (fixed2 (part q 35)) (cls "stat") ═ ↕ 2 ═ rectangle 120 (part q 70) (cls "b2"))
+        • colBox (text 24 (fixed2 (part q 5)) (cls "stat rust") ═ ↕ 2 ═ rectangle 120 (part q 10) (cls "b3"))
+    captions = hcat 0 do
+      • colBox (big 19 "N = 1" ═ ↕ 4 ═ dim 14 "per observation")
+      • colBox (big 19 "PAIRS" ═ ↕ 4 ═ dim 14 "pretrained at N ≤ 2")
+      • colBox (big 19 "N = 1–10" ═ ↕ 4 ═ dim 14 "3–4× the pretraining")
 
 results : Body
 results = animate "d-results" 100 130 (grow 10 resultsDia)
@@ -277,20 +274,18 @@ tile : String → String → List String → String → Dia ℕ
 tile c n body note =
   framed 255 240 (rounded 20 (cls "tile"))
     (topAligned 170
-      (vcat 14 ( bold 54 n (cls c)
-               ∷ lines 19 body defaultStyle
-               ∷ dim 16 note
-               ∷ [])))
+      (vcat 14 do
+        • bold 54 n (cls c)
+        • lines 19 body defaultStyle
+        • dim 16 note))
 
 tilesDia : ℚ.ℚ → Dia ℕ
 tilesDia q =
-  margin 10 10 10 20 (
-  hcat 20
-    ( tile "stat" ("≈" ++ˢ show (part q 100) ++ˢ "×") ("less compute than" ∷ "end-to-end training" ∷ []) "at N = 1000"
-    ∷ tile "stat crimson" "3–4×" ("cheaper than a larger" ∷ "pretraining, N = 1–10" ∷ []) "and no better on 3 of 4 tasks"
-    ∷ tile "stat rust" (show (part q 128)) ("scenes per batch at N = 2" ∷ "(≈ 2 at N = 100)" ∷ []) "one H100-80GB, novel views"
-    ∷ tile "stat plum" (fixed3 (part q 4)) ("novel-view MSE at N = 100" ∷ "(0.011 at N = 1)" ∷ []) "error falls as the set grows"
-    ∷ []))
+  margin 10 10 10 20 (hcat 20 do
+    • tile "stat" ("≈" ++ˢ show (part q 100) ++ˢ "×") ("less compute than" ∷ "end-to-end training" ∷ []) "at N = 1000"
+    • tile "stat crimson" "3–4×" ("cheaper than a larger" ∷ "pretraining, N = 1–10" ∷ []) "and no better on 3 of 4 tasks"
+    • tile "stat rust" (show (part q 128)) ("scenes per batch at N = 2" ∷ "(≈ 2 at N = 100)" ∷ []) "one H100-80GB, novel views"
+    • tile "stat plum" (fixed3 (part q 4)) ("novel-view MSE at N = 100" ∷ "(0.011 at N = 1)" ∷ []) "error falls as the set grows")
 
 tiles : Body
 tiles = animate "d-tiles" 100 130 (grow 10 tilesDia)

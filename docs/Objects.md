@@ -256,6 +256,10 @@ type that already exists; none is a new core object (`SlidesAudit.md` has the re
   The class `Prose` says what the text becomes; its instances, and `IsString` at `Body`, `Bullet` and
   `List Bullet`, are in `Slides.Deck.Literals`.  `tests/authoring/DoForms.agda` checks the forms
   against the list forms by `refl`.
+- *One marker for the other lines.*  Texts, blocks and bullets are lists already, so they are lines as
+  they stand.  Any other value takes `•` (`• a = a ∷ []`): the parts of `hcat` and `vcat`, edges,
+  acts, diagram layers, `pipeTable` lines, the slides of a `stack`.  It binds below the operators of a
+  line (not `$`), so a line needs no parentheses; a `do` block that is not last in its expression does.
 - *Options are monoids.*  `Look` (background, transition, label) and `Style` (stroke, fill, class, ...)
   each have a `_&_` / `_⋄_` where the later one wins, with the unit proved.  `Look` *acts* on talks:
   `l ⊳ t` applies `l` to every part, a part's own options win (`⊳-id`, `⊳-&`, `⊳-++`: a monoid action
@@ -269,8 +273,7 @@ type that already exists; none is a new core object (`SlidesAudit.md` has the re
 - *Animation numerals and keyframes.*  A numeral at an animation term `Sc` is `lit` of it
   (`Slides.Deck.Literals`, the one place instances live).  `keyframes e x₀ keys leaf` is `tween`s in
   `sequence`, so one key is the tween and the sampling laws are `tween`'s.  `animate` takes one act,
-  `animateActs` several (a reveal step plays the next act), one `act a` per line of a `do` block
-  (`act a` is the one-element list).
+  `animateActs` several (a reveal step plays the next act), one `• a` per line of a `do` block.
 - *Tables.*  One block, rectangular by type: `table` (rows) and `tableFromColumns` take `Vec`s, with a
   closed `Tint` per row or column.  `pipeTable` reads lines of `|`-separated cells into the same block
   (`Md.tableLines`; `%m` and the other holes are literal there); a ragged row leaves its implicit

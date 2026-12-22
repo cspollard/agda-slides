@@ -18,7 +18,7 @@ red : TextStyle
 red = style (just "#c33") (just "bold") nothing
 
 demo : Talk
-demo = page "One text tree" (do
+demo = page "One text tree" do
   paragraph (md "H_2O, E = mc^2, " ⊕ styled red ("styled" ∷ []) ⊕ br ⊕ "and a second line")
   bullets do
     item "first" do
@@ -27,4 +27,4 @@ demo = page "One text tree" (do
         "down here"
     "second"
   diagram "label" 40 (framed 160 80 defaultStyle (textI (λ n → n) 100 16
-    ("x" ∷ sub ("i" ∷ []) ∷ br ∷ styled red ("styled" ∷ []) ∷ []) defaultStyle)))
+    ("x" ∷ sub ("i" ∷ []) ∷ br ∷ styled red ("styled" ∷ []) ∷ []) defaultStyle))

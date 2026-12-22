@@ -14,10 +14,9 @@ open import Slides.Deck.DSL
 
 resources : Resources
 resources = record
-  { references =
-      ("Knuth84" , "D. Knuth. The TeXbook. Addison-Wesley, 1984.")
-    ∷ ("Moggi91" , "E. Moggi. Notions of computation and monads. 1991.")
-    ∷ []
+  { references = do
+      • "Knuth84" , "D. Knuth. The TeXbook. Addison-Wesley, 1984."
+      • "Moggi91" , "E. Moggi. Notions of computation and monads. 1991."
   }
 
 open Checked resources
@@ -28,19 +27,19 @@ talk = do
   sectionSlide "Motivation"
   slide (withNotes "Say why." (do heading 2 "Why Agda?"
                                   incremental do "types for structure"; "proofs for export"))
-  page "Monads" (do
-    paragraph ("Effects as monads " ⊕ cite "Moggi91" ⊕ ", typeset with " ⊕ cite "Knuth84"))
-  page "Results" (do
-    pipeTable ("backend | slides" ∷ "reveal.js | 10" ∷ "plain html | 0" ∷ []))
-  page "A figure" (do
-    figure "plot.svg" "A checked figure")
-  page "Reveal step by step" (do
-    fragment (paragraph "first, a fragment")
-    fragmentWith "fade-up" (paragraph "then one that fades up"))
-  page "Compare" (do
-    columns (do
-      paragraph "left"
+  page "Monads" do
+    paragraph ("Effects as monads " ⊕ cite "Moggi91" ⊕ ", typeset with " ⊕ cite "Knuth84")
+  page "Results" do
+    pipeTable ("backend | slides" ∷ "reveal.js | 10" ∷ "plain html | 0" ∷ [])
+  page "A figure" do
+    figure "plot.svg" "A checked figure"
+  page "Reveal step by step" do
+    fragment "first, a fragment"
+    fragmentWith "fade-up" "then one that fades up"
+  page "Compare" do
+    columns do
+      "left"
       column
-      paragraph "right"))
-  page "References" (do
-    bibliography)
+      "right"
+  page "References" do
+    bibliography

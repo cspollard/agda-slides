@@ -9,6 +9,8 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Data.List.Base using (map)
 
 open import Slides.Prelude
+open import Slides.Diagram.Convenience using (dim)
+open import Slides.Deck.Anim using (_⨾_)
 open import Slides.Math.Names using (θ)
 
 -- a string or `md` alone on a line is a paragraph in a body, a bullet in `bullets`
@@ -47,9 +49,45 @@ _ = refl
 _ : (numbered do itemNumbered "a" do "b") ≡ numbered (orderedBullet "a" ("b" ∷ []) ∷ [])
 _ = refl
 
--- an act per line
-_ : ∀ a b → (do act a; act b) ≡ a ∷ b ∷ []
-_ = λ a b → refl
+-- the marker `•`: any value is a line.  A `do` that is not last in its expression is in parentheses.
+_ : hcat 45 (do
+      • dim 16 "parameter" ⌃[ 6 ] ("th" ⦂ disc 36 (cls "node blue"))
+      • vcat 40 do
+          • node "p1" 80 50 (txt 20 "x₁")
+          • node "p2" 80 50 (txt 20 "x₂"))
+  ≡ hcat 45 ((dim 16 "parameter" ⌃[ 6 ] ("th" ⦂ disc 36 (cls "node blue")))
+             ∷ vcat 40 (node "p1" 80 50 (txt 20 "x₁") ∷ node "p2" 80 50 (txt 20 "x₂") ∷ []) ∷ [])
+_ = refl
+
+_ : ∀ (d : Dia ℕ) → (d ▹[ cls "flow" ] do
+                       • "th" ⟶ "p1"
+                       • "th" ⊢ side east ⇒ "p2" ⊢ at west 38)
+                    ≡ (d ▹[ cls "flow" ] ("th" ⟶ "p1" ∷ ("th" ⊢ side east ⇒ "p2" ⊢ at west 38) ∷ []))
+_ = λ d → refl
+
+_ : ∀ a b c → (animateActs "a" 40 100 do
+                 • a ⨾ b
+                 • c)
+              ≡ animateActs "a" 40 100 ((a ⨾ b) ∷ c ∷ [])
+_ = λ a b c → refl
+
+_ : (diagramSteps "b" 60 120 60 do
+       • 0 , 0 , rect 100 40
+       • 80 , 30 , rect 20 20)
+  ≡ diagramSteps "b" 60 120 60 ((0 , 0 , rect 100 40) ∷ (80 , 30 , rect 20 20) ∷ [])
+_ = refl
+
+_ : (pipeTable do
+       • "method | error"
+       • "ours | 0.1")
+  ≡ pipeTable ("method | error" ∷ "ours | 0.1" ∷ [])
+_ = refl
+
+_ : (stack "top" do
+       • do heading 2 "B"; "below"
+       • "last")
+  ≡ stack "top" ((do heading 2 "B"; "below") ∷ "last" ∷ [])
+_ = refl
 
 _ : (bullets do md "see [here](u)") ≡ bullets (leaf (text "see " ∷ link "u" "here" ∷ []) ∷ [])
 _ = refl

@@ -167,8 +167,8 @@ for `columns` is a separator inside one `Body` (`columns (do …left…; column;
 
 **Status (do-authoring):** `do` items are adopted (`bullets do "a"; md "b %m" θ`).  The objection above, a
 wrapper for every non-literal item, is gone: `md` is overloaded on its result (`Prose`).  Nested bullets
-(`item t do …`, replacing `nested`/`nestedWith`), acts and links in `md` followed.  Next is the general
-marker `•` for lines that are not text (`plans/TODO.md`, Phase 13).
+(`item t do …`, replacing `nested`/`nestedWith`), acts and links in `md` followed, then the general
+marker `•` for lines that are not text (rows, columns, edges, acts, layers, table lines, stacks).
 
 ### 10. Small things
 - `bulletBody`, `incrementalBody`, `twoColumn`, `resultsTable`, `sectionSlide`, `titleSlide`, `titled`,

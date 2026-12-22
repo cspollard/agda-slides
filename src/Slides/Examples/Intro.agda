@@ -62,8 +62,8 @@ acts : Body
 acts = do
   heading 2 "Two acts"
   animateActs "acts" 40 100 do
-    act (frame′ 2 (txtL 24 "a" defaultStyle) ⨾ frame′ 1 (txtL 24 "b" defaultStyle))
-    act (frame′ 2 (txtL 24 "c" defaultStyle))
+    • frame′ 2 (txtL 24 "a" defaultStyle) ⨾ frame′ 1 (txtL 24 "b" defaultStyle)
+    • frame′ 2 (txtL 24 "c" defaultStyle)
 
 demo : Talk
 demo = do
@@ -73,6 +73,5 @@ demo = do
   slide animated
   slide eased
   slide acts
-  stack (do heading 2 "Details A"; "first")
-        ( (do heading 2 "Details B"; code "agda" "id x = x")
-        ∷ [] )
+  stack (do heading 2 "Details A"; "first") do
+    • do heading 2 "Details B"; code "agda" "id x = x"

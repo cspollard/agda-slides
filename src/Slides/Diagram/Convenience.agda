@@ -139,10 +139,6 @@ module ConvenienceWith {S : Set} (0# : S) (fromℕ : ℕ → S) where
   vcat : S → List (Dia S) → Dia S
   vcat = vcatA centred
 
-  ⟨_⟩ₕ_ ⟨_⟩ᵥ_ : List (Dia S) → S → Dia S
-  ⟨ ds ⟩ₕ g = hcat g ds
-  ⟨ ds ⟩ᵥ g = vcat g ds
-
   -- extra space left, top, right, bottom around a diagram
   margin : S → S → S → S → Dia S → Dia S
   margin l t r b d = ↔ l ∥ ((↕ t ═ d ═ ↕ b) ∥ ↔ r)
