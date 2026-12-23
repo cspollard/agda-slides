@@ -33,7 +33,9 @@ html:
 GHCFLAGS ?= -O0
 GHCJOBS ?= -j
 BUILD_DIR = _build/ghc
-COMPILE = $(AGDA) --compile --compile-dir=$(BUILD_DIR) --ghc-flag=$(GHCFLAGS) --ghc-flag=$(GHCJOBS)
+# `-package-env=-`: ignore the user's GHC package environment (`cabal install --lib` writes one), which
+# hides the packages it does not list; the generated code needs only those GHC ships.
+COMPILE = $(AGDA) --compile --compile-dir=$(BUILD_DIR) --ghc-flag=-package-env=- --ghc-flag=$(GHCFLAGS) --ghc-flag=$(GHCJOBS)
 
 # What the standalone (plain) decks need next to index.html.
 PLAIN_FILES = assets/plain.css assets/plain.js assets/animation.js assets/slides.css assets/plot.svg
