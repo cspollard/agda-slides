@@ -1,0 +1,68 @@
+# Agda and the pinned libraries, for test.yml and pages.yml; `save/` afterwards keeps what was checked.
+name: Agda and libraries
+
+outputs:
+  cache-prefix:
+    value: ${{ steps.pins.outputs.prefix }}
+  cache-matched-key:
+    value: ${{ steps.restore.outputs.cache-matched-key }}
+
+runs:
+  using: composite
+  steps:
+    # The pins.
+    - id: pins
+      shell: bash
+      env:
+        AGDA: 2.7.0.1
+        STDLIB: v2.3
+        CATEGORIES: c2e7c13edfeb3536244777f760265f4cfe960960
+      run: |
+        {
+          echo "agda=$AGDA"
+          echo "stdlib=$STDLIB"
+          echo "categories=$CATEGORIES"
+          echo "prefix=agda-libs-$RUNNER_OS-$AGDA-$STDLIB-$CATEGORIES-"
+        } >> "$GITHUB_OUTPUT"
+
+    - uses: wenkokke/setup-agda@v2
+      with:
+        agda-version: ${{ steps.pins.outputs.agda }}
+        agda-stdlib-version: none
+
+    # The libraries with their checked interfaces (_build/**/*.agdai).  Entries cannot be changed, so
+    # the key never matches as it stands: take the newest one under the prefix.  Keep `path` as in save/.
+    - id: restore
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          ~/agda-stdlib
+          ~/agda-categories
+        key: ${{ steps.pins.outputs.prefix }}
+        restore-keys: ${{ steps.pins.outputs.prefix }}
+
+    # setup-agda only knows stdlib <= 2.1.1, so fetch the pinned libraries ourselves.
+    - name: Fetch libraries
+      if: steps.restore.outputs.cache-matched-key == ''
+      shell: bash
+      env:
+        STDLIB: ${{ steps.pins.outputs.stdlib }}
+        CATEGORIES: ${{ steps.pins.outputs.categories }}
+      run: |
+        rm -rf ~/agda-stdlib ~/agda-categories  # left by a restore that failed part way
+        git clone --depth 1 --branch "$STDLIB" https://github.com/agda/agda-stdlib.git ~/agda-stdlib
+        git clone https://github.com/agda/agda-categories.git ~/agda-categories
+        git -C ~/agda-categories checkout "$CATEGORIES"
+        # Upstream names these standard-library-2.x; our .agda-lib files say plain standard-library.
+        sed -i 's/^name: standard-library.*/name: standard-library/' ~/agda-stdlib/standard-library.agda-lib
+        sed -i 's/^depend: standard-library.*/depend: standard-library/' ~/agda-categories/agda-categories.agda-lib
+
+    - name: Register libraries
+      shell: bash
+      run: |
+        mkdir -p ~/.agda
+        printf 'standard-library\nagda-categories\n' > ~/.agda/defaults
+        {
+          echo ~/agda-stdlib/standard-library.agda-lib
+          echo ~/agda-categories/agda-categories.agda-lib
+        } > ~/.agda/libraries

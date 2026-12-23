@@ -1,0 +1,30 @@
+# Cache the libraries again if typechecking gave interfaces that the restored entry lacks.
+name: Save checked libraries
+
+inputs:
+  prefix:
+    description: cache-prefix of ../action.yml
+    required: true
+  restored:
+    description: cache-matched-key of ../action.yml
+
+runs:
+  using: composite
+  steps:
+    # One key for each set of interfaces.  If another job saves it first, saving only logs that.
+    - id: key
+      shell: bash
+      env:
+        PREFIX: ${{ inputs.prefix }}
+      run: |
+        cd ~
+        hash=$(find agda-stdlib agda-categories -name '*.agdai' | LC_ALL=C sort | sha256sum | cut -d' ' -f1)
+        echo "key=$PREFIX$hash" >> "$GITHUB_OUTPUT"
+
+    - if: steps.key.outputs.key != inputs.restored
+      uses: actions/cache/save@v6
+      with:
+        path: |
+          ~/agda-stdlib
+          ~/agda-categories
+        key: ${{ steps.key.outputs.key }}
