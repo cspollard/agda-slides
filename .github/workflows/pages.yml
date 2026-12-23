@@ -26,29 +26,16 @@ jobs:
         with:
           submodules: recursive
 
-      - uses: wenkokke/setup-agda@v2
-        with:
-          agda-version: 2.7.0.1
-          agda-stdlib-version: none
-
-      # setup-agda only knows stdlib <= 2.1.1, so fetch the pinned libraries ourselves.
-      - name: Install libraries
-        run: |
-          git clone --depth 1 --branch v2.3 https://github.com/agda/agda-stdlib.git ~/agda-stdlib
-          git clone https://github.com/agda/agda-categories.git ~/agda-categories
-          git -C ~/agda-categories checkout c2e7c13edfeb3536244777f760265f4cfe960960
-          # Upstream names these standard-library-2.x; our .agda-lib files say plain standard-library.
-          sed -i 's/^name: standard-library.*/name: standard-library/' ~/agda-stdlib/standard-library.agda-lib
-          sed -i 's/^depend: standard-library.*/depend: standard-library/' ~/agda-categories/agda-categories.agda-lib
-          mkdir -p ~/.agda
-          printf 'standard-library\nagda-categories\n' > ~/.agda/defaults
-          {
-            echo ~/agda-stdlib/standard-library.agda-lib
-            echo ~/agda-categories/agda-categories.agda-lib
-          } > ~/.agda/libraries
+      - id: agda
+        uses: ./.github/actions/agda
 
       - name: Typecheck and render html/
         run: make html
+
+      - uses: ./.github/actions/agda/save
+        with:
+          prefix: ${{ steps.agda.outputs.cache-prefix }}
+          restored: ${{ steps.agda.outputs.cache-matched-key }}
 
       - run: cp html/Everything.html html/index.html
 

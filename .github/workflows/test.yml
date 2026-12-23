@@ -30,25 +30,8 @@ jobs:
         with:
           ghc-version: 9.4.8
 
-      - uses: wenkokke/setup-agda@v2
-        with:
-          agda-version: 2.7.0.1
-          agda-stdlib-version: none
-
-      # Keep the library pins in step with pages.yml.
-      - name: Install libraries
-        run: |
-          git clone --depth 1 --branch v2.3 https://github.com/agda/agda-stdlib.git ~/agda-stdlib
-          git clone https://github.com/agda/agda-categories.git ~/agda-categories
-          git -C ~/agda-categories checkout c2e7c13edfeb3536244777f760265f4cfe960960
-          sed -i 's/^name: standard-library.*/name: standard-library/' ~/agda-stdlib/standard-library.agda-lib
-          sed -i 's/^depend: standard-library.*/depend: standard-library/' ~/agda-categories/agda-categories.agda-lib
-          mkdir -p ~/.agda
-          printf 'standard-library\nagda-categories\n' > ~/.agda/defaults
-          {
-            echo ~/agda-stdlib/standard-library.agda-lib
-            echo ~/agda-categories/agda-categories.agda-lib
-          } > ~/.agda/libraries
+      - id: agda
+        uses: ./.github/actions/agda
 
       # `make test-emit` writes pages from the typechecker with these two.
       - name: Trust tee and test
@@ -57,6 +40,11 @@ jobs:
       # From scratch this outgrows the 2 GB heap; the Makefile's `tools/resume.py` goes on after it.
       - name: Typecheck
         run: make check
+
+      - uses: ./.github/actions/agda/save
+        with:
+          prefix: ${{ steps.agda.outputs.cache-prefix }}
+          restored: ${{ steps.agda.outputs.cache-matched-key }}
 
       - name: Goldens and rejected programs
         run: make test

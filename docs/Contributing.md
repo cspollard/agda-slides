@@ -20,6 +20,9 @@ that are not yet restated: `docs/Dropped.md`.
   no `|| true`); for visible changes also build the decks and run `make test`, with goldens
   byte-identical unless the change is about the output.  `make test` builds the decks it compares;
   CI (`.github/workflows/test.yml`) runs `make check` and `make test`, not the browser tests.
+  CI keeps the pinned libraries and their checked interfaces (never the project's) in the Actions
+  cache, saved again whenever typechecking adds a library module; the pins are in
+  `.github/actions/agda/action.yml`.
   **Memory.**  Typechecking stays under 2 GB: the Makefile caps Agda's heap (`AGDA_RTS`, `-M2G`)
   and `check` runs `BATCH` modules to a process.  From scratch (a fresh clone, CI) the library modules
   do not fit too, so `make` runs Agda through `tools/resume.py`, which after a heap failure
